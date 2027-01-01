@@ -184,7 +184,7 @@
       "id": "T023",
       "title": "Implement Mode 01 readiness monitors status (MIL and test flags)",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
