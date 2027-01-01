@@ -1,11 +1,11 @@
 {
-  "versionName": "8.6.1",
-  "versionCode": 95,
+  "versionName": "8.6.2",
+  "versionCode": 96,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.6.1/app-release.apk",
-  "apkSize": 11695447,
-  "sha256Checksum": "005a08df006b9118fab183e00908c32904fbd29415179d9ab00194ca40d66af0",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.6.2/app-release.apk",
+  "apkSize": 11697175,
+  "sha256Checksum": "39e5a134cc929c01b4f06335f639129c7a0f6c4b9274dc684955baa976af5f47",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T19:00:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v8.6.1 (versionCode 95) \u2014 Car Scanner Free + Pro Functional Parity & Transport Abstractions. Implements independent Bluetooth Classic RFCOMM, BLE GATT, and Wi-Fi TCP ELM327 transport clients; canonical feature matrix audit; and zero-trust OTA verification."
+  "publishedAt": "2027-01-01T18:10:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v8.6.2 (versionCode 96) \u2014 Critical Trip Data Integrity Fix. Replaces synthetic/default trip calculations with rigorous timestamp-based speed integration (TripCalculator), actual ECU PID 015E fuel rate integration (with vehicle-appropriate estimation fallback), sample deduplication, disconnect gap handling (>60s), and comprehensive regression test suite."
 }

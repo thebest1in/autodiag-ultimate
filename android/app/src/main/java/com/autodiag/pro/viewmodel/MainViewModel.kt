@@ -16,6 +16,8 @@ import com.autodiag.pro.data.TripEntity
 import com.autodiag.pro.utils.Elm327Parser
 import com.autodiag.pro.utils.ProfessionalDiagnosticsManager
 import com.autodiag.pro.utils.DtcType
+import com.autodiag.pro.utils.TripCalculator
+import com.autodiag.pro.utils.TripSample
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -87,6 +89,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var recordingJob: Job? = null
     private var recordingStartTime = 0L
+    private val recordedSamples = mutableListOf<TripSample>()
 
     val dtcs: StateFlow<List<DtcEntity>> = db.dtcDao().getAllDtc()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -148,6 +151,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _isRecording.value = true
         recordingStartTime = System.currentTimeMillis()
         _recordedSampleCount.value = 0
+        recordedSamples.clear()
         recordingJob = viewModelScope.launch(Dispatchers.IO) {
             while (_isRecording.value) {
                 _recordingDurationMs.value = System.currentTimeMillis() - recordingStartTime
@@ -162,20 +166,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         recordingJob?.cancel()
         recordingJob = null
         
-        // Save trip summary to Room
+        val endTime = System.currentTimeMillis()
+        val stats = TripCalculator.calculateTrip(recordingStartTime, endTime, recordedSamples, selectedProfile.value.defaultPriceMad)
+
         viewModelScope.launch {
             try {
-                val durationSec = _recordingDurationMs.value / 1000.0
                 db.tripDao().insertTrip(
                     TripEntity(
                         startTime = recordingStartTime,
-                        durationSeconds = durationSec.toLong(),
-                        distanceKm = durationSec * 0.02,
-                        avgSpeed = 35.0,
-                        maxSpeed = 80.0,
-                        fuelConsumedLiters = durationSec * 0.001,
-                        estimatedCostMad = (durationSec * 0.001) * selectedProfile.value.defaultPriceMad,
-                        notes = "Recorded session V8.5.8 (${_recordedSampleCount.value} samples)"
+                        durationSeconds = stats.durationSeconds,
+                        distanceKm = stats.distanceKm,
+                        avgSpeed = stats.avgSpeedKmH,
+                        maxSpeed = stats.maxSpeedKmH,
+                        fuelConsumedLiters = stats.fuelConsumedLiters,
+                        estimatedCostMad = stats.estimatedCostMad,
+                        notes = "Recorded session v8.6.2 (${recordedSamples.size} samples, ${stats.fuelEstimationType})"
                     )
                 )
             } catch (_: Exception) {}
@@ -223,6 +228,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         updateSensorReading("010B", "Intake Manifold Pressure", String.format(Locale.US, "%.1f", mapVal), "kPa")
                     }
 
+                    // Fuel Rate (015E)
+                    val fuelRateResp = connectivity.sendCommand("015E")
+                    val fuelRateVal = Elm327Parser.parseFuelRate(fuelRateResp)
+                    if (fuelRateVal != null) {
+                        updateSensorReading("015E", "Fuel Rate", String.format(Locale.US, "%.2f", fuelRateVal), "L/h")
+                    }
+
                     // ECU Control Module Voltage (0142)
                     val ecuVoltResp = connectivity.sendCommand("0142")
                     val ecuVoltVal = Elm327Parser.parseControlModuleVoltage(ecuVoltResp)
@@ -235,6 +247,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val atrvVal = Elm327Parser.parseAdapterVoltage(atrvResp)
                     if (atrvVal != null) {
                         updateSensorReading("ATRV", "Adapter Supply Voltage", String.format(Locale.US, "%.2f", atrvVal), "V")
+                    }
+
+                    // If recording, aggregate a sample for TripCalculator
+                    if (_isRecording.value) {
+                        val currentSensors = _sensors.value
+                        val curSpeed = currentSensors["010D"]?.rawValue?.toDoubleOrNull()
+                        val curFuelRate = currentSensors["015E"]?.rawValue?.toDoubleOrNull()
+                        val curRpm = currentSensors["010C"]?.rawValue?.toDoubleOrNull()
+                        val curLoad = currentSensors["0104"]?.rawValue?.toDoubleOrNull()
+                        recordedSamples.add(TripSample(now, curSpeed, curFuelRate, curRpm, curLoad))
                     }
 
                     // Check for stale sensors (> 4000ms old) and mark unavailable
@@ -352,7 +374,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     totalCostMad = cost,
                     odometerKm = odometer,
                     fullTank = true,
-                    notes = "Added via AutoDiag Pro V8.5.8"
+                    notes = "Added via AutoDiag Pro V8.6.2"
                 )
             )
         }
@@ -367,7 +389,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     serviceType = serviceType,
                     costMad = cost,
                     mileageKm = odometer,
-                    notes = "Scheduled maintenance service V8.5.8"
+                    notes = "Scheduled maintenance service V8.6.2"
                 )
             )
         }
