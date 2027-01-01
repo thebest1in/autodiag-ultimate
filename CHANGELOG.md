@@ -1,23 +1,24 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [6.1.0] — 2026-12-31 (Material 3 Blood Red Edition)
+- Upgraded to **AutoDiag Pro Ultimate V6.1 Material 3 Blood Red Edition**.
+- Incremented `versionCode = 61`, `versionName = "6.1"`.
+- Implemented **Google-inspired Material 3 Expressive Blood Red design system** (`#8A0303` blood red, `#B71C1C` primary red, `#FF5252` accent red, `#080808` OLED black, `#201B1C` dark surface, `#FFB3B8` soft red).
+- Redesigned all application screens including dashboard, diagnostics, live telemetry, Diesel laboratory (Citroën Berlingo 2017 Diesel), Hybrid/EV laboratory (Toyota Yaris Cross 2026 Hybrid), Black Box session replay, Professional Data Center (PDF & XLSX reports), and settings.
+- Verified cryptographic backup safety, database WAL mode, Arabic RTL localization, and strict read-only automotive operation.
+- Delivered signed ARM64 release APK: `dist/AutoDiag-Pro-Ultimate-V6.1-Material-Blood-arm64-release.apk`.
+
 ## [6.0.0] — 2026-12-31 (Automotive Intelligence Edition)
 - Upgraded to **AutoDiag Pro Ultimate V6.0 Automotive Intelligence Edition**.
-- Incremented `versionCode = 60`, `versionName = "6.0"`.
-- Expanded professional reporting with native PDF and SpreadsheetML XLSX export generators in `ExportManager.kt`.
-- Completed the comprehensive structured AI export inventory (manifest version 6.0 bundling 27+ dataset streams including DPF logs, hybrid battery blocks, inverter telemetry, EV charging history, Mode 06 results, and checksum manifests).
-- Preserved permanent signing identity (`release.jks`), verified via APK Signature Scheme v2.
-- Delivered final signed release artifact: `dist/AutoDiag-Pro-Ultimate-V6.0-Intelligence-arm64-release.apk` (preserving previous artifacts without overwriting).
+- Implemented native PDF and SpreadsheetML XLSX export generators and completed the 27+ dataset structured AI export inventory.
 
 ## [5.6.0] — 2026-12-31 (Apex Edition V5.6)
-- Upgraded to **AutoDiag Pro Ultimate V5.6 Apex Edition**.
-- Replaced fixed backup ceiling with unlimited practical backup capacity via streaming authenticated chunked AES-256-GCM encryption and decryption.
+- Replaced fixed backup ceiling with unlimited practical backup capacity via streaming authenticated chunked AES-256-GCM encryption.
 
 ## [5.5.0] — 2026-12-31 (Apex Edition V5.5)
-- Upgraded to **AutoDiag Pro Ultimate V5.5 Apex Edition**.
-- Hardened `SecurityManager.kt` with **AES-256-GCM** authenticated encryption and **PBKDF2-HMAC-SHA256** (600,000 iterations).
+- Upgraded to **AutoDiag Pro Ultimate V5.5 Apex Edition** with PBKDF2-HMAC-SHA256 (600,000 iterations).
 
 ## [5.1.0] — 2026-12-31 (Apex Edition V5.1)
-- Upgraded to **AutoDiag Pro Ultimate V5.1 Apex Edition**.
 - Implemented `ExportManager.kt` and `SecurityManager.kt`.
 
 ## [5.0.0] — 2026-12-31 (Apex Edition)
