@@ -1134,9 +1134,9 @@
       "epic": "E26 \u2014 Functional Testing",
       "title": "Rust unit tests.",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous implementation."
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
     },
     {
       "id": "T127",
@@ -1152,9 +1152,9 @@
       "epic": "E26 \u2014 Functional Testing",
       "title": "Kotlin unit tests.",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous implementation."
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
     },
     {
       "id": "T129",
@@ -1179,9 +1179,9 @@
       "epic": "E27 \u2014 Performance Engineering",
       "title": "Startup time and memory.",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous implementation."
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
     },
     {
       "id": "T132",
@@ -1197,9 +1197,9 @@
       "epic": "E27 \u2014 Performance Engineering",
       "title": "Database benchmarks with 100,000 and 1,000,000 records.",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous implementation."
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
     },
     {
       "id": "T134",
