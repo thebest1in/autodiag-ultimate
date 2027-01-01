@@ -1,5 +1,5 @@
 {
-  "state": "Checkpointing",
+  "state": "SelectingTask",
   "current_task_id": "T026",
   "consecutive_no_progress_cycles": 0,
   "max_retries": 3,
