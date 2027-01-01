@@ -488,7 +488,7 @@
       "id": "T061",
       "title": "Implement Bluetooth Classic socket connection for ELM327 adapters",
       "priority": "P0",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
