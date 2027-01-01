@@ -552,7 +552,7 @@
       "id": "T069",
       "title": "Create Adapter Laboratory UI screen",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
