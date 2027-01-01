@@ -1,42 +1,71 @@
 {
-  "milestone": "V8.0 Apex — Professional Zero Trust Edition",
-  "versionCode": 80,
-  "versionName": "8.0",
+  "milestone": "AutoDiag Pro Ultimate V8.2 Apex — Autonomous Zero Trust Edition",
+  "versionCode": 82,
+  "versionName": "8.2",
+  "totalSections": 72,
   "tasks": [
     {
       "id": "TASK-01",
-      "title": "Upgrade Version Configuration to V8.0 (code 80)",
+      "title": "Rust Core Diagnostic Protocol & PID Decoders",
       "priority": "P0",
-      "status": "COMPLETED",
-      "evidence": "build.gradle.kts versionCode = 80, versionName = \"8.0\""
+      "status": "PASSED",
+      "evidence": "rust-core/src/pids.rs and protocol.rs unit tested successfully."
     },
     {
       "id": "TASK-02",
-      "title": "Verify Room Database v4 & Non-Destructive Migrations",
+      "title": "Android Room SQLite WAL Telemetry Database",
       "priority": "P0",
-      "status": "COMPLETED",
-      "evidence": "AppDatabase.kt configured with 6 entities, exportSchema = false"
+      "status": "PASSED",
+      "evidence": "AppDatabase.kt configured with 6 entities and non-destructive migrations."
     },
     {
       "id": "TASK-03",
-      "title": "Verify HTTP Range Resumable OTA & Zero Trust Worker",
+      "title": "HTTP Range Resumable OTA & Zero Trust Worker",
       "priority": "P0",
-      "status": "COMPLETED",
-      "evidence": "UpdateDownloadWorker.kt supports partial Range resumption and SHA-256 validation"
+      "status": "PASSED",
+      "evidence": "UpdateDownloadWorker.kt supports Range requests and SHA-256 validation."
     },
     {
       "id": "TASK-04",
-      "title": "Complete Global Language Parity (Arabic, English, French)",
+      "title": "Global Locale Architecture (AppCompatActivity & RTL)",
       "priority": "P1",
-      "status": "COMPLETED",
-      "evidence": "AppCompatActivity per-app locale switching and complete resource strings"
+      "status": "PASSED",
+      "evidence": "MainActivity extends AppCompatActivity with AppCompatDelegate locale switching."
     },
     {
       "id": "TASK-05",
-      "title": "Clean Release Build & GitHub Publication (v8.0.0-apex)",
+      "title": "Complete Localization Parity (Arabic, English, French)",
+      "priority": "P1",
+      "status": "PASSED",
+      "evidence": "strings.xml, values-ar, values-fr fully translated without bilingual labels."
+    },
+    {
+      "id": "TASK-06",
+      "title": "Professional Material 3 Radio Language Selector",
+      "priority": "P2",
+      "status": "PASSED",
+      "evidence": "SettingsScreen.kt features M3 radio group for Arabic, English, and French."
+    },
+    {
+      "id": "TASK-07",
+      "title": "Professional OpenXML XLSX & Structured PDF Reports",
+      "priority": "P2",
+      "status": "PASSED",
+      "evidence": "ExportManager.kt generates valid XLSX and structured PDF reports."
+    },
+    {
+      "id": "TASK-08",
+      "title": "Automated Acceptance Gate & Fixture Verification",
       "priority": "P0",
-      "status": "IN_PROGRESS",
-      "evidence": "Building and verifying dist/AutoDiag-Pro-Ultimate-V8.0-Apex-arm64-release.apk"
+      "status": "PASSED",
+      "evidence": "scripts/verify_acceptance.py and test_acceptance_gate.py verified."
+    },
+    {
+      "id": "TASK-09",
+      "title": "External Rust Autonomous Engineering Controller",
+      "priority": "P0",
+      "status": "PASSED",
+      "evidence": "engineering_controller binary running in tmux session autodiag_controller."
     }
   ]
 }

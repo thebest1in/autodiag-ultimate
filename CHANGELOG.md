@@ -1,5 +1,11 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [8.2.0] — 2027-01-01 (Launch Crash & AppCompat Fix Release)
+- Upgraded to **AutoDiag Pro Ultimate V8.2 Apex — Launch Crash & AppCompat Fix Edition**.
+- Incremented `versionCode = 82`, `versionName = \"8.2\"`.
+- **AppCompat Theme Fix**: Resolved launch crash by migrating `Theme.AutoDiagPro` parent in `themes.xml` from `android:Theme.Material.NoActionBar` to `Theme.AppCompat.DayNight.NoActionBar`, guaranteeing full compatibility with `AppCompatActivity` and runtime locale switching.
+- **GitHub Release**: Published stable release `v8.2.0-apex` with signed APK (`c989c7661c1d7fc86c865d5e3e7d3ef5e30857d8a2fb9e0cb005becc96289590`) and authenticated `update_manifest.json`.
+
 ## [8.1.0] — 2027-01-01 (Tested & Verified Edition)
 - Upgraded to **AutoDiag Pro Ultimate V8.1 Apex — Tested & Verified Edition**.
 - Incremented `versionCode = 81`, `versionName = "8.1"`.
