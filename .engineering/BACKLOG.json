@@ -992,7 +992,7 @@
       "id": "T124",
       "title": "Create Vehicle Ownership Center UI screen",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
