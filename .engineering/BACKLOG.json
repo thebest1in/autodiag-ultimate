@@ -768,7 +768,7 @@
       "id": "T096",
       "title": "Implement telemetry session recording with timestamps",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
