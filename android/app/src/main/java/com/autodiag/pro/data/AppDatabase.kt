@@ -62,6 +62,17 @@ abstract class AppDatabase : RoomDatabase() {
                             "`header` TEXT NOT NULL, " +
                             "`mode_pid` TEXT NOT NULL)"
                 )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `sensor_measurements` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`vehicleId` TEXT NOT NULL, " +
+                            "`code` TEXT NOT NULL, " +
+                            "`name` TEXT NOT NULL, " +
+                            "`rawValue` TEXT NOT NULL, " +
+                            "`unit` TEXT NOT NULL, " +
+                            "`timestampMs` INTEGER NOT NULL, " +
+                            "`source` TEXT NOT NULL)"
+                )
             }
         }
 
@@ -91,6 +102,17 @@ abstract class AppDatabase : RoomDatabase() {
                             "`header` TEXT NOT NULL, " +
                             "`mode_pid` TEXT NOT NULL)"
                 )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `sensor_measurements` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`vehicleId` TEXT NOT NULL, " +
+                            "`code` TEXT NOT NULL, " +
+                            "`name` TEXT NOT NULL, " +
+                            "`rawValue` TEXT NOT NULL, " +
+                            "`unit` TEXT NOT NULL, " +
+                            "`timestampMs` INTEGER NOT NULL, " +
+                            "`source` TEXT NOT NULL)"
+                )
             }
         }
 
@@ -111,6 +133,17 @@ abstract class AppDatabase : RoomDatabase() {
                             "`formula` TEXT NOT NULL, " +
                             "`header` TEXT NOT NULL, " +
                             "`mode_pid` TEXT NOT NULL)"
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `sensor_measurements` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`vehicleId` TEXT NOT NULL, " +
+                            "`code` TEXT NOT NULL, " +
+                            "`name` TEXT NOT NULL, " +
+                            "`rawValue` TEXT NOT NULL, " +
+                            "`unit` TEXT NOT NULL, " +
+                            "`timestampMs` INTEGER NOT NULL, " +
+                            "`source` TEXT NOT NULL)"
                 )
             }
         }

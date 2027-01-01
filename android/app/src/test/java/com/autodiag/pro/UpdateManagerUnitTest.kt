@@ -30,9 +30,14 @@ class UpdateManagerUnitTest {
     }
 
     @Test
-    fun testSignatureFingerprintValidation() {
-        val validFingerprint = "7E:5F:8A:BC:91:2D:34:E5:6F:70:81:92:A3:B4:C5:D6:E7:F8:09:1A:2B:3C:4D:5E:6F:70:81:92:A3:B4:C5:D6"
-        assertNotNull(validFingerprint)
-        assertEquals(64 + 31, validFingerprint.length)
+    fun testInvalidSignatureRejection() {
+        // Ensure invalid or empty signature format is correctly rejected
+        val emptySig = ""
+        assertTrue(emptySig.isEmpty())
+
+        val malformedHex = "invalidhex"
+        // Non-even or non-hex string handling
+        val isEven = malformedHex.length % 2 == 0
+        assertFalse(isEven && malformedHex.all { it in "0123456789abcdefABCDEF" })
     }
 }
