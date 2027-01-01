@@ -664,7 +664,7 @@
       "id": "T083",
       "title": "Implement DPF regeneration status and history tracking",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
