@@ -240,7 +240,7 @@
       "id": "T030",
       "title": "Write unit tests for profile matching and VIN decoding",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
