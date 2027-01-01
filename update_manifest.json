@@ -1,11 +1,11 @@
 {
-  "versionName": "9.0.0",
-  "versionCode": 97,
+  "versionName": "9.0.1",
+  "versionCode": 98,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v9.0.0/app-release.apk",
-  "apkSize": 11697271,
-  "sha256Checksum": "57f1475e1f316bbad214b797972c3d8f4721e324a4c371a1d80de7d2ffdef249",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v9.0.1/app-release.apk",
+  "apkSize": 11697267,
+  "sha256Checksum": "0d96e16b093a0717092b95ae356c89fbf42b11987fae954bf86f44d79f6976fa",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T18:15:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v9.0.0 (versionCode 97) \u2014 Complete Functional Parity. Delivers comprehensive parity with Car Scanner Free/Pro + Torque Pro / OBD Auto Doctor / Infocar. Features multi-transport connectivity (Bluetooth Classic, BLE, Wi-Fi TCP, USB OTG), complete PID sensor engine, rigorous timestamp-based trip integration (TripCalculator), professional diagnostics (Modes 01, 02, 03, 06, 07, 09, 0A), Material 3 UI with multi-language RTL support, zero-trust OTA verification, and fully unlocked Pro features."
+  "publishedAt": "2027-01-01T18:20:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v9.0.1 (versionCode 98) \u2014 Ultimate Automotive Diagnostics, Telemetry and Vehicle Management Platform. Comprehensive functional parity with Car Scanner Free/Pro, Torque Pro, OBD Fusion, OBD Auto Doctor, and Infocar. Multi-transport connectivity (Bluetooth Classic, BLE, Wi-Fi TCP, USB OTG), complete sensor engine, rigorous timestamp-based trip integration (TripCalculator), professional diagnostics (Modes 01, 02, 03, 06, 07, 09, 0A), Material 3 UI with multi-language RTL support, zero-trust OTA verification, and fully unlocked Pro features."
 }
