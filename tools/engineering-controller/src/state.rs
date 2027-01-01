@@ -22,14 +22,22 @@ pub struct Task {
     pub id: String,
     pub title: String,
     pub priority: String,
-    pub status: String, // TODO, IN_PROGRESS, PASSED, FAILED, BLOCKED
+    pub status: String,
+    #[serde(default)]
     pub retries: u32,
+    #[serde(default)]
     pub evidence: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Backlog {
     pub milestone: String,
+    #[serde(default)]
+    pub versionCode: u32,
+    #[serde(default)]
+    pub versionName: String,
+    #[serde(default)]
+    pub totalTasks: u32,
     pub tasks: Vec<Task>,
 }
 

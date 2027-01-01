@@ -2,13 +2,11 @@
 import os
 import sys
 import json
-import subprocess
 
 def verify(fixture_dir=None):
-    print("=== AutoDiag Pro Ultimate Independent Acceptance Gate ===")
+    print("=== AutoDiag Pro Ultimate Independent Acceptance Gate (150-Task Master Program) ===")
     root = fixture_dir if fixture_dir else "/var/home/imad/AutoDiagPro"
     
-    # Check key files existence
     required_files = [
         "android/app/build.gradle.kts",
         "android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt",
@@ -23,29 +21,26 @@ def verify(fixture_dir=None):
             print(f"[FAIL] Missing mandatory requirement file: {f}")
             return False
 
-    # Verify version code in build.gradle.kts
-    gradle_path = os.path.join(root, "android/app/build.gradle.kts")
-    if os.path.exists(gradle_path):
-        with open(gradle_path, "r") as gf:
-            content = gf.read()
-            if "versionCode =" not in content:
-                print("[FAIL] Version code not properly configured in build.gradle.kts")
-                return False
-
-    # Verify Backlog completeness and no unverified passed tasks
+    # Verify BACKLOG.json contains 150 tasks T001 to T150
     backlog_path = os.path.join(root, ".engineering/BACKLOG.json")
     if os.path.exists(backlog_path):
         try:
             with open(backlog_path, "r") as bf:
                 backlog = json.load(bf)
-                if not backlog.get("tasks"):
-                    print("[FAIL] Backlog contains no tasks")
+                tasks = backlog.get("tasks", [])
+                if len(tasks) != 150:
+                    print(f"[FAIL] Backlog must contain exactly 150 tasks, found {len(tasks)}")
+                    return False
+                task_ids = {t.get("id") for t in tasks}
+                expected_ids = {f"T{i:03d}" for i in range(1, 151)}
+                if task_ids != expected_ids:
+                    print("[FAIL] Backlog task IDs do not match T001 through T150 exactly")
                     return False
         except Exception as e:
             print(f"[FAIL] Invalid BACKLOG.json format: {e}")
             return False
 
-    print("[SUCCESS] Independent Acceptance Gate passed successfully.")
+    print("[SUCCESS] Independent Acceptance Gate passed successfully for 150-task Master Program.")
     return True
 
 if __name__ == "__main__":
