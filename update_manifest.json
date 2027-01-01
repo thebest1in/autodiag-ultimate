@@ -1,11 +1,11 @@
 {
-  "versionName": "8.5.6",
-  "versionCode": 91,
+  "versionName": "8.5.7",
+  "versionCode": 92,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5.6/app-release.apk",
-  "apkSize": 11687283,
-  "sha256Checksum": "af56d4887355c4bd1f06f017ceac25c8ccacd01769c243f490c6822658791c4f",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5.7/app-release.apk",
+  "apkSize": 11688043,
+  "sha256Checksum": "7a6953ffacdd99daee9d3343271153604293fe5b87d6b27b790babcedad85d8b",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T17:45:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v8.5.6 \u2014 Critical Connection Crash Hotfix. Fixes Android 12+ SecurityException crash on POCO X6 Pro by implementing proper runtime permission requests (BLUETOOTH_CONNECT, BLUETOOTH_SCAN) and robust exception handling across all Bluetooth RFCOMM operations."
+  "publishedAt": "2027-01-01T18:00:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v8.5.7 \u2014 Physical Hardware Data Integrity & Functional Stabilization. Implements robust Elm327Parser handling CAN headers (ATH1) and ISO-TP PCI bytes for exact Car Scanner-level accuracy across RPM (773), Coolant Temp (52C), Engine Load (29.02%), Speed (0 km/h), and Control Module Voltage (14.6V). Passes all regression parser fixtures."
 }

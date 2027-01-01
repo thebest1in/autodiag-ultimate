@@ -12,8 +12,8 @@ android {
         applicationId = "com.autodiag.pro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 91
-        versionName = "8.5.6"
+        versionCode = 92
+        versionName = "8.5.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

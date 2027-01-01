@@ -13,12 +13,14 @@ import com.autodiag.pro.data.FuelRecordEntity
 import com.autodiag.pro.data.MaintenanceRecordEntity
 import com.autodiag.pro.data.SensorMeasurementEntity
 import com.autodiag.pro.data.TripEntity
+import com.autodiag.pro.utils.Elm327Parser
 import com.autodiag.pro.utils.ProfessionalDiagnosticsManager
 import com.autodiag.pro.utils.DtcType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 enum class ConnectionState {
     DISCONNECTED,
@@ -133,44 +135,51 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 try {
                     // RPM (010C)
                     val rpmResp = connectivity.sendCommand("010C")
-                    parseAndPublishSensor("010C", "Engine RPM", rpmResp, "rpm") { hex ->
-                        if (hex.length >= 7) {
-                            val a = hex.substring(3, 5).toInt(16)
-                            val b = hex.substring(6, 8).toInt(16)
-                            ((a * 256 + b) / 4.0).toString()
-                        } else "0"
+                    val rpmVal = Elm327Parser.parseRpm(rpmResp)
+                    if (rpmVal != null) {
+                        updateSensorReading("010C", "Engine RPM", String.format(Locale.US, "%.0f", rpmVal), "rpm")
                     }
 
                     // Coolant Temperature (0105)
                     val coolResp = connectivity.sendCommand("0105")
-                    parseAndPublishSensor("0105", "Coolant Temp", coolResp, "°C") { hex ->
-                        if (hex.length >= 5) {
-                            val a = hex.substring(3, 5).toInt(16)
-                            (a - 40).toString()
-                        } else "0"
+                    val coolVal = Elm327Parser.parseCoolantTemp(coolResp)
+                    if (coolVal != null) {
+                        updateSensorReading("0105", "Coolant Temp", String.format(Locale.US, "%.1f", coolVal), "°C")
                     }
 
                     // Engine Load (0104)
                     val loadResp = connectivity.sendCommand("0104")
-                    parseAndPublishSensor("0104", "Engine Load", loadResp, "%") { hex ->
-                        if (hex.length >= 5) {
-                            val a = hex.substring(3, 5).toInt(16)
-                            String.format("%.2f", (a * 100.0 / 255.0))
-                        } else "0"
+                    val loadVal = Elm327Parser.parseEngineLoad(loadResp)
+                    if (loadVal != null) {
+                        updateSensorReading("0104", "Engine Load", String.format(Locale.US, "%.2f", loadVal), "%")
                     }
 
                     // Vehicle Speed (010D)
                     val speedResp = connectivity.sendCommand("010D")
-                    parseAndPublishSensor("010D", "Vehicle Speed", speedResp, "km/h") { hex ->
-                        if (hex.length >= 5) {
-                            hex.substring(3, 5).toInt(16).toString()
-                        } else "0"
+                    val speedVal = Elm327Parser.parseVehicleSpeed(speedResp)
+                    if (speedVal != null) {
+                        updateSensorReading("010D", "Vehicle Speed", String.format(Locale.US, "%.1f", speedVal), "km/h")
                     }
 
-                    // Control Module Voltage (ATRV)
-                    val voltResp = connectivity.sendCommand("ATRV")
-                    parseAndPublishSensor("ATRV", "Control Module Voltage", voltResp, "V") { resp ->
-                        resp.replace("V", "").trim()
+                    // Intake Manifold Pressure (010B)
+                    val mapResp = connectivity.sendCommand("010B")
+                    val mapVal = Elm327Parser.parseIntakeManifoldPressure(mapResp)
+                    if (mapVal != null) {
+                        updateSensorReading("010B", "Intake Manifold Pressure", String.format(Locale.US, "%.1f", mapVal), "kPa")
+                    }
+
+                    // ECU Control Module Voltage (0142)
+                    val ecuVoltResp = connectivity.sendCommand("0142")
+                    val ecuVoltVal = Elm327Parser.parseControlModuleVoltage(ecuVoltResp)
+                    if (ecuVoltVal != null) {
+                        updateSensorReading("0142", "ECU Control Voltage", String.format(Locale.US, "%.2f", ecuVoltVal), "V")
+                    }
+
+                    // Adapter Supply Voltage (ATRV)
+                    val atrvResp = connectivity.sendCommand("ATRV")
+                    val atrvVal = Elm327Parser.parseAdapterVoltage(atrvResp)
+                    if (atrvVal != null) {
+                        updateSensorReading("ATRV", "Adapter Supply Voltage", String.format(Locale.US, "%.2f", atrvVal), "V")
                     }
 
                 } catch (e: Exception) {
@@ -178,15 +187,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 delay(1500)
             }
-        }
-    }
-
-    private fun parseAndPublishSensor(code: String, name: String, rawResp: String, unit: String, parser: (String) -> String) {
-        if (rawResp.contains("41") || code == "ATRV") {
-            try {
-                val value = parser(rawResp)
-                updateSensorReading(code, name, value, unit)
-            } catch (_: Exception) {}
         }
     }
 
@@ -280,7 +280,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     totalCostMad = cost,
                     odometerKm = odometer,
                     fullTank = true,
-                    notes = "Added via AutoDiag Pro V8.5.5"
+                    notes = "Added via AutoDiag Pro V8.5.7"
                 )
             )
         }
@@ -295,7 +295,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     serviceType = serviceType,
                     costMad = cost,
                     mileageKm = odometer,
-                    notes = "Scheduled maintenance service V8.5.5"
+                    notes = "Scheduled maintenance service V8.5.7"
                 )
             )
         }
