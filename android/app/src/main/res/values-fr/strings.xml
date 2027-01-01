@@ -46,4 +46,14 @@
     <string name="status_connection_lost">CONNEXION PERDUE</string>
     <string name="status_adapter_error">ERREUR ADAPTATEUR</string>
     <string name="status_ecu_error">ERREUR ECU</string>
+    <string name="update_error_url">URL de téléchargement de l\'APK manquante.</string>
+    <string name="update_error_unsigned">Manifeste non signé rejeté.</string>
+    <string name="update_error_crypto">Échec de la vérification cryptographique du manifeste.</string>
+    <string name="update_error_manifest">Erreur de traitement du manifeste : %s</string>
+    <string name="update_error_missing">Manifeste de mise à jour de confiance manquant.</string>
+    <string name="update_error_not_found">Version GitHub introuvable (404).</string>
+    <string name="update_error_network">Erreur de connexion réseau : %s</string>
+    <string name="update_error_apk_verify">Échec de la vérification de sécurité de l\'APK.</string>
+    <string name="update_error_download">Échec du téléchargement en arrière-plan.</string>
+    <string name="update_error_installer">Échec du lancement du programme d\'installation : %s</string>
 </resources>

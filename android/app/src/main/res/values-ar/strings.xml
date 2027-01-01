@@ -46,4 +46,14 @@
     <string name="status_connection_lost">انقطع الاتصال</string>
     <string name="status_adapter_error">خطأ في المحول</string>
     <string name="status_ecu_error">خطأ في وحدة التحكم</string>
+    <string name="update_error_url">رابط تنزيل الحزمة مفقود.</string>
+    <string name="update_error_unsigned">تم رفض البيان لعدم وجود توقيع رقمي موثوق.</string>
+    <string name="update_error_crypto">فشل التحقق التشفيري لملف البيان.</string>
+    <string name="update_error_manifest">حدث خطأ أثناء معالجة ملف البيان: %s</string>
+    <string name="update_error_missing">ملف البيان الموثوق مفقود.</string>
+    <string name="update_error_not_found">لم يتم العثور على الإصدار في خادم غيت هب (404).</string>
+    <string name="update_error_network">خطأ في اتصال الشبكة: %s</string>
+    <string name="update_error_apk_verify">فشل التحقق من أمان وسلامة حزمة APK.</string>
+    <string name="update_error_download">فشل التنزيل في الخلفية.</string>
+    <string name="update_error_installer">تعذر بدء تشغيل المثبت: %s</string>
 </resources>

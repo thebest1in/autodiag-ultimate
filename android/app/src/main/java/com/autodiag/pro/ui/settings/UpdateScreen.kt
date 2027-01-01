@@ -42,47 +42,50 @@ fun UpdateScreen(onBack: () -> Unit) {
                 title = { Text(stringResource(R.string.software_update), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Default.ArrowBack, contentDescription = null)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = OLEDBlack,
-                    titleContentColor = TextPrimary,
-                    navigationIconContentColor = TextPrimary
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = OLEDBlack
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentAlignment = Alignment.TopCenter
         ) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp)
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Box(
                         modifier = Modifier
                             .size(72.dp)
-                            .background(BloodRed.copy(alpha = 0.3f), RoundedCornerShape(36.dp)),
+                            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(36.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.SystemUpdate,
                             contentDescription = null,
-                            tint = AccentRed,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -91,33 +94,58 @@ fun UpdateScreen(onBack: () -> Unit) {
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Text(
                         text = "${stringResource(R.string.current_version)}: ${updateManager.currentVersionName}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     when (val state = updateState) {
                         is UpdateState.Idle -> {}
                         is UpdateState.Checking -> {
-                            LinearProgressIndicator(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp),
-                                color = AccentRed
-                            )
-                            Text(stringResource(R.string.check_updates), color = TextMuted, fontSize = 13.sp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(12.dp))
+                                Text(stringResource(R.string.check_updates), color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
+                        is UpdateState.Verifying -> {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(12.dp))
+                                Text(stringResource(R.string.verifying_security), color = MaterialTheme.colorScheme.onSurface)
+                            }
                         }
                         is UpdateState.UpToDate -> {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = NeonGreen)
-                                Text(stringResource(R.string.system_up_to_date), color = NeonGreen, fontWeight = FontWeight.SemiBold)
+                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(32.dp))
+                                Text(
+                                    text = stringResource(R.string.system_up_to_date),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center
+                                )
+                                Text(
+                                    text = "${stringResource(R.string.latest_version)} (${state.currentVersion})",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                         is UpdateState.UpdateAvailable -> {
@@ -126,21 +154,21 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "${stringResource(R.string.latest_version)}: ${state.release.versionName}",
+                                    text = "${stringResource(R.string.update_available)}: v${state.release.versionName}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = AccentRed
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = state.release.releaseNotes,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextPrimary
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Button(
                                     onClick = { scope.launch { updateManager.downloadAndUpdate(state.release) } },
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = BloodRed)
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                 ) {
                                     Icon(Icons.Default.Download, contentDescription = null)
                                     Spacer(Modifier.width(8.dp))
@@ -158,37 +186,26 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(8.dp),
-                                    color = AccentRed,
-                                    trackColor = OLEDBlack
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surface
                                 )
-                                val totalMb = if (state.totalBytes > 0) state.totalBytes / (1024 * 1024) else 11
-                                val downloadedMb = state.downloadedBytes / (1024 * 1024)
                                 val speedStr = String.format(java.util.Locale.US, "%.1f", state.speedKbps)
                                 Text(
-                                    text = "${stringResource(R.string.downloading)} ${(state.progress * 100).toInt()}% ($downloadedMb MB / $totalMb MB) — $speedStr KB/s",
+                                    text = "${stringResource(R.string.downloading)} ${(state.progress * 100).toInt()}% — $speedStr KB/s (ETA: ${state.etaSeconds}s)",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextMuted
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                            }
-                        }
-                        is UpdateState.Verifying -> {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(20.dp), color = AccentRed)
-                                Text(stringResource(R.string.verifying_security), color = TextPrimary)
                             }
                         }
                         is UpdateState.ReadyToInstall -> {
                             Button(
-                                onClick = { updateManager.launchInstallation(context, state.apkFile) },
+                                onClick = { updateManager.installUpdate(context, state.apkFile) },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = NeonGreen)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                             ) {
-                                Icon(Icons.Default.InstallMobile, contentDescription = null, tint = OLEDBlack)
+                                Icon(Icons.Default.InstallMobile, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.ready_to_install), color = OLEDBlack, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.ready_to_install))
                             }
                         }
                         is UpdateState.Failed -> {
@@ -198,14 +215,14 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = state.error,
+                                    text = state.reason,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = AccentRed,
+                                    color = MaterialTheme.colorScheme.error,
                                     textAlign = TextAlign.Center
                                 )
                                 Button(
                                     onClick = { scope.launch { updateManager.checkForUpdates() } },
-                                    colors = ButtonDefaults.buttonColors(containerColor = BloodRed)
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                 ) {
                                     Text(stringResource(R.string.retry))
                                 }

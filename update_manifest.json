@@ -1,11 +1,11 @@
 {
-  "versionName": "8.2",
-  "versionCode": 82,
+  "versionName": "8.5.2",
+  "versionCode": 87,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.2.0-apex/AutoDiag-Pro-Ultimate-V8.2-Apex-arm64-release.apk",
-  "apkSize": 12058624,
-  "sha256Checksum": "c989c7661c1d7fc86c865d5e3e7d3ef5e30857d8a2fb9e0cb005becc96289590",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5.2/app-release.apk",
+  "apkSize": 11621531,
+  "sha256Checksum": "609f88aae1f08262a1bf6483eed1496d997e85b5d90d2501199b0c9f860f2f1b",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T10:05:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate V8.2 Apex — Launch Crash & AppCompat Theme Fix Edition. Fixed critical launch crash by migrating theme parent to Theme.AppCompat.DayNight.NoActionBar in themes.xml, ensuring full compatibility with AppCompatActivity and per-app locale switching."
+  "publishedAt": "2027-01-01T15:00:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v8.5.2 \u2014 Personal Edition. Robust OTA update discovery via /releases endpoint, exact asset matching, detached signature verification, and zero-trust APK integrity enforcement."
 }

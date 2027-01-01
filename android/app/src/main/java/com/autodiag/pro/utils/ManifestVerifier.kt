@@ -17,7 +17,7 @@ object ManifestVerifier {
 
     // Pinned Production Public Key (DER encoded RSA public key in Base64)
     // Pinned to the authorized release-signing trust anchor; cannot be supplied or replaced by untrusted remote manifests.
-    val PINNED_PUBLIC_KEY_BASE64: String = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1TE6TlEWMxmM3CqnZKaVTW3d7UadI4oFNDiRyerMWfkp1NjI+cuJtvQGABp4n4Z8qcUWhR6kriI631ulCEbiER+r4rkZL7NsZkNVRGyY2MV+kfMEco8nycf5DeiOAbsIVRKxafZufMRVjDP7YtitCexiT6XJSi4vWlxtnaAxMLCKsIui23yBsOaHiYjnMKcCVC5usZgNSsqcntAUqn5mfGoOY2hIUcKU16MhD4f/SpE+4gdQLyYdW4U5pv5rLmIWnkyW1+1p2PVY4mTqE2nRFkOoVZVqAmM/lzP2Q7PUKs3t2hiEXMDlBGEp7pZlUvrkbpRBIF9b5brmcbi4wnmCQIDAQAB"
+    val PINNED_PUBLIC_KEY_BASE64: String = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlhE7TzjPOkXpbRz9QAwpxaZjXtOEEN0q7C1o1J/CXP9kkrhgQwsz3dHJhzczmS2HUu7uJHp4qzIcIdXF8vgybj2n29OgZI6ciCkVxFMWmvsqsXMTpc/q2Fb8bw0jW77zraQAQM/Dqx3sEgufGBBZwhkAuSkEXN4yLI2xK35Rj0jMk92GLm9IfqDRcCT1YXca+o/WhYoQmBdk5C7fJZuud5fBlBjxusB2hVd3o6UQrhdxoEh2A5bfjYhy/kQpzFpIQn27LE4La/iLfxhhdDMFpsoppym9L2Avstx5kdAt1o5+5zn7HwgR77C8A+eXySW9+X2uNpJBg6Lom3gQuWt43wIDAQAB"
 
     fun verify(payload: String, signatureBase64: String): Boolean {
         return verifyWithKey(payload, signatureBase64, PINNED_PUBLIC_KEY_BASE64)

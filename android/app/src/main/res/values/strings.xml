@@ -46,4 +46,14 @@
     <string name="status_connection_lost">CONNECTION LOST</string>
     <string name="status_adapter_error">ADAPTER ERROR</string>
     <string name="status_ecu_error">ECU ERROR</string>
+    <string name="update_error_url">APK download URL missing.</string>
+    <string name="update_error_unsigned">Unsigned manifest rejected.</string>
+    <string name="update_error_crypto">Cryptographic manifest verification failed.</string>
+    <string name="update_error_manifest">Manifest processing error: %s</string>
+    <string name="update_error_missing">Trusted update manifest missing.</string>
+    <string name="update_error_not_found">GitHub release not found (404).</string>
+    <string name="update_error_network">Network connection error: %s</string>
+    <string name="update_error_apk_verify">APK security verification failed.</string>
+    <string name="update_error_download">Background download failed.</string>
+    <string name="update_error_installer">Failed to launch installer: %s</string>
 </resources>
