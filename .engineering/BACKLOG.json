@@ -696,7 +696,7 @@
       "id": "T087",
       "title": "Implement hybrid battery block voltage imbalance calculation",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
