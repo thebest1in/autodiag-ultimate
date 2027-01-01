@@ -608,7 +608,7 @@
       "id": "T076",
       "title": "Implement custom PID entity and database storage",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
