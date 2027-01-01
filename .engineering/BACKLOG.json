@@ -592,7 +592,7 @@
       "id": "T074",
       "title": "Create professional Diagnostic Trouble Codes UI screen",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
