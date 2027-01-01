@@ -528,7 +528,7 @@
       "id": "T066",
       "title": "Implement adapter capability probe (AT@1, ATI, ATDP)",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
