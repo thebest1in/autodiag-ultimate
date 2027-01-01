@@ -8,28 +8,29 @@ data class HybridBatteryStatus(
     val temperatures: List<MeasuredValue<Double>>,
     val voltageImbalance: MeasuredValue<Double>,
     val internalResistance: MeasuredValue<Double>,
-    val healthStatus: MeasuredValue<String>
+    val healthStatus: MeasuredValue<String>,
+    val controlModuleVoltage: MeasuredValue<Double>
 )
 
 object HybridBatteryManager {
     fun evaluateBattery(
         rawVoltageBytes: ByteArray?,
-        rawCurrentBytes: ByteArray?,
-        rawBlockVoltageList: List<ByteArray?>?,
-        rawTempList: List<ByteArray?>?,
+        capabilityManager: CapabilityManager,
         ecuAddress: String = "07E2",
         timestampMs: Long = System.currentTimeMillis()
     ): HybridBatteryStatus {
-        // Enforce strict provenance: Return UNAVAILABLE (N/A) for unvalidated manufacturer hybrid PIDs and heuristic formulas.
-        
+        val moduleVoltBytes = rawVoltageBytes
+        val controlModuleVoltage = if (capabilityManager.isPidSupported("0142") && moduleVoltBytes != null && moduleVoltBytes.size >= 2) {
+            val v = (((moduleVoltBytes[0].toInt() and 0xFF) * 256) + (moduleVoltBytes[1].toInt() and 0xFF)) / 1000.0
+            MeasuredValue.success(v, "V", ecuAddress, "0142", timestampMs, Provenance.MEASURED)
+        } else {
+            MeasuredValue.unavailable<Double>("V", ecuAddress, "0142", timestampMs)
+        }
+
         val packVoltage = MeasuredValue.unavailable<Double>("V", ecuAddress, "223B01", timestampMs)
         val packCurrent = MeasuredValue.unavailable<Double>("A", ecuAddress, "223B02", timestampMs)
-        val blockVoltages = (1..28).map { idx ->
-            MeasuredValue.unavailable<Double>("V", ecuAddress, "223B1$idx", timestampMs)
-        }
-        val temperatures = (1..3).map { idx ->
-            MeasuredValue.unavailable<Double>("°C", ecuAddress, "223B2$idx", timestampMs)
-        }
+        val blockVoltages = emptyList<MeasuredValue<Double>>()
+        val temperatures = emptyList<MeasuredValue<Double>>()
         val voltageImbalance = MeasuredValue.unavailable<Double>("mV", ecuAddress, "DERIVED_IMBALANCE", timestampMs)
         val stateOfCharge = MeasuredValue.unavailable<Double>("%", ecuAddress, "DERIVED_SOC", timestampMs)
         val internalResistance = MeasuredValue.unavailable<Double>("mΩ", ecuAddress, "223B30", timestampMs)
@@ -43,7 +44,8 @@ object HybridBatteryManager {
             temperatures = temperatures,
             voltageImbalance = voltageImbalance,
             internalResistance = internalResistance,
-            healthStatus = healthStatus
+            healthStatus = healthStatus,
+            controlModuleVoltage = controlModuleVoltage
         )
     }
 }
