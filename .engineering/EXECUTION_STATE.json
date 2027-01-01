@@ -17,6 +17,16 @@
     "T018": "PASSED",
     "T019": "PASSED",
     "T020": "PASSED",
+    "T051": "PASSED",
+    "T052": "PASSED",
+    "T053": "PASSED",
+    "T054": "PASSED",
+    "T055": "PASSED",
+    "T056": "PASSED",
+    "T057": "PASSED",
+    "T058": "PASSED",
+    "T059": "PASSED",
+    "T060": "PASSED",
     "T096": "PASSED",
     "T097": "PASSED",
     "T098": "PASSED",
@@ -29,7 +39,7 @@
     "T128": "PASSED",
     "T131": "PASSED",
     "T132": "PASSED",
-    "T133": "PASSED",
+    "T133": "RUNTIME_VALIDATION_BLOCKED",
     "T134": "PASSED",
     "T135": "PASSED",
     "T145": "BLOCKED"
@@ -38,6 +48,10 @@
     "T145": {
       "status": "BLOCKED",
       "reason": "HARDWARE_VALIDATION_REQUIRED: Pending authorized physical vehicle and adapter hardware on Citroën Berlingo 2017 1.6 HDi and Toyota Yaris Cross 2026 Hybrid."
+    },
+    "T133_RoomRuntime": {
+      "status": "RUNTIME_VALIDATION_BLOCKED",
+      "reason": "Room SQLite persistent database benchmarking requires Android OS device/emulator instrumentation runtime; marked RUNTIME_VALIDATION_BLOCKED in headless JVM test environment."
     }
   }
 }
