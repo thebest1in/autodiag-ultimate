@@ -56,4 +56,26 @@
     <string name="update_error_apk_verify">فشل التحقق من أمان وسلامة حزمة APK.</string>
     <string name="update_error_download">فشل التنزيل في الخلفية.</string>
     <string name="update_error_installer">تعذر بدء تشغيل المثبت: %s</string>
+    <string name="history_title">سجل التشخيص والرحلات</string>
+    <string name="view_details">عرض التفاصيل</string>
+    <string name="edit">تعديل</string>
+    <string name="export">تصدير</string>
+    <string name="delete">حذف</string>
+    <string name="bulk_delete">حذف المحدد</string>
+    <string name="confirm_delete">حذف السجل</string>
+    <string name="confirm_delete_msg">هل أنت متأكد من حذف هذا السجل؟</string>
+    <string name="confirm_bulk_delete_msg">هل أنت متأكد من حذف السجلات المحددة؟</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="empty_history">لا توجد سجلات في التاريخ.</string>
+    <string name="edit_metadata">تعديل البيانات الوصفية</string>
+    <string name="notes">ملاحظات</string>
+    <string name="liters">لترات</string>
+    <string name="cost">التكلفة (درهم مغربي)</string>
+    <string name="mileage">عداد المسافات (كم)</string>
+    <string name="service_type">نوع الخدمة</string>
+    <string name="tab_trips">الرحلات</string>
+    <string name="tab_dtc">أكواد الأعطال</string>
+    <string name="tab_fuel">الوقود</string>
+    <string name="tab_maint">الصيانة</string>
 </resources>

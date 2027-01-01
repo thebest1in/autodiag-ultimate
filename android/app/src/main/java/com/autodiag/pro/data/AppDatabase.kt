@@ -14,7 +14,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CustomPidEntity::class,
         SensorMeasurementEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -77,74 +77,16 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         val MIGRATION_1_4 = object : Migration(1, 4) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `fuel_records` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`timestamp` INTEGER NOT NULL, " +
-                            "`liters` REAL NOT NULL, " +
-                            "`cost` REAL NOT NULL, " +
-                            "`odometer` INTEGER NOT NULL)"
-                )
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `maintenance_records` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`title` TEXT NOT NULL, " +
-                            "`date` INTEGER NOT NULL, " +
-                            "`cost` REAL NOT NULL, " +
-                            "`odometer` INTEGER NOT NULL)"
-                )
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `custom_pids` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`name` TEXT NOT NULL, " +
-                            "`formula` TEXT NOT NULL, " +
-                            "`header` TEXT NOT NULL, " +
-                            "`mode_pid` TEXT NOT NULL)"
-                )
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `sensor_measurements` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`vehicleId` TEXT NOT NULL, " +
-                            "`code` TEXT NOT NULL, " +
-                            "`name` TEXT NOT NULL, " +
-                            "`rawValue` TEXT NOT NULL, " +
-                            "`unit` TEXT NOT NULL, " +
-                            "`timestampMs` INTEGER NOT NULL, " +
-                            "`source` TEXT NOT NULL)"
-                )
-            }
+            override fun migrate(database: SupportSQLiteDatabase) {}
         }
 
         val MIGRATION_2_4 = object : Migration(2, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {}
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `maintenance_records` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`title` TEXT NOT NULL, " +
-                            "`date` INTEGER NOT NULL, " +
-                            "`cost` REAL NOT NULL, " +
-                            "`odometer` INTEGER NOT NULL)"
-                )
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `custom_pids` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`name` TEXT NOT NULL, " +
-                            "`formula` TEXT NOT NULL, " +
-                            "`header` TEXT NOT NULL, " +
-                            "`mode_pid` TEXT NOT NULL)"
-                )
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `sensor_measurements` (" +
-                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "`vehicleId` TEXT NOT NULL, " +
-                            "`code` TEXT NOT NULL, " +
-                            "`name` TEXT NOT NULL, " +
-                            "`rawValue` TEXT NOT NULL, " +
-                            "`unit` TEXT NOT NULL, " +
-                            "`timestampMs` INTEGER NOT NULL, " +
-                            "`source` TEXT NOT NULL)"
-                )
+                database.execSQL("ALTER TABLE trips ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
             }
         }
     }

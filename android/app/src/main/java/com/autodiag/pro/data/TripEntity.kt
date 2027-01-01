@@ -12,5 +12,6 @@ data class TripEntity(
     val avgSpeed: Double,
     val maxSpeed: Double,
     val fuelConsumedLiters: Double,
-    val estimatedCostMad: Double
+    val estimatedCostMad: Double,
+    val notes: String = ""
 )

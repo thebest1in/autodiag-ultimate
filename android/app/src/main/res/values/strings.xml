@@ -56,4 +56,26 @@
     <string name="update_error_apk_verify">APK security verification failed.</string>
     <string name="update_error_download">Background download failed.</string>
     <string name="update_error_installer">Failed to launch installer: %s</string>
+    <string name="history_title">Diagnostic &amp; Trip History</string>
+    <string name="view_details">View Details</string>
+    <string name="edit">Edit</string>
+    <string name="export">Export</string>
+    <string name="delete">Delete</string>
+    <string name="bulk_delete">Delete Selected</string>
+    <string name="confirm_delete">Delete Record</string>
+    <string name="confirm_delete_msg">Are you sure you want to delete this record?</string>
+    <string name="confirm_bulk_delete_msg">Are you sure you want to delete the selected records?</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="empty_history">No history records found.</string>
+    <string name="edit_metadata">Edit Metadata</string>
+    <string name="notes">Notes</string>
+    <string name="liters">Liters</string>
+    <string name="cost">Cost (MAD)</string>
+    <string name="mileage">Mileage (km)</string>
+    <string name="service_type">Service Type</string>
+    <string name="tab_trips">Trips</string>
+    <string name="tab_dtc">DTC Logs</string>
+    <string name="tab_fuel">Fuel</string>
+    <string name="tab_maint">Maintenance</string>
 </resources>

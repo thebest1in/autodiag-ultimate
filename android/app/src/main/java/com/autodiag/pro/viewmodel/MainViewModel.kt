@@ -183,4 +183,48 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
     }
+
+    fun deleteTrip(trip: TripEntity) {
+        viewModelScope.launch { db.tripDao().deleteTrip(trip) }
+    }
+
+    fun deleteTrips(ids: List<Long>) {
+        viewModelScope.launch { db.tripDao().deleteTripsByIds(ids) }
+    }
+
+    fun updateTrip(trip: TripEntity) {
+        viewModelScope.launch { db.tripDao().updateTrip(trip) }
+    }
+
+    fun deleteDtc(dtc: DtcEntity) {
+        viewModelScope.launch { db.dtcDao().deleteDtc(dtc) }
+    }
+
+    fun deleteDtcs(ids: List<Long>) {
+        viewModelScope.launch { db.dtcDao().deleteDtcsByIds(ids) }
+    }
+
+    fun deleteFuelRecord(record: FuelRecordEntity) {
+        viewModelScope.launch { db.fuelDao().deleteFuelRecord(record) }
+    }
+
+    fun deleteFuelRecords(ids: List<Long>) {
+        viewModelScope.launch { db.fuelDao().deleteFuelRecordsByIds(ids) }
+    }
+
+    fun updateFuelRecord(record: FuelRecordEntity) {
+        viewModelScope.launch { db.fuelDao().updateFuelRecord(record) }
+    }
+
+    fun deleteMaintenanceRecord(record: MaintenanceRecordEntity) {
+        viewModelScope.launch { db.maintenanceDao().deleteMaintenanceRecord(record) }
+    }
+
+    fun deleteMaintenanceRecords(ids: List<Long>) {
+        viewModelScope.launch { db.maintenanceDao().deleteMaintenanceRecordsByIds(ids) }
+    }
+
+    fun updateMaintenanceRecord(record: MaintenanceRecordEntity) {
+        viewModelScope.launch { db.maintenanceDao().updateMaintenanceRecord(record) }
+    }
 }

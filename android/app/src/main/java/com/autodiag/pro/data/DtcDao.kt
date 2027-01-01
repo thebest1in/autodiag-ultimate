@@ -1,6 +1,7 @@
 package com.autodiag.pro.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
@@ -12,4 +13,10 @@ interface DtcDao {
 
     @Insert
     suspend fun insertDtc(dtc: DtcEntity)
+
+    @Delete
+    suspend fun deleteDtc(dtc: DtcEntity)
+
+    @Query("DELETE FROM dtc_history WHERE id IN (:ids)")
+    suspend fun deleteDtcsByIds(ids: List<Long>)
 }
