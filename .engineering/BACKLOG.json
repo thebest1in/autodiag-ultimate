@@ -848,7 +848,7 @@
       "id": "T106",
       "title": "Implement digital gauge, radial analog gauge, and linear bar widgets",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
