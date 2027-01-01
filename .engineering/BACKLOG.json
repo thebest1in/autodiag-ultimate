@@ -752,7 +752,7 @@
       "id": "T094",
       "title": "Create EV Energy Flow UI screen",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
