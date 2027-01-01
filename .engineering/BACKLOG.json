@@ -504,7 +504,7 @@
       "id": "T063",
       "title": "Implement Wi-Fi TCP socket connection for ELM327 Wi-Fi adapters (e.g. 192.168.0.10:35000)",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
