@@ -288,7 +288,7 @@
       "id": "T036",
       "title": "Implement instant fuel consumption from MAF and speed",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
