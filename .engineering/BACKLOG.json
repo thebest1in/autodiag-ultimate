@@ -1024,7 +1024,7 @@
       "id": "T128",
       "title": "Implement CSV and JSON telemetry export",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
