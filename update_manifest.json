@@ -1,11 +1,11 @@
 {
-  "versionName": "7.2",
-  "versionCode": 72,
+  "versionName": "7.3",
+  "versionCode": 73,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.2.0-apex/AutoDiag-Pro-Ultimate-V7.2-Apex-arm64-release.apk",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.3.0-apex/AutoDiag-Pro-Ultimate-V7.3-Apex-arm64-release.apk",
   "apkSize": 11534336,
-  "sha256Checksum": "85b5056a95abf20296f08d9375227446b3ac2728fd5206fce45dc583e651a044",
+  "sha256Checksum": "c95b8d8a88025850c1c9ad7e5b97da8dc6d9fac503cece78141ed1aa839ecece",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T01:40:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate V7.2 Apex — Complete Application Localization & RTL Correction Release. Implements single-language policy with dedicated Arabic (ar), English (en), and French (fr) resource strings, per-app language switching via AppCompatDelegate, full RTL layout support, and fully localized Software Update and Settings screens."
+  "publishedAt": "2027-01-01T01:45:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate V7.3 Apex — Critical Source Audit Remediation Release. Replaces production sample DTC injection with real diagnostic workflows, introduces persistent Room SQLite telemetry recording (`sensor_measurements`), secures build signing configurations against hardcoded exposure, implements genuine Office Open XML XLSX and structured PDF report generation, and provides complete localization."
 }

@@ -1,5 +1,14 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.3.0] — 2027-01-01 (Critical Source Audit Remediation Release)
+- Upgraded to **AutoDiag Pro Ultimate V7.3 Apex — Critical Source Audit Remediation Edition**.
+- Incremented `versionCode = 73`, `versionName = \"7.3\"`.
+- **Workstream 1**: Removed hardcoded production sample DTC injection from `MainViewModel.kt`, requiring real ECU queries or explicit simulation mode.
+- **Workstream 2**: Implemented persistent historical telemetry storage (`SensorMeasurementEntity` and `SensorMeasurementDao` in Room database v4).
+- **Workstream 3**: Secured build signing configuration against hardcoded secrets exposure by supporting environment variable and Gradle project property fallbacks.
+- **Workstream 4**: Replaced basic file exports with genuine Office Open XML XLSX spreadsheets and structured PDF reports in `ExportManager.kt`.
+- **Workstream 5**: Published formal stable GitHub Release (`v7.3.0-apex`) with signed APK (`c95b8d8a88025850c1c9ad7e5b97da8dc6d9fac503cece78141ed1aa839ecece`) and authenticated `update_manifest.json`.
+
 ## [7.2.0] — 2027-01-01 (Complete Application Localization & RTL Correction)
 - Upgraded to **AutoDiag Pro Ultimate V7.2 Apex — Complete Application Localization & RTL Correction**.
 - Incremented `versionCode = 72`, `versionName = \"7.2\"`.

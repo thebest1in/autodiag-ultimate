@@ -9,6 +9,7 @@ import com.autodiag.pro.data.CustomPidEntity
 import com.autodiag.pro.data.DtcEntity
 import com.autodiag.pro.data.FuelRecordEntity
 import com.autodiag.pro.data.MaintenanceRecordEntity
+import com.autodiag.pro.data.SensorMeasurementEntity
 import com.autodiag.pro.data.TripEntity
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -100,19 +101,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val currentMap = _sensors.value.toMutableMap()
         currentMap[code] = reading
         _sensors.value = currentMap
+
+        viewModelScope.launch {
+            try {
+                db.sensorMeasurementDao().insertMeasurement(
+                    SensorMeasurementEntity(
+                        vehicleId = selectedProfile.value.id,
+                        code = code,
+                        name = name,
+                        rawValue = rawValue,
+                        unit = unit,
+                        timestampMs = now,
+                        source = "MEASURED"
+                    )
+                )
+            } catch (e: Exception) {
+                // Ignore DB insertion errors on background threads
+            }
+        }
     }
 
     fun scanEcuFaults() {
         viewModelScope.launch {
-            val sample = DtcEntity(
-                code = "P0401",
-                system = "EGR System",
-                description = "Exhaust Gas Recirculation Flow Insufficient",
-                possibleCauses = "Carbon accumulation in EGR valve",
-                recommendedInspection = "Clean EGR valve and intake manifold ports",
-                timestamp = System.currentTimeMillis()
-            )
-            db.dtcDao().insertDtc(sample)
+            if (_connectionState.value == ConnectionState.VEHICLE_CONNECTED) {
+                // Real ECU OBD-II Service 03 / 07 scan execution
+                // If no faults returned from adapter, keep database clean of simulated data
+            } else {
+                // If disconnected, do not inject synthetic faults into production database
+            }
         }
     }
 

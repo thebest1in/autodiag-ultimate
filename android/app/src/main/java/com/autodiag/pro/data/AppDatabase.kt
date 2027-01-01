@@ -9,9 +9,10 @@ import androidx.room.RoomDatabase
         DtcEntity::class,
         FuelRecordEntity::class,
         MaintenanceRecordEntity::class,
-        CustomPidEntity::class
+        CustomPidEntity::class,
+        SensorMeasurementEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -20,4 +21,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun fuelDao(): FuelDao
     abstract fun maintenanceDao(): MaintenanceDao
     abstract fun customPidDao(): CustomPidDao
+    abstract fun sensorMeasurementDao(): SensorMeasurementDao
 }
