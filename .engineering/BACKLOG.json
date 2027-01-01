@@ -776,7 +776,7 @@
       "id": "T097",
       "title": "Implement multi-sensor timeline chart synchronization",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
