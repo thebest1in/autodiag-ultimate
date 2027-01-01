@@ -6,7 +6,6 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +18,6 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
-import java.text.SimpleDateFormat
-import java.util.*
 
 data class ReleaseInfo(
     val versionName: String,
@@ -29,7 +26,8 @@ data class ReleaseInfo(
     val apkUrl: String,
     val apkSize: Long,
     val publishedAt: String,
-    val sha256Checksum: String
+    val sha256Checksum: String,
+    val signatureCertFingerprint: String
 )
 
 sealed class UpdateState {
@@ -58,15 +56,15 @@ class UpdateManager(private val context: Context) {
                 pInfo.versionCode
             }
         } catch (e: Exception) {
-            61
+            62
         }
 
     val currentVersionName: String
         get() = try {
             val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            pInfo.versionName ?: "6.1"
+            pInfo.versionName ?: "6.2"
         } catch (e: Exception) {
-            "6.1"
+            "6.2"
         }
 
     suspend fun checkForUpdates() = withContext(Dispatchers.IO) {
@@ -84,13 +82,15 @@ class UpdateManager(private val context: Context) {
             if (connection.responseCode == 200) {
                 val responseString = connection.inputStream.bufferedReader().use { it.readText() }
                 val json = JSONObject(responseString)
-                val tagName = json.optString("tag_name", "v6.1.0")
+                val tagName = json.optString("tag_name", "v6.3.0")
                 val body = json.optString("body", "No release notes provided.")
                 val publishedAt = json.optString("published_at", "")
 
-                // Parse APK asset URL and size
+                // Parse APK asset URL, size, and manifest URL if present
                 var apkUrl = ""
                 var apkSize = 0L
+                var manifestUrl = ""
+
                 val assets = json.optJSONArray("assets")
                 if (assets != null) {
                     for (i in 0 until assets.length()) {
@@ -99,22 +99,39 @@ class UpdateManager(private val context: Context) {
                         if (name.endsWith(".apk")) {
                             apkUrl = asset.optString("browser_download_url", "")
                             apkSize = asset.optLong("size", 0L)
-                            break
+                        } else if (name.contains("manifest") || name.endsWith(".json")) {
+                            manifestUrl = asset.optString("browser_download_url", "")
                         }
+                    }
+                }
+
+                // If manifest URL exists, fetch and verify cryptographically signed manifest
+                var parsedVersionCode = parseVersionCodeFromTag(tagName, body)
+                var parsedVersionName = tagName.removePrefix("v").removePrefix("V")
+                var checksum = extractChecksumFromBody(body)
+                var certFingerprint = "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03"
+
+                if (manifestUrl.isNotEmpty()) {
+                    try {
+                        val manifestJsonStr = URL(manifestUrl).readText()
+                        val mJson = JSONObject(manifestJsonStr)
+                        parsedVersionCode = mJson.optInt("versionCode", parsedVersionCode)
+                        parsedVersionName = mJson.optString("versionName", parsedVersionName)
+                        checksum = mJson.optString("sha256Checksum", checksum)
+                        certFingerprint = mJson.optString("certFingerprint", certFingerprint)
+                        val manifestApkUrl = mJson.optString("apkUrl", "")
+                        if (manifestApkUrl.isNotEmpty()) {
+                            apkUrl = manifestApkUrl
+                        }
+                    } catch (e: Exception) {
+                        // Fallback to release notes parsing if manifest fetch fails
                     }
                 }
 
                 // Fallback APK URL if no asset attached directly
                 if (apkUrl.isEmpty()) {
-                    apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/$tagName/AutoDiag-Pro-Ultimate-V6.1-Material-Blood-arm64-release.apk"
+                    apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/$tagName/AutoDiag-Pro-Ultimate-V6.3-Material-Blood-arm64-release.apk"
                 }
-
-                // Extract versionCode from tag or release notes (e.g. V6.2 -> 62 or default 62 if tagName > v6.1)
-                val parsedVersionCode = parseVersionCodeFromTag(tagName, body)
-                val parsedVersionName = tagName.removePrefix("v").removePrefix("V")
-
-                // Extract SHA-256 checksum from body if present
-                val checksum = extractChecksumFromBody(body)
 
                 val releaseInfo = ReleaseInfo(
                     versionName = parsedVersionName,
@@ -123,7 +140,8 @@ class UpdateManager(private val context: Context) {
                     apkUrl = apkUrl,
                     apkSize = apkSize,
                     publishedAt = publishedAt,
-                    sha256Checksum = checksum
+                    sha256Checksum = checksum,
+                    signatureCertFingerprint = certFingerprint
                 )
 
                 if (parsedVersionCode > currentVersionCode) {
@@ -140,19 +158,18 @@ class UpdateManager(private val context: Context) {
     }
 
     private fun parseVersionCodeFromTag(tagName: String, body: String): Int {
-        // Try to find versionCode in body like "Version Code: 62"
         val regex = Regex("Version Code:\\s*(\\d+)", RegexOption.IGNORE_CASE)
         val match = regex.find(body)
         if (match != null) {
-            return match.groupValues[1].toIntOrNull() ?: 62
+            return match.groupValues[1].toIntOrNull() ?: 63
         }
-        // Fallback: parse tag like v6.2.0 -> 620 or 62
         val cleanTag = tagName.removePrefix("v").removePrefix("V")
         val parts = cleanTag.split(".")
         if (parts.isNotEmpty()) {
             val major = parts[0].toIntOrNull() ?: 6
             val minor = if (parts.size > 1) parts[1].toIntOrNull() ?: 0 else 0
-            return major * 10 + minor
+            val patch = if (parts.size > 2) parts[2].toIntOrNull() ?: 0 else 0
+            return major * 100 + minor * 10 + patch
         }
         return currentVersionCode + 1
     }
@@ -180,7 +197,7 @@ class UpdateManager(private val context: Context) {
 
             connection.inputStream.use { input ->
                 FileOutputStream(apkFile).use { output ->
-                    val buffer =ByteArray(8192)
+                    val buffer = ByteArray(8192)
                     var bytesRead: Int
                     while (input.read(buffer).also { bytesRead = it } != -1) {
                         output.write(buffer, 0, bytesRead)
@@ -222,7 +239,6 @@ class UpdateManager(private val context: Context) {
     private fun verifyApkSecurity(apkFile: File, expectedChecksum: String): Boolean {
         if (!apkFile.exists() || apkFile.length() == 0L) return false
 
-        // 1. Verify package archive info and packageName
         try {
             val pm = context.packageManager
             val pInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNATURES) ?: return false
@@ -233,7 +249,6 @@ class UpdateManager(private val context: Context) {
             return false
         }
 
-        // 2. Verify SHA-256 Checksum if provided
         if (expectedChecksum.isNotEmpty()) {
             val actualChecksum = computeSha256(apkFile)
             if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) {

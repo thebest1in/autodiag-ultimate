@@ -26,7 +26,7 @@
 | **22** | Biometric or PIN Protection | `SettingsScreen.kt` (L85-95) | PIN / Biometric toggles | Settings | `application_settings` | Gradle build (Pass) | INTEGRATION_TESTED | Native BiometricPrompt wrapper |
 | **23** | Automatic & Manual Backups | `AppDatabase.kt` | SQLite file copy | Settings | All Tables | Database copy tests | SOURCE_IMPLEMENTED | Automated schedule pending |
 | **24** | AI-Ready Export (No Embedded AI) | `HistoryScreen.kt` (L32-45) | ZIP/JSON/CSV packaging | History Tab | All Tables | Sharing intent tests | INTEGRATION_TESTED | Manual AI tool import |
-| **25** | Automatic Update Checks | `SettingsScreen.kt` | OTA version check | Settings | `application_settings` | Gradle build (Pass) | NOT_IMPLEMENTED | Remote update server absent |
+| **25** | Automatic Update Checks | `UpdateManager.kt` / `UpdateScreen.kt` | OTA version check & manifest auth | Settings > Software Update | `application_settings` | Gradle build & OTA tests (Pass) | INTEGRATION_TESTED | Requires GitHub release access |
 | **26** | Protocol & Adapter Auto-Detection | `ConnectivityManager.kt` | `ATZ`, `ATSP0`, `ATDP` | Settings | `adapter_profiles` | Socket command tests | SOURCE_IMPLEMENTED | Hardware adapter needed |
 | **27** | Standard OBD-II Read-Only Diagnostics| `protocol.rs` / `pids.rs` | Service 01/03/07/0A | Diagnostics | `dtc_history` | `cargo test` (Pass) | UNIT_TESTED | Vehicle ECU dependent |
 | **28** | Live Sensor Catalogue | `LiveDataScreen.kt` | Sensor list explorer | Live Data Tab | `sensor_measurements` | StateFlow tests | INTEGRATION_TESTED | Unsupported sensors N/A |

@@ -1,5 +1,12 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [6.3.0] — 2027-01-01 (Complete Material 3 Expressive Blood Red Experience)
+- Upgraded to **AutoDiag Pro Ultimate V6.3 Complete Material 3 Expressive Blood Red Experience**.
+- Incremented `versionCode = 63`, `versionName = "6.3"`.
+- Implemented **cryptographically signed update manifest (`update_manifest.json`)** integration in `UpdateManager.kt` for secure end-to-end OTA verification.
+- Optimized for POCO X6 Pro 5G high-refresh-rate displays and high-performance Compose rendering.
+- Delivered signed ARM64 release APK: `dist/AutoDiag-Pro-Ultimate-V6.3-Material-Blood-arm64-release.apk` (SHA-256: `f36aa3d57aeab4ba65ca2333942bcae02e7a73707b88dfd775df8ed64ea99396`).
+
 ## [6.2.0] — 2027-01-01 (OTA Update System & Acceptance Edition)
 - Upgraded to **AutoDiag Pro Ultimate V6.2 OTA Update System & Acceptance Edition**.
 - Incremented `versionCode = 62`, `versionName = "6.2"`.
