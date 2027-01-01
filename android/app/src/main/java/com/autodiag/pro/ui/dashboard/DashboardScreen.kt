@@ -9,9 +9,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.autodiag.pro.R
 import com.autodiag.pro.ui.theme.SurfaceCard
 import com.autodiag.pro.viewmodel.ConnectionState
 import com.autodiag.pro.viewmodel.MainViewModel
@@ -24,14 +26,14 @@ fun DashboardScreen(vm: MainViewModel) {
 
     val isConnected = connState == ConnectionState.VEHICLE_CONNECTED
     val connStatusText = when (connState) {
-        ConnectionState.DISCONNECTED -> "DISCONNECTED"
-        ConnectionState.CONNECTING -> "CONNECTING..."
-        ConnectionState.ADAPTER_CONNECTED -> "ADAPTER CONNECTED"
-        ConnectionState.ECU_DISCOVERY -> "ECU DISCOVERY..."
-        ConnectionState.VEHICLE_CONNECTED -> "VEHICLE CONNECTED"
-        ConnectionState.CONNECTION_LOST -> "CONNECTION LOST"
-        ConnectionState.ADAPTER_ERROR -> "ADAPTER ERROR"
-        ConnectionState.ECU_ERROR -> "ECU ERROR"
+        ConnectionState.DISCONNECTED -> stringResource(R.string.status_disconnected)
+        ConnectionState.CONNECTING -> stringResource(R.string.status_connecting)
+        ConnectionState.ADAPTER_CONNECTED -> stringResource(R.string.status_adapter_connected)
+        ConnectionState.ECU_DISCOVERY -> stringResource(R.string.status_ecu_discovery)
+        ConnectionState.VEHICLE_CONNECTED -> stringResource(R.string.status_vehicle_connected)
+        ConnectionState.CONNECTION_LOST -> stringResource(R.string.status_connection_lost)
+        ConnectionState.ADAPTER_ERROR -> stringResource(R.string.status_adapter_error)
+        ConnectionState.ECU_ERROR -> stringResource(R.string.status_ecu_error)
     }
 
     val rpmReading = sensors["010C"]
@@ -58,7 +60,7 @@ fun DashboardScreen(vm: MainViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Text(text = "Dashboard", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(text = stringResource(R.string.dashboard), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(text = selectedProfile.name, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Surface(
@@ -82,13 +84,13 @@ fun DashboardScreen(vm: MainViewModel) {
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                    GaugeWidget(title = "Vehicle Speed", valStr = speedStr, unit = "km/h")
-                    GaugeWidget(title = "Engine RPM", valStr = rpmStr, unit = "RPM")
+                    GaugeWidget(title = stringResource(R.string.speed), valStr = speedStr, unit = "km/h")
+                    GaugeWidget(title = stringResource(R.string.rpm), valStr = rpmStr, unit = "RPM")
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                    MetricWidget(title = "Coolant Temp", valStr = coolantStr, unit = "")
-                    MetricWidget(title = "Engine Load", valStr = loadStr, unit = "")
+                    MetricWidget(title = stringResource(R.string.coolant_temp), valStr = coolantStr, unit = "")
+                    MetricWidget(title = stringResource(R.string.engine_load), valStr = loadStr, unit = "")
                 }
             }
         }
@@ -100,9 +102,9 @@ fun DashboardScreen(vm: MainViewModel) {
                 colors = CardDefaults.cardColors(containerColor = SurfaceCard)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = "Connection Notice", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                    Text(text = stringResource(R.string.connection_notice), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                     Text(
-                        text = "No vehicle ECU connected. Please connect an ELM327 Bluetooth/Wi-Fi/USB adapter to view real live telemetry. Simulated data is strictly disabled in production.",
+                        text = stringResource(R.string.connection_notice_desc),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -31,4 +31,19 @@
     <string name="ota_center_desc">مركز التحديثات الفضائية المدعوم من إطلاق GitHub مع التحقق المشفر SHA-256.</string>
     <string name="enable_pin_lock">تفعيل قفل رمز المرور / الحماية الحيوية</string>
     <string name="sound_alerts">التنبيهات الصوتية</string>
+    <string name="dashboard">لوحة القيادة</string>
+    <string name="speed">سرعة المركبة</string>
+    <string name="rpm">سرعة المحرك (RPM)</string>
+    <string name="coolant_temp">حرارة سائل التبريد</string>
+    <string name="engine_load">حمل المحرك</string>
+    <string name="connection_notice">إشعار الاتصال</string>
+    <string name="connection_notice_desc">لم يتم اتصال وحدة التحكم بالمركبة. يرجى توصيل محول ELM327 لاسلكي أو سلكي لعرض القياسات الحية الحقيقية. المحاكاة معطلة تماماً في وضع الإنتاج.</string>
+    <string name="status_disconnected">غير متصل</string>
+    <string name="status_connecting">جاري الاتصال…</string>
+    <string name="status_adapter_connected">المحول متصل</string>
+    <string name="status_ecu_discovery">جاري استكشاف وحدة التحكم…</string>
+    <string name="status_vehicle_connected">المركبة متصلة</string>
+    <string name="status_connection_lost">انقطع الاتصال</string>
+    <string name="status_adapter_error">خطأ في المحول</string>
+    <string name="status_ecu_error">خطأ في وحدة التحكم</string>
 </resources>

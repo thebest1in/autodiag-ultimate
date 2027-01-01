@@ -3,12 +3,13 @@ package com.autodiag.pro.ui.settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -22,12 +23,11 @@ import com.autodiag.pro.viewmodel.MainViewModel
 
 @Composable
 fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
-    val profiles = vm.profiles
-    val selectedProfile by vm.selectedProfile.collectAsState()
-    val connState by vm.connectionState.collectAsState()
-    val customPids by vm.customPids.collectAsState()
     val context = LocalContext.current
+    val currentLocales = AppCompatDelegate.getApplicationLocales()
+    val currentTag = if (!currentLocales.isEmpty) currentLocales[0]?.language ?: "ar" else "ar"
 
+    var selectedLang by remember { mutableStateOf(currentTag) }
     var pinEnabled by remember { mutableStateOf(false) }
     var soundAlerts by remember { mutableStateOf(true) }
 
@@ -43,7 +43,7 @@ fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
             Text(text = stringResource(R.string.settings_subtitle), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        // Language Selection Card
+        // Language Selection Card with Radio Group
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -55,30 +55,33 @@ fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(text = stringResource(R.string.language), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ar")) },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                    
+                    val langs = listOf(
+                        Pair("ar", "العربية"),
+                        Pair("en", "English"),
+                        Pair("fr", "Français")
+                    )
+
+                    for ((tag, label) in langs) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    selectedLang = tag
+                                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("العربية")
-                        }
-                        Button(
-                            onClick = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en")) },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
-                        ) {
-                            Text("English")
-                        }
-                        Button(
-                            onClick = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("fr")) },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
-                        ) {
-                            Text("Français")
+                            Text(text = label, color = MaterialTheme.colorScheme.onSurface)
+                            RadioButton(
+                                selected = selectedLang == tag,
+                                onClick = {
+                                    selectedLang = tag
+                                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                                },
+                                colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
+                            )
                         }
                     }
                 }

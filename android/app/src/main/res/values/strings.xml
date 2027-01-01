@@ -31,4 +31,19 @@
     <string name="ota_center_desc">Over-the-air update center powered by GitHub Releases with SHA-256 cryptographic verification.</string>
     <string name="enable_pin_lock">Enable PIN / Biometric Lock</string>
     <string name="sound_alerts">Sound Alerts</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="speed">Vehicle Speed</string>
+    <string name="rpm">Engine RPM</string>
+    <string name="coolant_temp">Coolant Temp</string>
+    <string name="engine_load">Engine Load</string>
+    <string name="connection_notice">Connection Notice</string>
+    <string name="connection_notice_desc">No vehicle ECU connected. Please connect an ELM327 Bluetooth/Wi-Fi/USB adapter to view real live telemetry. Simulated data is strictly disabled in production.</string>
+    <string name="status_disconnected">DISCONNECTED</string>
+    <string name="status_connecting">CONNECTING…</string>
+    <string name="status_adapter_connected">ADAPTER CONNECTED</string>
+    <string name="status_ecu_discovery">ECU DISCOVERY…</string>
+    <string name="status_vehicle_connected">VEHICLE CONNECTED</string>
+    <string name="status_connection_lost">CONNECTION LOST</string>
+    <string name="status_adapter_error">ADAPTER ERROR</string>
+    <string name="status_ecu_error">ECU ERROR</string>
 </resources>

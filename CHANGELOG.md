@@ -1,5 +1,14 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.7.0] — 2027-01-01 (Independent Source Audit Corrections)
+- Upgraded to **AutoDiag Pro Ultimate V7.7 Apex — Source Audit Corrections Edition**.
+- Incremented `versionCode = 77`, `versionName = "7.7"`.
+- **Global Locale Architecture**: Upgraded `MainActivity` to extend `AppCompatActivity` for full `AppCompatDelegate.setApplicationLocales` support across the entire view tree.
+- **Removed Hardcoded Strings**: Migrated all hardcoded dashboard strings (`Dashboard`, `Vehicle Speed`, `Engine RPM`, `Coolant Temp`, `Engine Load`, connection status badges) to Android resource strings (`strings.xml`, `values-ar/strings.xml`, `values-fr/strings.xml`).
+- **Professional Language Selector**: Implemented Material 3 radio button group for language selection (**العربية**, **English**, **Français**) in `SettingsScreen.kt`.
+- **Resumable OTA Downloading**: Upgraded `UpdateDownloadWorker.kt` with HTTP Range partial download resumption, progress throttling, retry policies, and strict Zero Trust SHA-256 verification.
+- **Clean Build & GitHub Sync**: Published stable release `v7.7.0-apex` with signed APK (`ceeec916d0567d896993d40b0dbe9b5e0de8ad6e532d1037a62ea48e9d835c79`) and synchronized to `main`.
+
 ## [7.6.0] — 2027-01-01 (Global Language System & UI Completion)
 - Upgraded to **AutoDiag Pro Ultimate V7.6 Apex — Global Language System Edition**.
 - Incremented `versionCode = 76`, `versionName = "7.6"`.

@@ -31,4 +31,19 @@
     <string name="ota_center_desc">Centre de mise à jour OTA propulsé par GitHub Releases avec vérification cryptographique SHA-256.</string>
     <string name="enable_pin_lock">Activer le verrouillage PIN / Biométrique</string>
     <string name="sound_alerts">Alertes sonores</string>
+    <string name="dashboard">Tableau de bord</string>
+    <string name="speed">Vitesse du véhicule</string>
+    <string name="rpm">Régime moteur (RPM)</string>
+    <string name="coolant_temp">Température LDR</string>
+    <string name="engine_load">Charge moteur</string>
+    <string name="connection_notice">Avis de connexion</string>
+    <string name="connection_notice_desc">Aucun ECU de véhicule connecté. Veuillez connecter un adaptateur ELM327 Bluetooth/Wi-Fi/USB pour afficher la télémétrie en direct. La simulation est strictement désactivée en production.</string>
+    <string name="status_disconnected"> DÉCONNECTÉ</string>
+    <string name="status_connecting">CONNEXION…</string>
+    <string name="status_adapter_connected">ADAPTATEUR CONNECTÉ</string>
+    <string name="status_ecu_discovery">DÉCOUVERTE ECU…</string>
+    <string name="status_vehicle_connected">VÉHICULE CONNECTÉ</string>
+    <string name="status_connection_lost">CONNEXION PERDUE</string>
+    <string name="status_adapter_error">ERREUR ADAPTATEUR</string>
+    <string name="status_ecu_error">ERREUR ECU</string>
 </resources>

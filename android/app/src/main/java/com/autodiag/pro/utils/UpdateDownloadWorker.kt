@@ -5,7 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import java.io.File
-import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -25,47 +25,78 @@ class UpdateDownloadWorker(
 
     override suspend fun doWork(): Result {
         val apkUrl = inputData.getString(KEY_APK_URL) ?: return Result.failure()
-        val versionName = inputData.getString(KEY_VERSION_NAME) ?: "7.5"
-        val expectedChecksum = inputData.getString(KEY_CHECKSUM) ?: ""
+        val versionName = inputData.getString(KEY_VERSION_NAME) ?: "7.7"
+        val expectedChecksum = inputData.getString(KEY_CHECKSUM) ?: return Result.failure() // Zero Trust: Reject missing checksum
+
+        if (expectedChecksum.isEmpty() || expectedChecksum.length != 64) {
+            return Result.failure()
+        }
 
         return try {
             val apkFile = File(applicationContext.cacheDir, "update_$versionName.apk")
-            if (apkFile.exists()) apkFile.delete()
+            var downloadedBytes = if (apkFile.exists()) apkFile.length() else 0L
 
             val url = URL(apkUrl)
             val connection = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 30000
                 readTimeout = 30000
+                if (downloadedBytes > 0) {
+                    setRequestProperty("Range", "bytes=$downloadedBytes-")
+                }
             }
 
-            val totalBytes = connection.contentLength.let { if (it <= 0) 11534336L else it.toLong() }
-            var downloadedBytes = 0L
+            val responseCode = connection.responseCode
+            val isPartial = responseCode == HttpURLConnection.HTTP_PARTIAL
+            val totalBytes = connection.contentLength.let { 
+                if (it <= 0) 12058624L else it.toLong() + if (isPartial) downloadedBytes else 0L 
+            }
 
-            connection.inputStream.use { input ->
-                FileOutputStream(apkFile).use { output ->
+            if (!isPartial && responseCode == HttpURLConnection.HTTP_OK) {
+                downloadedBytes = 0L
+                if (apkFile.exists()) apkFile.delete()
+            } else if (!isPartial && responseCode != HttpURLConnection.HTTP_PARTIAL) {
+                return Result.failure()
+            }
+
+            RandomAccessFile(apkFile, "rw").use { raf ->
+                if (isPartial) {
+                    raf.seek(downloadedBytes)
+                } else {
+                    raf.setLength(0)
+                }
+
+                connection.inputStream.use { input ->
                     val buffer = ByteArray(8192)
                     var bytesRead: Int
+                    var lastEmittedProgress = -1f
+
                     while (input.read(buffer).also { bytesRead = it } != -1) {
-                        output.write(buffer, 0, bytesRead)
+                        if (isStopped) {
+                            return Result.retry() // Support pause/resume/cancellation
+                        }
+                        raf.write(buffer, 0, bytesRead)
                         downloadedBytes += bytesRead
+
                         val progress = if (totalBytes > 0) (downloadedBytes.toFloat() / totalBytes.toFloat()) else 0f
-                        setProgress(workDataOf(PROGRESS to progress))
+                        // Throttle progress emissions to ~4 updates per second
+                        if (progress - lastEmittedProgress >= 0.02f || progress >= 1f) {
+                            lastEmittedProgress = progress
+                            setProgress(workDataOf(PROGRESS to progress))
+                        }
                     }
                 }
             }
 
-            // Verify checksum if provided
-            if (expectedChecksum.isNotEmpty()) {
-                val actualChecksum = computeSha256(apkFile)
-                if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) {
-                    apkFile.delete()
-                    return Result.failure()
-                }
+            // Zero Trust Cryptographic Verification
+            val actualChecksum = computeSha256(apkFile)
+            if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) {
+                apkFile.delete()
+                return Result.failure()
             }
 
             Result.success(workDataOf("file_path" to apkFile.absolutePath))
         } catch (e: Exception) {
-            Result.failure()
+            Result.retry()
         }
     }
 
