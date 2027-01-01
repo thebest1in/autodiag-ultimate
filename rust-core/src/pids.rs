@@ -80,3 +80,38 @@ impl PidDecoder {
 fn hex_enc(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_decode_engine_load() {
+        let bytes = vec![0x41, 0x04, 0xFF];
+        let reading = PidDecoder::decode(&bytes, 1000).unwrap();
+        assert_eq!(reading.code, "0104");
+        assert_eq!(reading.decoded_value, 100.0);
+    }
+
+    #[test]
+    fn test_decode_coolant() {
+        let bytes = vec![0x41, 0x05, 0x90];
+        let reading = PidDecoder::decode(&bytes, 1000).unwrap();
+        assert_eq!(reading.code, "0105");
+        assert_eq!(reading.decoded_value, 104.0);
+    }
+
+    #[test]
+    fn test_decode_rpm() {
+        let bytes = vec![0x41, 0x0C, 0x1A, 0xF8];
+        let reading = PidDecoder::decode(&bytes, 1000).unwrap();
+        assert_eq!(reading.code, "010C");
+        assert_eq!(reading.decoded_value, 1726.0);
+    }
+
+    #[test]
+    fn test_decode_truncated() {
+        let bytes = vec![0x41];
+        assert!(PidDecoder::decode(&bytes, 1000).is_none());
+    }
+}

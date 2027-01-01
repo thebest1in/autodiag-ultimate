@@ -1,5 +1,11 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [8.1.0] — 2027-01-01 (Tested & Verified Edition)
+- Upgraded to **AutoDiag Pro Ultimate V8.1 Apex — Tested & Verified Edition**.
+- Incremented `versionCode = 81`, `versionName = "8.1"`.
+- **Automated Test Suites**: Implemented comprehensive Rust unit test suites (`pids.rs`, `protocol.rs`) and Android Kotlin unit tests (`UpdateManagerUnitTest.kt`) verifying protocol decoding, checksum validation, and version comparison logic.
+- **GitHub Release**: Published stable release `v8.1.0-apex` with signed APK (`84215976c06b55d94ee8cbb78f828c634858bce779e6f43a8f29e9ba0463557f`) and authenticated `update_manifest.json`.
+
 ## [8.0.0] — 2027-01-01 (Professional Zero Trust Edition)
 - Upgraded to **AutoDiag Pro Ultimate V8.0 Apex — Professional Zero Trust Edition**.
 - Incremented `versionCode = 80`, `versionName = "8.0"`.

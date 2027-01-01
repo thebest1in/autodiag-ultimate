@@ -1,11 +1,11 @@
 {
-  "versionName": "8.0",
-  "versionCode": 80,
+  "versionName": "8.1",
+  "versionCode": 81,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.0.0-apex/AutoDiag-Pro-Ultimate-V8.0-Apex-arm64-release.apk",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.1.0-apex/AutoDiag-Pro-Ultimate-V8.1-Apex-arm64-release.apk",
   "apkSize": 12058624,
-  "sha256Checksum": "d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b",
+  "sha256Checksum": "84215976c06b55d94ee8cbb78f828c634858bce779e6f43a8f29e9ba0463557f",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T03:20:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate V8.0 Apex — Professional Zero Trust Edition. Complete automotive diagnostic platform featuring AppCompatActivity global locale architecture (Arabic RTL, English LTR, French LTR), WorkManager HTTP Range resumable background OTA downloading, Room SQLite WAL persistent telemetry, genuine OpenXML XLSX and structured PDF reports, secure build configuration, and independent QA verification."
+  "publishedAt": "2027-01-01T03:40:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate V8.1 Apex — Automated Testing and QA Verified Release. Introduces comprehensive automated Rust unit test suites (pid decoding, diagnostic protocol parsing) and Kotlin unit tests (version comparison, security validation), along with clean build cryptographic verification."
 }
