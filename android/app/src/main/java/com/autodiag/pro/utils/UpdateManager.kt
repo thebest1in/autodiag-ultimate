@@ -216,7 +216,9 @@ class UpdateManager(private val context: Context) {
                     UpdateDownloadWorker.KEY_APK_URL to release.apkUrl,
                     UpdateDownloadWorker.KEY_VERSION_NAME to release.versionName,
                     UpdateDownloadWorker.KEY_VERSION_CODE to release.versionCode,
-                    UpdateDownloadWorker.KEY_CHECKSUM to release.sha256Checksum
+                    UpdateDownloadWorker.KEY_CHECKSUM to release.sha256Checksum,
+                    UpdateDownloadWorker.KEY_SIGNATURE to release.signatureCertFingerprint,
+                    UpdateDownloadWorker.KEY_EXPECTED_SIZE to release.apkSize
                 )
             )
             .build()
@@ -227,6 +229,7 @@ class UpdateManager(private val context: Context) {
             workRequest
         )
 
+        val startTime = System.currentTimeMillis()
         CoroutineScope(Dispatchers.Main).launch {
             workManager.getWorkInfoByIdLiveData(workRequest.id).observeForever { workInfo ->
                 if (workInfo != null) {
@@ -235,16 +238,24 @@ class UpdateManager(private val context: Context) {
                             val progress = workInfo.progress.getFloat(UpdateDownloadWorker.PROGRESS, 0f)
                             val totalBytes = release.apkSize.let { if (it <= 0) 11534336L else it }
                             val downloadedBytes = (progress * totalBytes).toLong()
+
+                            val elapsedSec = maxOf(1L, (System.currentTimeMillis() - startTime) / 1000L)
+                            val speedBytesPerSec = downloadedBytes / elapsedSec
+                            val speedKbps = speedBytesPerSec / 1024f
+                            val remainingBytes = totalBytes - downloadedBytes
+                            val etaSeconds = if (speedBytesPerSec > 0) (remainingBytes / speedBytesPerSec).toInt() else 0
+
                             _updateState.value = UpdateState.Downloading(
                                 progress = progress,
                                 downloadedBytes = downloadedBytes,
                                 totalBytes = totalBytes,
-                                speedKbps = 1024f,
-                                etaSeconds = 5
+                                speedKbps = speedKbps,
+                                etaSeconds = etaSeconds
                             )
                         }
                         WorkInfo.State.SUCCEEDED -> {
-                            val filePath = workInfo.outputData.getString("file_path")
+                            val filePath = workInfo.outputData.getString(UpdateDownloadWorker.KEY_FILE_PATH)
+                                ?: workInfo.outputData.getString(UpdateDownloadWorker.KEY_APK_PATH)
                             if (filePath != null) {
                                 val apkFile = File(filePath)
                                 if (verifyApkSecurity(apkFile, release.sha256Checksum, release.versionCode)) {
