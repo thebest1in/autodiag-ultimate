@@ -1,28 +1,37 @@
 package com.autodiag.pro
 
 import com.autodiag.pro.utils.AdapterLaboratoryManager
+import com.autodiag.pro.utils.AdapterStatus
 import org.junit.Assert.*
 import org.junit.Test
 
 class AdapterLaboratoryTest {
 
     @Test
-    fun testAdapterEvaluation() {
+    fun testAdapterEvaluationValidCan() {
         val latencies = listOf(45L, 50L, 55L, 48L)
-        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 1, 100, 12.6, "ELM327 v1.5 OBD2")
+        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 1, 100, 12.6, "ISO 15765-4 (CAN 11/500)", "ELM327 v1.5")
         
         assertTrue(report.isCompatible)
-        assertEquals(49.5, report.averageLatencyMs, 0.001)
-        assertEquals(0.01, report.droppedResponseRate, 0.001)
-        assertTrue(report.reliabilityScore > 80)
+        assertEquals(AdapterStatus.READY, report.status)
+        assertEquals("ISO 15765-4 CAN", report.detectedProtocol)
+        assertEquals(12.6, report.voltageV ?: 0.0, 0.001)
     }
 
     @Test
-    fun testIncompatibleAdapterVoltage() {
-        val latencies = listOf(300L, 350L)
-        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 25, 100, 17.2, "Faulty Adapter")
-
+    fun testInsufficientDataAndZeroRequests() {
+        val report = AdapterLaboratoryManager.evaluateAdapter(emptyList(), 0, 0, null, "", "Disconnected")
+        assertEquals(AdapterStatus.INSUFFICIENT_DATA, report.status)
         assertFalse(report.isCompatible)
-        assertEquals(0.25, report.droppedResponseRate, 0.001)
+        assertEquals("UNKNOWN", report.detectedProtocol)
+    }
+
+    @Test
+    fun testIncompatibleVoltageAndMalformedProtocol() {
+        val latencies = listOf(100L, 120L)
+        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 2, 50, 18.0, "UNKNOWN PROTOCOL", "Bad Adapter")
+        assertFalse(report.isCompatible)
+        assertEquals(AdapterStatus.ERROR, report.status)
+        assertEquals("UNKNOWN", report.detectedProtocol)
     }
 }
