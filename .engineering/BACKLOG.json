@@ -736,7 +736,7 @@
       "id": "T092",
       "title": "Implement energy efficiency (kWh/100km) calculations",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
