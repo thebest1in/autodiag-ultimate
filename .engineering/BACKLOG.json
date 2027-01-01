@@ -936,7 +936,7 @@
       "id": "T117",
       "title": "Implement full-to-full fuel economy calculation (L/100km)",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
