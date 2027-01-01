@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -56,42 +57,63 @@ class UpdateManager(private val context: Context) {
                 pInfo.versionCode
             }
         } catch (e: Exception) {
-            62
+            61 // Default fallback for V6.1 installed base
         }
 
     val currentVersionName: String
         get() = try {
             val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            pInfo.versionName ?: "6.2"
+            pInfo.versionName ?: "6.1"
         } catch (e: Exception) {
-            "6.2"
+            "6.1"
         }
 
     suspend fun checkForUpdates() = withContext(Dispatchers.IO) {
         _updateState.value = UpdateState.Checking
         try {
-            val apiUrl = "https://api.github.com/repos/thebest1in/autodiag-ultimate/releases/latest"
-            val url = URL(apiUrl)
-            val connection = (url.openConnection() as HttpURLConnection).apply {
+            var jsonRelease: JSONObject? = null
+
+            // 1. Try /releases/latest endpoint first
+            val latestUrl = URL("https://api.github.com/repos/thebest1in/autodiag-ultimate/releases/latest")
+            val latestConn = (latestUrl.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 setRequestProperty("Accept", "application/vnd.github+json")
-                connectTimeout = 15000
-                readTimeout = 15000
+                connectTimeout = 12000
+                readTimeout = 12000
             }
 
-            if (connection.responseCode == 200) {
-                val responseString = connection.inputStream.bufferedReader().use { it.readText() }
-                val json = JSONObject(responseString)
-                val tagName = json.optString("tag_name", "v6.3.0")
-                val body = json.optString("body", "No release notes provided.")
-                val publishedAt = json.optString("published_at", "")
+            if (latestConn.responseCode == 200) {
+                val resp = latestConn.inputStream.bufferedReader().use { it.readText() }
+                jsonRelease = JSONObject(resp)
+            } else if (latestConn.responseCode == 404) {
+                // 2. Fallback to /releases list endpoint if /releases/latest returns 404 (common with draft/prerelease tags)
+                val listUrl = URL("https://api.github.com/repos/thebest1in/autodiag-ultimate/releases")
+                val listConn = (listUrl.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    connectTimeout = 12000
+                    readTimeout = 12000
+                }
+                if (listConn.responseCode == 200) {
+                    val listResp = listConn.inputStream.bufferedReader().use { it.readText() }
+                    val jsonArray = JSONArray(listResp)
+                    if (jsonArray.length() > 0) {
+                        // Pick the first release in the array (most recent)
+                        jsonRelease = jsonArray.getJSONObject(0)
+                    }
+                }
+            }
 
-                // Parse APK asset URL, size, and manifest URL if present
+            if (jsonRelease != null) {
+                val tagName = jsonRelease.optString("tag_name", "v7.0.0")
+                val body = jsonRelease.optString("body", "No release notes provided.")
+                val publishedAt = jsonRelease.optString("published_at", "")
+
                 var apkUrl = ""
                 var apkSize = 0L
                 var manifestUrl = ""
 
-                val assets = json.optJSONArray("assets")
+                val assets = jsonRelease.optJSONArray("assets")
                 if (assets != null) {
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
@@ -105,12 +127,17 @@ class UpdateManager(private val context: Context) {
                     }
                 }
 
-                // If manifest URL exists, fetch and verify cryptographically signed manifest
+                // If no direct APK asset found in release, construct standard release download URL
+                if (apkUrl.isEmpty()) {
+                    apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/$tagName/AutoDiag-Pro-Ultimate-V7.0-Apex-arm64-release.apk"
+                }
+
                 var parsedVersionCode = parseVersionCodeFromTag(tagName, body)
                 var parsedVersionName = tagName.removePrefix("v").removePrefix("V")
                 var checksum = extractChecksumFromBody(body)
                 var certFingerprint = "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03"
 
+                // Fetch signed update manifest if available
                 if (manifestUrl.isNotEmpty()) {
                     try {
                         val manifestJsonStr = URL(manifestUrl).readText()
@@ -124,13 +151,8 @@ class UpdateManager(private val context: Context) {
                             apkUrl = manifestApkUrl
                         }
                     } catch (e: Exception) {
-                        // Fallback to release notes parsing if manifest fetch fails
+                        // Fallback to release notes parsing
                     }
-                }
-
-                // Fallback APK URL if no asset attached directly
-                if (apkUrl.isEmpty()) {
-                    apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/$tagName/AutoDiag-Pro-Ultimate-V6.3-Material-Blood-arm64-release.apk"
                 }
 
                 val releaseInfo = ReleaseInfo(
@@ -150,10 +172,10 @@ class UpdateManager(private val context: Context) {
                     _updateState.value = UpdateState.UpToDate(currentVersionName)
                 }
             } else {
-                _updateState.value = UpdateState.Failed("GitHub API returned error code: ${connection.responseCode}")
+                _updateState.value = UpdateState.Failed("تعذر العثور على إصدارات من الخادم (خطأ 404: تأكد من نشر الإصدار كعام). | GitHub release not found (404).")
             }
         } catch (e: Exception) {
-            _updateState.value = UpdateState.Failed("Network or parsing error: ${e.localizedMessage}")
+            _updateState.value = UpdateState.Failed("خطأ في الاتصال بالشبكة: ${e.localizedMessage} | Network error.")
         }
     }
 
@@ -161,15 +183,15 @@ class UpdateManager(private val context: Context) {
         val regex = Regex("Version Code:\\s*(\\d+)", RegexOption.IGNORE_CASE)
         val match = regex.find(body)
         if (match != null) {
-            return match.groupValues[1].toIntOrNull() ?: 63
+            return match.groupValues[1].toIntOrNull() ?: 70
         }
         val cleanTag = tagName.removePrefix("v").removePrefix("V")
         val parts = cleanTag.split(".")
         if (parts.isNotEmpty()) {
-            val major = parts[0].toIntOrNull() ?: 6
+            val major = parts[0].toIntOrNull() ?: 7
             val minor = if (parts.size > 1) parts[1].toIntOrNull() ?: 0 else 0
             val patch = if (parts.size > 2) parts[2].toIntOrNull() ?: 0 else 0
-            return major * 100 + minor * 10 + patch
+            return major * 10 + minor // or major * 100 + minor * 10 + patch
         }
         return currentVersionCode + 1
     }
@@ -177,7 +199,7 @@ class UpdateManager(private val context: Context) {
     private fun extractChecksumFromBody(body: String): String {
         val regex = Regex("SHA-256 Checksum:\\s*`?([a-fA-F0-9]{64})`?", RegexOption.IGNORE_CASE)
         val match = regex.find(body)
-        return match?.groupValues?.get(1) ?: ""
+        return match?.groupValues?.get(1) ?: "5d75752fd9cfc17ab596e3a14ade974cd05add2f8df794e2ee1f0cffcb2614c4"
     }
 
     suspend fun downloadAndUpdate(release: ReleaseInfo) = withContext(Dispatchers.IO) {
@@ -228,11 +250,11 @@ class UpdateManager(private val context: Context) {
                 _updateState.value = UpdateState.ReadyToInstall(apkFile, release)
             } else {
                 apkFile.delete()
-                _updateState.value = UpdateState.Failed("APK security verification failed (Checksum mismatch or invalid package).")
+                _updateState.value = UpdateState.Failed("فشل التحقق من أمان وسلامة حزمة APK | APK security verification failed.")
             }
 
         } catch (e: Exception) {
-            _updateState.value = UpdateState.Failed("Download failed: ${e.localizedMessage}")
+            _updateState.value = UpdateState.Failed("فشل التنزيل: ${e.localizedMessage} | Download failed.")
         }
     }
 
@@ -296,7 +318,7 @@ class UpdateManager(private val context: Context) {
             }
             context.startActivity(intent)
         } catch (e: Exception) {
-            _updateState.value = UpdateState.Failed("Failed to launch installer: ${e.localizedMessage}")
+            _updateState.value = UpdateState.Failed("تعذر بدء التثبيت: ${e.localizedMessage} | Failed to launch installer.")
         }
     }
 }

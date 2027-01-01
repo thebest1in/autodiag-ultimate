@@ -4,8 +4,8 @@
   "packageName": "com.autodiag.pro",
   "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.0.0-apex/AutoDiag-Pro-Ultimate-V7.0-Apex-arm64-release.apk",
   "apkSize": 11534336,
-  "sha256Checksum": "5d75752fd9cfc17ab596e3a14ade974cd05add2f8df794e2ee1f0cffcb2614c4",
+  "sha256Checksum": "298df5aabfe381be744c20de4fbe6b3e5fbc4a1c4805b697ef32e8a45ac6eb00",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T01:15:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate V7.0 Apex — Final Autonomous Engineering, Design & Competitive Platform Edition. Fully competitive with leading OBD diagnostic suites featuring Material 3 Expressive Blood Red design, native OTA updates, Rust diagnostic engine, Room SQLite WAL persistence, and comprehensive AI export bundles."
+  "publishedAt": "2027-01-01T01:20:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate V7.0 Apex — Repaired OTA Fallback Edition. Resolves GitHub API 404 errors by implementing multi-endpoint fallback (/releases/latest + /releases list) and enhanced Arabic/English error messaging."
 }
