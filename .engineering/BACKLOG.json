@@ -928,7 +928,7 @@
       "id": "T116",
       "title": "Implement FuelRecord entity and DAO",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
