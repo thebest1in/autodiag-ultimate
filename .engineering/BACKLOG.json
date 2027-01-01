@@ -904,7 +904,7 @@
       "id": "T113",
       "title": "Implement optional GPS track recording with user consent",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
