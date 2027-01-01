@@ -34,11 +34,14 @@ data class ReleaseInfo(
 sealed class UpdateState {
     object Idle : UpdateState()
     object Checking : UpdateState()
+    object Verifying : UpdateState()
     data class UpToDate(val currentVersion: String) : UpdateState()
     data class UpdateAvailable(val release: ReleaseInfo) : UpdateState()
     data class Downloading(val progress: Float, val downloadedBytes: Long, val totalBytes: Long, val speedKbps: Float, val etaSeconds: Int) : UpdateState()
     data class ReadyToInstall(val apkFile: File, val release: ReleaseInfo) : UpdateState()
-    data class Failed(val reason: String) : UpdateState()
+    data class Failed(val error: String) : UpdateState() {
+        val reason: String get() = error
+    }
 }
 
 class UpdateManager(private val context: Context) {
@@ -46,7 +49,7 @@ class UpdateManager(private val context: Context) {
     private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val updateState: StateFlow<UpdateState> = _updateState
 
-    private val currentVersionCode: Int
+    val currentVersionCode: Int
         get() {
             return try {
                 val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -61,7 +64,7 @@ class UpdateManager(private val context: Context) {
             }
         }
 
-    private val currentVersionName: String
+    val currentVersionName: String
         get() {
             return try {
                 val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -72,7 +75,7 @@ class UpdateManager(private val context: Context) {
         }
 
     suspend fun checkForUpdates() = withContext(Dispatchers.IO) {
-        if (_updateState.value is UpdateState.Downloading) {
+        if (_updateState.value is UpdateState.Downloading || _updateState.value is UpdateState.Verifying) {
             return@withContext
         }
         _updateState.value = UpdateState.Checking
@@ -143,20 +146,20 @@ class UpdateManager(private val context: Context) {
                 var checksum = extractChecksumFromBody(body)
                 var certFingerprint = "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03"
 
-                // Zero Trust Authenticated Manifest Verification via ManifestVerifier
+                // Zero Trust Authenticated Manifest Verification via ManifestVerifier with public key pinning
                 if (manifestUrl.isNotEmpty()) {
+                    _updateState.value = UpdateState.Verifying
                     try {
                         val manifestPayload = URL(manifestUrl).readText()
                         val mJson = JSONObject(manifestPayload)
                         val signature = mJson.optString("signature", "")
-                        val publicKey = mJson.optString("publicKey", "")
 
-                        if (signature.isEmpty() || publicKey.isEmpty()) {
+                        if (signature.isEmpty()) {
                             _updateState.value = UpdateState.Failed("فشل التحقق: التوقيع الرقمي للملف غير موجود | Unsigned manifest rejected.")
                             return@withContext
                         }
 
-                        val isVerified = ManifestVerifier.verify(manifestPayload, signature, publicKey)
+                        val isVerified = ManifestVerifier.verify(manifestPayload, signature)
                         if (!isVerified) {
                             _updateState.value = UpdateState.Failed("فشل التحقق التشفيري للملف | Cryptographic manifest verification failed.")
                             return@withContext
@@ -311,6 +314,10 @@ class UpdateManager(private val context: Context) {
         } catch (e: Exception) {
             return false
         }
+    }
+
+    fun launchInstallation(context: Context, apkFile: File) {
+        installUpdate(context, apkFile)
     }
 
     fun installUpdate(context: Context, apkFile: File) {

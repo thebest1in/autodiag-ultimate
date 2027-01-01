@@ -17,10 +17,10 @@ object ManifestVerifier {
 
     // Pinned Production Public Key (DER encoded RSA public key in Base64)
     // Pinned to the authorized release-signing trust anchor; cannot be supplied or replaced by untrusted remote manifests.
-    var pinnedPublicKeyBase64: String = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0AutodiagApexTrustedKeySpecification..."
+    val PINNED_PUBLIC_KEY_BASE64: String = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1TE6TlEWMxmM3CqnZKaVTW3d7UadI4oFNDiRyerMWfkp1NjI+cuJtvQGABp4n4Z8qcUWhR6kriI631ulCEbiER+r4rkZL7NsZkNVRGyY2MV+kfMEco8nycf5DeiOAbsIVRKxafZufMRVjDP7YtitCexiT6XJSi4vWlxtnaAxMLCKsIui23yBsOaHiYjnMKcCVC5usZgNSsqcntAUqn5mfGoOY2hIUcKU16MhD4f/SpE+4gdQLyYdW4U5pv5rLmIWnkyW1+1p2PVY4mTqE2nRFkOoVZVqAmM/lzP2Q7PUKs3t2hiEXMDlBGEp7pZlUvrkbpRBIF9b5brmcbi4wnmCQIDAQAB"
 
     fun verify(payload: String, signatureBase64: String): Boolean {
-        return verifyWithKey(payload, signatureBase64, pinnedPublicKeyBase64)
+        return verifyWithKey(payload, signatureBase64, PINNED_PUBLIC_KEY_BASE64)
     }
 
     fun verifyWithKey(payload: String, signatureBase64: String, publicKeyBase64: String): Boolean {

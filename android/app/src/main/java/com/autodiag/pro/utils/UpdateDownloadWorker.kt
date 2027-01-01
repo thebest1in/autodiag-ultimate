@@ -12,7 +12,7 @@ import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
-import android.util.Base64
+import java.util.Base64
 
 class UpdateDownloadWorker(
     appContext: Context,
@@ -66,7 +66,7 @@ class UpdateDownloadWorker(
             val contentLength = connection.contentLengthLong
             val isPartial = responseCode == HttpURLConnection.HTTP_PARTIAL
 
-            if (responseCode == HttpURLConnection.HTTP_416) {
+            if (responseCode == 416) {
                 // Range not satisfiable: restart download fresh
                 downloadedBytes = 0L
                 if (apkFile.exists()) apkFile.delete()
@@ -154,8 +154,8 @@ class UpdateDownloadWorker(
 
     private fun verifyDigitalSignature(file: File, signatureBytes: ByteArray): Boolean {
         return try {
-            val trustedPubKeyB64 = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0AutodiagApexTrustedKeySpecification..."
-            val keyBytes = Base64.decode(trustedPubKeyB64, Base64.DEFAULT)
+            val trustedPubKeyB64 = ManifestVerifier.PINNED_PUBLIC_KEY_BASE64
+            val keyBytes = Base64.getDecoder().decode(trustedPubKeyB64)
             val spec = X509EncodedKeySpec(keyBytes)
             val keyFactory = KeyFactory.getInstance("RSA")
             val pubKey = keyFactory.generatePublic(spec)
