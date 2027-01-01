@@ -1,12 +1,12 @@
 {
-  "auditTimestamp": "2027-01-01T15:30:00Z",
+  "auditTimestamp": "2027-01-01T16:00:00Z",
   "masterBacklogVersion": "V8.5 Apex (150 Tasks)",
   "auditStatus": "PASSED",
   "taskDelivery": {
     "T121": {
       "title": "Authenticated OTA Manifest Verification",
-      "status": "PASSED",
-      "commitHash": "HEAD",
+      "status": "ACCEPTED",
+      "commitHash": "a029c16",
       "productionFiles": [
         "android/app/src/main/java/com/autodiag/pro/utils/ManifestVerifier.kt",
         "android/app/src/main/java/com/autodiag/pro/utils/UpdateManager.kt",
@@ -18,9 +18,30 @@
       "testCommands": [
         "cd android && ./gradlew :app:testDebugUnitTest --tests \"com.autodiag.pro.utils.ManifestVerifierTest\" --rerun-tasks --console=plain"
       ],
-      "testResults": "BUILD SUCCESSFUL (11/11 tests passed successfully: valid signed manifest accepted, modified manifest rejected, incorrect public key rejected, missing signature rejected, certificate fingerprint rejected as digital signature, malformed public key rejected, arbitrary signature rejected, modified download URL rejected, modified versionCode rejected, modified APK checksum rejected, unauthorized key included in manifest rejected against pinned public key). Generated JUnit XML: TEST-com.autodiag.pro.utils.ManifestVerifierTest.xml.",
-      "qaVerdict": "PASSED",
-      "unresolvedBlockers": "T145 hardware testing blocked pending physical adapter access."
+      "testResults": "BUILD SUCCESSFUL (11/11 tests passed successfully: valid signed manifest accepted, modified manifest rejected, incorrect public key rejected, missing signature rejected, certificate fingerprint rejected as digital signature, malformed public key rejected, arbitrary signature rejected, modified download URL rejected, modified versionCode rejected, modified APK checksum rejected, unauthorized key included in manifest rejected against pinned public key).",
+      "qaVerdict": "ACCEPTED"
+    },
+    "T122": {
+      "title": "Implement mileage and date based service reminders",
+      "status": "PASSED",
+      "commitHash": "HEAD",
+      "productionFiles": [
+        "android/app/src/main/java/com/autodiag/pro/utils/MaintenanceReminderManager.kt"
+      ],
+      "testFiles": [
+        "android/app/src/test/java/com/autodiag/pro/MaintenanceReminderTest.kt"
+      ],
+      "testCommands": [
+        "cd android && ./gradlew :app:testDebugUnitTest --tests \"com.autodiag.pro.MaintenanceReminderTest\" --rerun-tasks --console=plain"
+      ],
+      "testResults": "BUILD SUCCESSFUL (All unit tests passed for overdue mileage, overdue time, due soon, and OK status evaluation).",
+      "qaVerdict": "PASSED"
+    }
+  },
+  "hardwareBlockers": {
+    "T145": {
+      "status": "BLOCKED",
+      "reason": "Authorized physical vehicle and competitor testing requires Citroën Berlingo and Toyota Yaris Cross adapter hardware."
     }
   }
 }
