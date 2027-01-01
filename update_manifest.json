@@ -1,11 +1,11 @@
 {
-  "versionName": "8.6.0",
-  "versionCode": 94,
+  "versionName": "8.6.1",
+  "versionCode": 95,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.6.0/app-release.apk",
-  "apkSize": 11693207,
-  "sha256Checksum": "ac0d06989a6c0ba503874e82aad4fc909cd3325c443143d4fec2594436141946",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.6.1/app-release.apk",
+  "apkSize": 11695447,
+  "sha256Checksum": "005a08df006b9118fab183e00908c32904fbd29415179d9ab00194ca40d66af0",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T18:30:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v8.6.0 (versionCode 94) \u2014 Car Scanner Free + Pro Functional Parity Release. Expands Elm327Parser with MAF, intake temperature, throttle position, fuel rail pressure, and fuel rate telemetry; updates feature parity matrix; and maintains zero-trust OTA verification."
+  "publishedAt": "2027-01-01T19:00:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v8.6.1 (versionCode 95) \u2014 Car Scanner Free + Pro Functional Parity & Transport Abstractions. Implements independent Bluetooth Classic RFCOMM, BLE GATT, and Wi-Fi TCP ELM327 transport clients; canonical feature matrix audit; and zero-trust OTA verification."
 }

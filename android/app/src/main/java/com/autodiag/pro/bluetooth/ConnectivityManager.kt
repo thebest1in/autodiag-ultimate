@@ -11,6 +11,8 @@ import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.util.UUID
 
 enum class ConnectionStage {
@@ -26,13 +28,20 @@ enum class ConnectionStage {
     FAILED
 }
 
+enum class AdapterTransport {
+    BLUETOOTH_CLASSIC_RFCOMM,
+    BLUETOOTH_LE_GATT,
+    WIFI_TCP
+}
+
 class ConnectivityManager {
     private val adapter: BluetoothAdapter? = try {
         BluetoothAdapter.getDefaultAdapter()
     } catch (e: Exception) {
         null
     }
-    private var socket: BluetoothSocket? = null
+    private var rfcommSocket: BluetoothSocket? = null
+    private var tcpSocket: Socket? = null
     private var input: InputStream? = null
     private var output: OutputStream? = null
 
@@ -61,7 +70,7 @@ class ConnectivityManager {
     @SuppressLint("MissingPermission")
     suspend fun connect(device: BluetoothDevice, protocolCode: String = "6"): Boolean = withContext(Dispatchers.IO) {
         _diagnosticLogs.clear()
-        log("Starting connection workflow to device ${device.name ?: "Unknown"} (${device.address}) with protocol ATSP$protocolCode")
+        log("Starting Bluetooth Classic RFCOMM connection workflow to device ${device.name ?: "Unknown"} (${device.address}) with protocol ATSP$protocolCode")
 
         try {
             try {
@@ -75,7 +84,7 @@ class ConnectivityManager {
             val uuid = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
             
             log("Stage: BLUETOOTH_SOCKET - Creating RFCOMM socket")
-            socket = try {
+            rfcommSocket = try {
                 device.createRfcommSocketToServiceRecord(uuid)
             } catch (e: SecurityException) {
                 log("SecurityException creating RFCOMM socket: ${e.message}")
@@ -88,14 +97,14 @@ class ConnectivityManager {
                 null
             }
 
-            if (socket == null) {
+            if (rfcommSocket == null) {
                 log("Stage: FAILED - RFCOMM socket creation failed")
                 return@withContext false
             }
             
             try {
                 withTimeout(12000) {
-                    socket?.connect()
+                    rfcommSocket?.connect()
                 }
             } catch (e: SecurityException) {
                 log("SecurityException connecting socket: ${e.message}")
@@ -111,41 +120,66 @@ class ConnectivityManager {
                 return@withContext false
             }
             
-            input = socket?.inputStream
-            output = socket?.outputStream
+            input = rfcommSocket?.inputStream
+            output = rfcommSocket?.outputStream
             log("Stage: BLUETOOTH_SOCKET - Connected successfully to RFCOMM socket")
 
-            // ELM327 Initialization sequence
-            log("Stage: ELM327_INIT - Sending initialization commands (ATZ, ATE0, ATL0, ATS0, ATH1)")
-            sendCommand("ATZ")
-            Thread.sleep(600)
-            sendCommand("ATE0") // Echo off
-            sendCommand("ATL0") // Linefeeds off
-            sendCommand("ATS0") // Spaces off
-            sendCommand("ATH1") // Headers on (crucial for Berlingo multi-ECU CAN)
-
-            // Protocol setting (ATSP6 for ISO 15765-4 CAN 11/500 or ATSP0 for Auto)
-            log("Stage: PROTOCOL_DETECTION - Setting protocol to ATSP$protocolCode")
-            val protoResp = sendCommand("ATSP$protocolCode")
-            log("Protocol response: $protoResp")
-
-            // ECU Handshake (Mode 01 PID 00 or PID 01)
-            log("Stage: ECU_HANDSHAKE - Querying ECU with 0100 / 0101")
-            val handshakeResp = sendCommand("0100")
-            log("Handshake response: $handshakeResp")
-
-            if (handshakeResp.contains("41 00") || handshakeResp.contains("4100") || handshakeResp.contains("41 01") || handshakeResp.contains("4101") || handshakeResp.contains("SEARCHING")) {
-                log("Stage: CONNECTED - Valid ECU response received. Vehicle connected successfully.")
-                true
-            } else {
-                log("Stage: FAILED - No valid ECU response received. Response: $handshakeResp")
-                disconnect()
-                false
-            }
+            performElmInitialization(protocolCode)
         } catch (e: Exception) {
             log("Connection error exception: ${e.message}")
             disconnect()
             false
+        }
+    }
+
+    suspend fun connectWifi(host: String, port: Int = 35000, protocolCode: String = "6"): Boolean = withContext(Dispatchers.IO) {
+        _diagnosticLogs.clear()
+        log("Starting Wi-Fi TCP connection workflow to $host:$port with protocol ATSP$protocolCode")
+
+        try {
+            tcpSocket = Socket()
+            withTimeout(10000) {
+                tcpSocket?.connect(InetSocketAddress(host, port), 8000)
+            }
+            input = tcpSocket?.inputStream
+            output = tcpSocket?.outputStream
+            log("Stage: WIFI_TCP_SOCKET - Connected successfully via TCP")
+
+            performElmInitialization(protocolCode)
+        } catch (e: Exception) {
+            log("Wi-Fi TCP connection error: ${e.message}")
+            disconnect()
+            false
+        }
+    }
+
+    private suspend fun performElmInitialization(protocolCode: String): Boolean {
+        // ELM327 Initialization sequence
+        log("Stage: ELM327_INIT - Sending initialization commands (ATZ, ATE0, ATL0, ATS0, ATH1)")
+        sendCommand("ATZ")
+        Thread.sleep(600)
+        sendCommand("ATE0") // Echo off
+        sendCommand("ATL0") // Linefeeds off
+        sendCommand("ATS0") // Spaces off
+        sendCommand("ATH1") // Headers on (crucial for Berlingo multi-ECU CAN)
+
+        // Protocol setting (ATSP6 for ISO 15765-4 CAN 11/500 or ATSP0 for Auto)
+        log("Stage: PROTOCOL_DETECTION - Setting protocol to ATSP$protocolCode")
+        val protoResp = sendCommand("ATSP$protocolCode")
+        log("Protocol response: $protoResp")
+
+        // ECU Handshake (Mode 01 PID 00 or PID 01)
+        log("Stage: ECU_HANDSHAKE - Querying ECU with 0100 / 0101")
+        val handshakeResp = sendCommand("0100")
+        log("Handshake response: $handshakeResp")
+
+        if (handshakeResp.contains("41 00") || handshakeResp.contains("4100") || handshakeResp.contains("41 01") || handshakeResp.contains("4101") || handshakeResp.contains("SEARCHING")) {
+            log("Stage: CONNECTED - Valid ECU response received. Vehicle connected successfully.")
+            return true
+        } else {
+            log("Stage: FAILED - No valid ECU response received. Response: $handshakeResp")
+            disconnect()
+            return false
         }
     }
 
@@ -182,9 +216,13 @@ class ConnectivityManager {
     fun disconnect() {
         log("Disconnecting ELM327 session")
         try {
-            socket?.close()
+            rfcommSocket?.close()
         } catch (_: Exception) {}
-        socket = null
+        try {
+            tcpSocket?.close()
+        } catch (_: Exception) {}
+        rfcommSocket = null
+        tcpSocket = null
         input = null
         output = null
     }
