@@ -704,7 +704,7 @@
       "id": "T088",
       "title": "Implement inverter and motor temperature monitoring",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
