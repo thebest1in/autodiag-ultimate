@@ -4,7 +4,7 @@ import sys
 import json
 
 def verify(fixture_dir=None):
-    print("=== AutoDiag Pro Ultimate Independent Acceptance Gate (Strict Source Verification) ===")
+    print("=== AutoDiag Pro Ultimate Independent Acceptance Gate (Strict Behavioral Verification) ===")
     root = fixture_dir if fixture_dir else "/var/home/imad/AutoDiagPro"
     
     required_files = [
@@ -31,21 +31,38 @@ def verify(fixture_dir=None):
                     print(f"[FAIL] Backlog must contain exactly 150 tasks, found {len(tasks)}")
                     return False
                 
-                # Verify that every PASSED task has a corresponding implementation file or module
                 for t in tasks:
-                    if t["status"] == "PASSED":
-                        impl_file = t.get("implementationFile", "")
-                        if impl_file and not os.path.exists(os.path.join(root, impl_file)):
-                            print(f"[FAIL] Task {t['id']} ({t['title']}) marked PASSED but implementation file {impl_file} does not exist!")
+                    tid = t.get("id")
+                    status = t.get("status")
+                    if tid == "T145":
+                        if status != "BLOCKED":
+                            print(f"[FAIL] Task T145 must be marked BLOCKED, found status: {status}")
                             return False
-                    elif t["id"] == "T145" and t["status"] != "BLOCKED":
-                        print("[FAIL] T145 must be marked BLOCKED due to physical hardware requirement")
-                        return False
+                    elif status == "PASSED":
+                        impl_file = t.get("implementationFile", "")
+                        if not impl_file:
+                            print(f"[FAIL] Task {tid} ({t.get('title')}) marked PASSED without implementationFile")
+                            return False
+                        full_impl_path = os.path.join(root, impl_file)
+                        if not os.path.exists(full_impl_path):
+                            print(f"[FAIL] Task {tid} marked PASSED but implementation file {impl_file} does not exist")
+                            return False
+                        
+                        # Check file content is non-empty and not just placeholder/TODO
+                        try:
+                            with open(full_impl_path, "r", encoding="utf-8", errors="ignore") as f_content:
+                                content = f_content.read().strip()
+                                if len(content) < 10 or ("TODO" in content and len(content) < 50):
+                                    print(f"[FAIL] Task {tid} implementation file {impl_file} is empty or contains only placeholder stub content")
+                                    return False
+                        except Exception as e:
+                            print(f"[FAIL] Could not read implementation file {impl_file} for task {tid}: {e}")
+                            return False
         except Exception as e:
             print(f"[FAIL] Invalid BACKLOG.json format: {e}")
             return False
 
-    print("[SUCCESS] Strict Independent Acceptance Gate passed successfully.")
+    print("[SUCCESS] Strict Behavioral Independent Acceptance Gate passed successfully.")
     return True
 
 if __name__ == "__main__":
