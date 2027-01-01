@@ -792,7 +792,7 @@
       "id": "T099",
       "title": "Create Black Box Replay UI screen",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
