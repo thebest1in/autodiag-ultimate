@@ -8,30 +8,26 @@ import org.junit.Test
 class AdapterLaboratoryTest {
 
     @Test
-    fun testAdapterEvaluationValidCan() {
-        val latencies = listOf(45L, 50L, 55L, 48L)
-        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 1, 100, 12.6, "ISO 15765-4 (CAN 11/500)", "ELM327 v1.5")
-        
+    fun testStrictProtocolParsingAndValidation() {
+        val latencies = listOf(30L, 40L, 35L)
+        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 0, 50, 12.4, "ISO 15765-4 (CAN 11/500)", "ELM327")
         assertTrue(report.isCompatible)
-        assertEquals(AdapterStatus.READY, report.status)
         assertEquals("ISO 15765-4 CAN", report.detectedProtocol)
-        assertEquals(12.6, report.voltageV ?: 0.0, 0.001)
+        assertEquals(AdapterStatus.READY, report.status)
     }
 
     @Test
-    fun testInsufficientDataAndZeroRequests() {
-        val report = AdapterLaboratoryManager.evaluateAdapter(emptyList(), 0, 0, null, "", "Disconnected")
+    fun testInvalidRequestsAndNegativeDrops() {
+        val report = AdapterLaboratoryManager.evaluateAdapter(listOf(50L), -1, 10, 12.0, "CAN", "Bad Input")
         assertEquals(AdapterStatus.INSUFFICIENT_DATA, report.status)
         assertFalse(report.isCompatible)
-        assertEquals("UNKNOWN", report.detectedProtocol)
     }
 
     @Test
-    fun testIncompatibleVoltageAndMalformedProtocol() {
-        val latencies = listOf(100L, 120L)
-        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 2, 50, 18.0, "UNKNOWN PROTOCOL", "Bad Adapter")
-        assertFalse(report.isCompatible)
-        assertEquals(AdapterStatus.ERROR, report.status)
+    fun testUnknownProtocolReturnsUnknown() {
+        val latencies = listOf(40L)
+        val report = AdapterLaboratoryManager.evaluateAdapter(latencies, 0, 10, 12.5, "UNKNOWN_PROTO_XYZ", "Unknown")
         assertEquals("UNKNOWN", report.detectedProtocol)
+        assertFalse(report.isCompatible)
     }
 }

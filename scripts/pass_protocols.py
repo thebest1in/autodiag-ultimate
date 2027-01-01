@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+import json
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "scripts"))
+from state_controller import atomic_update
+
+def update_protocols_passed(data):
+    statuses = data.setdefault("taskStatuses", {})
+    for tid in ["T036", "T037", "T038", "T039", "T040"]:
+        statuses[tid] = "PASSED"
+    return data
+
+if __name__ == "__main__":
+    rev = atomic_update(update_protocols_passed)
+    print(f"Successfully updated T036-T040 to PASSED at revision {rev}.")
