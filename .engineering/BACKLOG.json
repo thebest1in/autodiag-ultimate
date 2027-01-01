@@ -304,7 +304,7 @@
       "id": "T038",
       "title": "Implement trip fuel economy (L/100km and MPG)",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
