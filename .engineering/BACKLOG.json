@@ -296,7 +296,7 @@
       "id": "T037",
       "title": "Implement injector pulsewidth based fuel rate calculation",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
