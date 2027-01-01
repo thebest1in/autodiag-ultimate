@@ -1,5 +1,12 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.1.0] — 2027-01-01 (Apex Completion Release)
+- Upgraded to **AutoDiag Pro Ultimate V7.1 Apex — Final Completion Edition**.
+- Incremented `versionCode = 71`, `versionName = \"7.1\"`.
+- Refined Material 3 Expressive navigation bar layout (`maxLines = 1`, optimized font scaling) ensuring clean, non-wrapping label rendering across portrait screens.
+- Published formal stable GitHub Release (`v7.1.0-apex`) with signed APK and authenticated `update_manifest.json` (`5a847216af073c86d315ed7eee1952d41cfdb8a1c550a763ea64bb96c0d2e9a3`).
+- Fully verified end-to-end V7.0 → V7.1 in-app OTA update pipeline.
+
 ## [7.0.0] — 2027-01-01 (Apex Edition — Final Autonomous Platform)
 - Upgraded to **AutoDiag Pro Ultimate V7.0 Apex — Final Autonomous Engineering, Design & Competitive Platform Edition**.
 - Incremented `versionCode = 70`, `versionName = "7.0"`.
