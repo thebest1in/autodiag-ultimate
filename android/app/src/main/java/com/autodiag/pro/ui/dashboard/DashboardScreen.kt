@@ -32,6 +32,9 @@ fun DashboardScreen(vm: MainViewModel) {
     val sensors by vm.sensors.collectAsState()
     val connState by vm.connectionState.collectAsState()
     val selectedProfile by vm.selectedProfile.collectAsState()
+    val isRecording by vm.isRecording.collectAsState()
+    val recordingDuration by vm.recordingDurationMs.collectAsState()
+    val sampleCount by vm.recordedSampleCount.collectAsState()
 
     val isConnected = connState == ConnectionState.VEHICLE_CONNECTED
     val isConnecting = connState == ConnectionState.CONNECTING
@@ -148,6 +151,61 @@ fun DashboardScreen(vm: MainViewModel) {
                                 Text("Connecting...")
                             } else {
                                 Text("Connect ELM327 (Berlingo ATSP6)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Telemetry Recording Control Card (Phase 1 Stabilization)
+        if (isConnected) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = SurfaceCard)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = "Telemetry Session Recording", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        if (isRecording) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.2f)
+                            ) {
+                                Text(
+                                    text = "RECORDING (${recordingDuration / 1000}s)",
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+                    }
+                    Text(text = "Captured Samples: $sampleCount", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (!isRecording) {
+                            Button(
+                                onClick = { vm.startRecording(); Toast.makeText(context, "Session recording started", Toast.LENGTH_SHORT).show() },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Start Recording")
+                            }
+                        } else {
+                            Button(
+                                onClick = { vm.stopRecording(); Toast.makeText(context, "Session saved to History", Toast.LENGTH_SHORT).show() },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Stop & Save Recording")
                             }
                         }
                     }

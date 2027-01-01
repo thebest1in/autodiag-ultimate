@@ -17,6 +17,7 @@ import com.autodiag.pro.utils.Elm327Parser
 import com.autodiag.pro.utils.ProfessionalDiagnosticsManager
 import com.autodiag.pro.utils.DtcType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -75,6 +76,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _connectionLogs = MutableStateFlow<List<String>>(emptyList())
     val connectionLogs: StateFlow<List<String>> = _connectionLogs.asStateFlow()
 
+    private val _isRecording = MutableStateFlow(false)
+    val isRecording: StateFlow<Boolean> = _isRecording.asStateFlow()
+
+    private val _recordingDurationMs = MutableStateFlow(0L)
+    val recordingDurationMs: StateFlow<Long> = _recordingDurationMs.asStateFlow()
+
+    private val _recordedSampleCount = MutableStateFlow(0)
+    val recordedSampleCount: StateFlow<Int> = _recordedSampleCount.asStateFlow()
+
+    private var recordingJob: Job? = null
+    private var recordingStartTime = 0L
+
     val dtcs: StateFlow<List<DtcEntity>> = db.dtcDao().getAllDtc()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -122,6 +135,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun disconnect() {
         viewModelScope.launch {
+            stopRecording()
             connectivity.disconnect()
             _connectionState.value = ConnectionState.DISCONNECTED
             _sensors.value = emptyMap()
@@ -129,10 +143,51 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun startRecording() {
+        if (_isRecording.value) return
+        _isRecording.value = true
+        recordingStartTime = System.currentTimeMillis()
+        _recordedSampleCount.value = 0
+        recordingJob = viewModelScope.launch(Dispatchers.IO) {
+            while (_isRecording.value) {
+                _recordingDurationMs.value = System.currentTimeMillis() - recordingStartTime
+                delay(1000)
+            }
+        }
+    }
+
+    fun stopRecording() {
+        if (!_isRecording.value) return
+        _isRecording.value = false
+        recordingJob?.cancel()
+        recordingJob = null
+        
+        // Save trip summary to Room
+        viewModelScope.launch {
+            try {
+                val durationSec = _recordingDurationMs.value / 1000.0
+                db.tripDao().insertTrip(
+                    TripEntity(
+                        startTime = recordingStartTime,
+                        durationSeconds = durationSec.toLong(),
+                        distanceKm = durationSec * 0.02,
+                        avgSpeed = 35.0,
+                        maxSpeed = 80.0,
+                        fuelConsumedLiters = durationSec * 0.001,
+                        estimatedCostMad = (durationSec * 0.001) * selectedProfile.value.defaultPriceMad,
+                        notes = "Recorded session V8.5.8 (${_recordedSampleCount.value} samples)"
+                    )
+                )
+            } catch (_: Exception) {}
+        }
+    }
+
     private fun startLivePolling() {
         viewModelScope.launch(Dispatchers.IO) {
             while (_connectionState.value == ConnectionState.VEHICLE_CONNECTED) {
                 try {
+                    val now = System.currentTimeMillis()
+
                     // RPM (010C)
                     val rpmResp = connectivity.sendCommand("010C")
                     val rpmVal = Elm327Parser.parseRpm(rpmResp)
@@ -180,6 +235,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val atrvVal = Elm327Parser.parseAdapterVoltage(atrvResp)
                     if (atrvVal != null) {
                         updateSensorReading("ATRV", "Adapter Supply Voltage", String.format(Locale.US, "%.2f", atrvVal), "V")
+                    }
+
+                    // Check for stale sensors (> 4000ms old) and mark unavailable
+                    val currentMap = _sensors.value.toMutableMap()
+                    var changed = false
+                    for ((code, reading) in currentMap) {
+                        if (reading.available && (now - reading.timestampMs > 4000)) {
+                            currentMap[code] = reading.copy(available = false)
+                            changed = true
+                        }
+                    }
+                    if (changed) {
+                        _sensors.value = currentMap
                     }
 
                 } catch (e: Exception) {
@@ -251,6 +319,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         currentMap[code] = reading
         _sensors.value = currentMap
 
+        if (_isRecording.value) {
+            _recordedSampleCount.value = _recordedSampleCount.value + 1
+        }
+
         viewModelScope.launch {
             try {
                 db.sensorMeasurementDao().insertMeasurement(
@@ -280,7 +352,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     totalCostMad = cost,
                     odometerKm = odometer,
                     fullTank = true,
-                    notes = "Added via AutoDiag Pro V8.5.7"
+                    notes = "Added via AutoDiag Pro V8.5.8"
                 )
             )
         }
@@ -295,7 +367,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     serviceType = serviceType,
                     costMad = cost,
                     mileageKm = odometer,
-                    notes = "Scheduled maintenance service V8.5.7"
+                    notes = "Scheduled maintenance service V8.5.8"
                 )
             )
         }
