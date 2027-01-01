@@ -1,11 +1,11 @@
 {
-  "versionName": "7.1",
-  "versionCode": 71,
+  "versionName": "7.2",
+  "versionCode": 72,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.1.0-apex/AutoDiag-Pro-Ultimate-V7.1-Apex-arm64-release.apk",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.2.0-apex/AutoDiag-Pro-Ultimate-V7.2-Apex-arm64-release.apk",
   "apkSize": 11534336,
-  "sha256Checksum": "5a847216af073c86d315ed7eee1952d41cfdb8a1c550a763ea64bb96c0d2e9a3",
+  "sha256Checksum": "85b5056a95abf20296f08d9375227446b3ac2728fd5206fce45dc583e651a044",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T01:30:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate V7.1 Apex — Final Completion Release. Features optimized Material 3 Expressive navigation layout without wrapping, refined typography, fully verified OTA updates from V7.0, Rust diagnostic core, Room SQLite WAL persistence, and comprehensive AI export bundles."
+  "publishedAt": "2027-01-01T01:40:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate V7.2 Apex — Complete Application Localization & RTL Correction Release. Implements single-language policy with dedicated Arabic (ar), English (en), and French (fr) resource strings, per-app language switching via AppCompatDelegate, full RTL layout support, and fully localized Software Update and Settings screens."
 }

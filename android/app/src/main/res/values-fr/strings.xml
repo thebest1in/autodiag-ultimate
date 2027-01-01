@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">AutoDiag Pro Ultimate</string>
+    <string name="nav_dashboard">Accueil</string>
+    <string name="nav_diagnostics">Diagnostic</string>
+    <string name="nav_livedata">Données</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_settings">Réglages</string>
+    <string name="current_version">Version actuelle</string>
+    <string name="latest_version">Dernière version</string>
+    <string name="system_up_to_date">L\'application est à jour</string>
+    <string name="update_available">Mise à jour disponible</string>
+    <string name="download_install">Télécharger et installer</string>
+    <string name="verifying_security">Vérification de la sécurité…</string>
+    <string name="ready_to_install">Prêt à installer</string>
+    <string name="downloading">Téléchargement en cours…</string>
+    <string name="check_updates">Rechercher des mises à jour</string>
+    <string name="retry">Réessayer</string>
+    <string name="network_error">Erreur réseau</string>
+    <string name="release_notes">Notes de version</string>
+    <string name="language">Langue</string>
+    <string name="software_update">Mise à jour logicielle</string>
+    <string name="security_privacy">Sécurité et confidentialité</string>
+    <string name="backup_restore">Sauvegarde et restauration</string>
+    <string name="about">À propos</string>
+    <string name="connected">Connecté</string>
+    <string name="disconnected">Déconnecté</string>
+    <string name="vehicle_profile">Profil du véhicule</string>
+    <string name="scan_faults">Analyser les DTC</string>
+    <string name="no_dtcs">Aucun code défaut (DTC) signalé par l\'ECU du véhicule.</string>
+</resources>

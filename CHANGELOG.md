@@ -1,5 +1,13 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.2.0] — 2027-01-01 (Complete Application Localization & RTL Correction)
+- Upgraded to **AutoDiag Pro Ultimate V7.2 Apex — Complete Application Localization & RTL Correction**.
+- Incremented `versionCode = 72`, `versionName = \"7.2\"`.
+- Implemented **Single Language Policy**: eliminated all bilingual interface labels across the entire application.
+- Added comprehensive resource translation packs in `values/strings.xml`, `values-ar/strings.xml`, and `values-fr/strings.xml`.
+- Integrated per-app language selection (`ar`, `en`, `fr`) via `AppCompatDelegate` in `SettingsScreen.kt`.
+- Delivered signed ARM64 release APK: `dist/AutoDiag-Pro-Ultimate-V7.2-Apex-arm64-release.apk` (SHA-256: `85b5056a95abf20296f08d9375227446b3ac2728fd5206fce45dc583e651a044`).
+
 ## [7.1.0] — 2027-01-01 (Apex Completion Release)
 - Upgraded to **AutoDiag Pro Ultimate V7.1 Apex — Final Completion Edition**.
 - Incremented `versionCode = 71`, `versionName = \"7.1\"`.

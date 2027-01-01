@@ -13,9 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
+import com.autodiag.pro.R
 import com.autodiag.pro.ui.dashboard.DashboardScreen
 import com.autodiag.pro.ui.diagnostics.DiagnosticsScreen
 import com.autodiag.pro.ui.history.HistoryScreen
@@ -24,12 +26,12 @@ import com.autodiag.pro.ui.settings.SettingsScreen
 import com.autodiag.pro.ui.settings.UpdateScreen
 import com.autodiag.pro.viewmodel.MainViewModel
 
-sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
-    object Dashboard : Screen("dashboard", "Dashboard", Icons.Default.Dashboard)
-    object Diagnostics : Screen("diagnostics", "Diagnostics", Icons.Default.Build)
-    object LiveData : Screen("livedata", "Live Data", Icons.Default.Sensors)
-    object History : Screen("history", "History", Icons.Default.History)
-    object Settings : Screen("settings", "Settings", Icons.Default.Settings)
+sealed class Screen(val route: String, val titleResId: Int, val icon: ImageVector) {
+    object Dashboard : Screen("dashboard", R.string.nav_dashboard, Icons.Default.Dashboard)
+    object Diagnostics : Screen("diagnostics", R.string.nav_diagnostics, Icons.Default.Build)
+    object LiveData : Screen("livedata", R.string.nav_livedata, Icons.Default.Sensors)
+    object History : Screen("history", R.string.nav_history, Icons.Default.History)
+    object Settings : Screen("settings", R.string.nav_settings, Icons.Default.Settings)
 }
 
 @Composable
@@ -49,9 +51,10 @@ fun MainScreen(viewModel: MainViewModel = androidx.lifecycle.viewmodel.compose.v
                 val backStack by navController.currentBackStackEntryAsState()
                 val currentRoute = backStack?.destination?.route
                 items.forEach { screen ->
+                    val title = stringResource(screen.titleResId)
                     NavigationBarItem(
-                        icon = { Icon(screen.icon, contentDescription = screen.title) },
-                        label = { Text(screen.title, fontSize = 10.sp, maxLines = 1) },
+                        icon = { Icon(screen.icon, contentDescription = title) },
+                        label = { Text(title, fontSize = 10.sp, maxLines = 1) },
                         selected = currentRoute == screen.route,
                         onClick = {
                             if (currentRoute != screen.route) {

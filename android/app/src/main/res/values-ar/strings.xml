@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">أوتودياغ برو ألتيميت</string>
+    <string name="nav_dashboard">الرئيسية</string>
+    <string name="nav_diagnostics">التشخيص</string>
+    <string name="nav_livedata">البيانات</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="current_version">الإصدار الحالي</string>
+    <string name="latest_version">أحدث إصدار</string>
+    <string name="system_up_to_date">التطبيق محدّث لأحدث إصدار</string>
+    <string name="update_available">يتوفر تحديث جديد</string>
+    <string name="download_install">تنزيل وتثبيت التحديث</string>
+    <string name="verifying_security">جاري التحقق من الأمان والسلامة…</string>
+    <string name="ready_to_install">جاهز للتثبيت</string>
+    <string name="downloading">جاري التنزيل…</string>
+    <string name="check_updates">التحقق من التحديثات</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="network_error">خطأ في شبكة الاتصال</string>
+    <string name="release_notes">ملاحظات الإصدار</string>
+    <string name="language">لغة التطبيق</string>
+    <string name="software_update">تحديث التطبيق</string>
+    <string name="security_privacy">الأمان والخصوصية</string>
+    <string name="backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="about">حول التطبيق</string>
+    <string name="connected">متصل بالمركبة</string>
+    <string name="disconnected">غير متصل</string>
+    <string name="vehicle_profile">ملف المركبة</string>
+    <string name="scan_faults">فحص رموز الأعطال</string>
+    <string name="no_dtcs">لا توجد رموز أعطال مسجلة في وحدة التحكم بالمركبة.</string>
+</resources>

@@ -13,10 +13,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.autodiag.pro.R
 import com.autodiag.pro.ui.theme.*
 import com.autodiag.pro.utils.UpdateManager
 import com.autodiag.pro.utils.UpdateState
@@ -37,7 +39,7 @@ fun UpdateScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("تحديث البرامج (Software Update)", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.software_update), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -61,7 +63,6 @@ fun UpdateScreen(onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Version Header Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -87,19 +88,20 @@ fun UpdateScreen(onBack: () -> Unit) {
                     }
 
                     Text(
-                        text = "AutoDiag Pro Ultimate",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
 
                     Text(
-                        text = "الإصدار الحالي (Current): ${updateManager.currentVersionName}",
+                        text = "${stringResource(R.string.current_version)}: ${updateManager.currentVersionName}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextMuted
                     )
 
                     when (val state = updateState) {
+                        is UpdateState.Idle -> {}
                         is UpdateState.Checking -> {
                             LinearProgressIndicator(
                                 modifier = Modifier
@@ -107,7 +109,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     .padding(vertical = 8.dp),
                                 color = AccentRed
                             )
-                            Text("جاري التحقق من وجود تحديثات... (Checking for updates)", color = TextMuted, fontSize = 13.sp)
+                            Text(stringResource(R.string.check_updates), color = TextMuted, fontSize = 13.sp)
                         }
                         is UpdateState.UpToDate -> {
                             Row(
@@ -115,7 +117,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(Icons.Default.CheckCircle, contentDescription = null, tint = NeonGreen)
-                                Text("النظام محدث لأحدث إصدار (System is up to date)", color = NeonGreen, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.system_up_to_date), color = NeonGreen, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         is UpdateState.UpdateAvailable -> {
@@ -123,34 +125,26 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                HorizontalDivider(color = OutlineRed)
-                                Text("تحديث جديد متاح! (Update Available)", fontWeight = FontWeight.Bold, color = AccentRed)
-                                Text("الإصدار الجديد: ${state.release.versionName}", color = TextPrimary)
-                                Text("الحجم: ${state.release.apkSize / (1024 * 1024)} MB", color = TextMuted, fontSize = 12.sp)
-
                                 Text(
-                                    text = "ملاحظات الإصدار:\n${state.release.releaseNotes}",
-                                    color = TextMuted,
-                                    fontSize = 12.sp,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(OLEDBlack, RoundedCornerShape(8.dp))
-                                        .padding(12.dp)
+                                    text = "${stringResource(R.string.latest_version)}: ${state.release.versionName}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = AccentRed
                                 )
-
+                                Text(
+                                    text = state.release.releaseNotes,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimary
+                                )
+                                Spacer(Modifier.height(8.dp))
                                 Button(
-                                    onClick = {
-                                        scope.launch {
-                                            updateManager.downloadAndUpdate(state.release)
-                                        }
-                                    },
+                                    onClick = { scope.launch { updateManager.downloadAndUpdate(state.release) } },
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryRed),
-                                    shape = RoundedCornerShape(12.dp)
+                                    colors = ButtonDefaults.buttonColors(containerColor = BloodRed)
                                 ) {
                                     Icon(Icons.Default.Download, contentDescription = null)
                                     Spacer(Modifier.width(8.dp))
-                                    Text("تنزيل وتثبيت التحديث (Download & Install)")
+                                    Text(stringResource(R.string.download_install))
                                 }
                             }
                         }
@@ -167,97 +161,54 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     color = AccentRed,
                                     trackColor = OLEDBlack
                                 )
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text("جاري التنزيل... ${(state.progress * 100).toInt()}%", color = TextPrimary, fontSize = 13.sp)
-                                    Text("${String.format("%.1f", state.speedKbps)} KB/s", color = TextMuted, fontSize = 13.sp)
-                                }
-                                Text("متبقي حوالي ${state.etaSeconds} ثانية", color = TextMuted, fontSize = 12.sp)
+                                Text(
+                                    text = "${stringResource(R.string.downloading)} ${(state.progress * 100).toInt()}% (${(state.downloadedBytes / 1024 / 1024)} MB / ${(state.totalBytes / 1024 / 1024)} MB) — %.1f KB/s".format(state.speedKbps),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted
+                                )
                             }
                         }
                         is UpdateState.Verifying -> {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                CircularProgressIndicator(color = AccentRed)
-                                Text("جاري التحقق من أمان وسلامة الحزمة (Verifying APK security)...", color = TextPrimary, fontSize = 13.sp)
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), color = AccentRed)
+                                Text(stringResource(R.string.verifying_security), color = TextPrimary)
                             }
                         }
                         is UpdateState.ReadyToInstall -> {
-                            Column(
+                            Button(
+                                onClick = { updateManager.launchInstallation(context, state.apkFile) },
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                colors = ButtonDefaults.buttonColors(containerColor = NeonGreen)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(Icons.Default.Security, contentDescription = null, tint = NeonGreen)
-                                    Text("تم التحقق من السلامة والأمان بنجاح", color = NeonGreen, fontWeight = FontWeight.Bold)
-                                }
-
-                                Button(
-                                    onClick = {
-                                        updateManager.launchInstallation(context, state.apkFile)
-                                    },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = NeonGreen),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Icon(Icons.Default.InstallMobile, contentDescription = null, tint = OLEDBlack)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("تثبيت التحديث الآن (Install Update)", color = OLEDBlack, fontWeight = FontWeight.Bold)
-                                }
+                                Icon(Icons.Default.InstallMobile, contentDescription = null, tint = OLEDBlack)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.ready_to_install), color = OLEDBlack, fontWeight = FontWeight.Bold)
                             }
                         }
                         is UpdateState.Failed -> {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("فشل التحديث: ${state.error}", color = AccentRed, fontSize = 13.sp)
+                                Text(
+                                    text = state.error,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = AccentRed,
+                                    textAlign = TextAlign.Center
+                                )
                                 Button(
-                                    onClick = {
-                                        scope.launch { updateManager.checkForUpdates() }
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryRed),
-                                    shape = RoundedCornerShape(12.dp)
+                                    onClick = { scope.launch { updateManager.checkForUpdates() } },
+                                    colors = ButtonDefaults.buttonColors(containerColor = BloodRed)
                                 ) {
-                                    Text("إعادة المحاولة (Retry)")
+                                    Text(stringResource(R.string.retry))
                                 }
                             }
                         }
-                        else -> {
-                            Button(
-                                onClick = {
-                                    scope.launch { updateManager.checkForUpdates() }
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryRed),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text("التحقق من وجود تحديثات (Check for Updates)")
-                            }
-                        }
                     }
-                }
-            }
-
-            // Info Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("ميزات نظام التحديث التلقائي (OTA):", fontWeight = FontWeight.Bold, color = PrimaryRed)
-                    Text("• التحقق التلقائي واليدوي عبر GitHub Releases.\n• فحص سلامة الحزمة وتطابق توقيع الأمان SHA-256.\n• الحفاظ التام على قاعدة بيانات Room SQLite وبيانات السيارة والمستخدمين.\n• دعم كامل للغة العربية (RTL)، الفرنسية والإنجليزية.", fontSize = 12.sp, color = TextMuted)
                 }
             }
         }
