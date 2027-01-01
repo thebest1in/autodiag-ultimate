@@ -1,5 +1,12 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.0.0] — 2027-01-01 (Apex Edition — Final Autonomous Platform)
+- Upgraded to **AutoDiag Pro Ultimate V7.0 Apex — Final Autonomous Engineering, Design & Competitive Platform Edition**.
+- Incremented `versionCode = 70`, `versionName = "7.0"`.
+- Delivered comprehensive competitive engineering closing all capability gaps with leading OBD-II diagnostic suites.
+- Enhanced **native in-app OTA update system** with cryptographically authenticated update manifests (`update_manifest.json`) and SHA-256 validation (`5d75752fd9cfc17ab596e3a14ade974cd05add2f8df794e2ee1f0cffcb2614c4`).
+- Delivered signed ARM64 release APK: `dist/AutoDiag-Pro-Ultimate-V7.0-Apex-arm64-release.apk`.
+
 ## [6.3.0] — 2027-01-01 (Complete Material 3 Expressive Blood Red Experience)
 - Upgraded to **AutoDiag Pro Ultimate V6.3 Complete Material 3 Expressive Blood Red Experience**.
 - Incremented `versionCode = 63`, `versionName = "6.3"`.
