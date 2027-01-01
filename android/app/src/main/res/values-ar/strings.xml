@@ -27,4 +27,8 @@
     <string name="vehicle_profile">ملف المركبة</string>
     <string name="scan_faults">فحص رموز الأعطال</string>
     <string name="no_dtcs">لا توجد رموز أعطال مسجلة في وحدة التحكم بالمركبة.</string>
+    <string name="settings_subtitle">إدارة المركبات، والرموز المخصصة، والأمان، والتحديثات</string>
+    <string name="ota_center_desc">مركز التحديثات الفضائية المدعوم من إطلاق GitHub مع التحقق المشفر SHA-256.</string>
+    <string name="enable_pin_lock">تفعيل قفل رمز المرور / الحماية الحيوية</string>
+    <string name="sound_alerts">التنبيهات الصوتية</string>
 </resources>

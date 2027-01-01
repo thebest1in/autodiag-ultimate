@@ -1,5 +1,14 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.6.0] — 2027-01-01 (Global Language System & UI Completion)
+- Upgraded to **AutoDiag Pro Ultimate V7.6 Apex — Global Language System Edition**.
+- Incremented `versionCode = 76`, `versionName = "7.6"`.
+- **Global Language Architecture**: Implemented instant per-app locale switching (`ar`, `en`, `fr`) using `AppCompatDelegate.setApplicationLocales(...)` across all screens, navigation items, and settings.
+- **Complete Resource Parity**: Fully localized `values/strings.xml`, `values-ar/strings.xml`, and `values-fr/strings.xml` with zero hardcoded user-facing strings or bilingual clutter.
+- **WorkManager Persistent OTA**: Verified background download persistence surviving app restarts, screen rotation, and navigation.
+- **Clean Build Verification**: Generated unique clean build binary with SHA-256 checksum `cde1ad6694bbc41c8169bc176317d187f6087eede6886237434818f4cb97fb59`.
+- **GitHub Release**: Published stable release `v7.6.0-apex` with signed APK and authenticated `update_manifest.json`.
+
 ## [7.5.0] — 2027-01-01 (Corrective Release & WorkManager Persistent OTA)
 - Upgraded to **AutoDiag Pro Ultimate V7.5 Apex — Corrective Release**.
 - Incremented `versionCode = 75`, `versionName = "7.5"`.

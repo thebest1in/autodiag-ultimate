@@ -1,11 +1,11 @@
 {
-  "versionName": "7.5",
-  "versionCode": 75,
+  "versionName": "7.6",
+  "versionCode": 76,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.5.0-apex/AutoDiag-Pro-Ultimate-V7.5-Apex-arm64-release.apk",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.6.0-apex/AutoDiag-Pro-Ultimate-V7.6-Apex-arm64-release.apk",
   "apkSize": 12058624,
-  "sha256Checksum": "32693b0ab561334c3cc6aeb166dfe13b4b5023c3614716f115307bf58321b82a",
+  "sha256Checksum": "cde1ad6694bbc41c8169bc176317d187f6087eede6886237434818f4cb97fb59",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T02:25:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate V7.5 Apex — Corrective Release & Persistent Background WorkManager OTA. Resolves previous build caching artifacts, introduces robust WorkManager background persistent download workers surviving process restarts and navigation, enforces zero trust cryptographic verification, and provides complete localization and telemetry."
+  "publishedAt": "2027-01-01T02:40:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate V7.6 Apex — Global Language System and UI Completion. Features instant per-app locale switching (Arabic RTL, English LTR, French LTR) via AppCompatDelegate across all screens and resources, WorkManager persistent background OTA downloading, and clean-build APK cryptographic verification."
 }

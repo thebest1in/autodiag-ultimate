@@ -27,4 +27,8 @@
     <string name="vehicle_profile">Vehicle Profile</string>
     <string name="scan_faults">Scan DTCs</string>
     <string name="no_dtcs">No Diagnostic Trouble Codes reported by the vehicle ECU.</string>
+    <string name="settings_subtitle">Manage vehicles, custom PIDs, security, and updates</string>
+    <string name="ota_center_desc">Over-the-air update center powered by GitHub Releases with SHA-256 cryptographic verification.</string>
+    <string name="enable_pin_lock">Enable PIN / Biometric Lock</string>
+    <string name="sound_alerts">Sound Alerts</string>
 </resources>

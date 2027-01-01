@@ -28,15 +28,8 @@ fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
     val customPids by vm.customPids.collectAsState()
     val context = LocalContext.current
 
-    var showAddPid by remember { mutableStateOf(false) }
-    var pidCode by remember { mutableStateOf("") }
-    var pidName by remember { mutableStateOf("") }
-    var pidUnit by remember { mutableStateOf("") }
-    var pidFormula by remember { mutableStateOf("") }
-
     var pinEnabled by remember { mutableStateOf(false) }
     var soundAlerts by remember { mutableStateOf(true) }
-    var arabicVoice by remember { mutableStateOf(true) }
 
     LazyColumn(
         modifier = Modifier
@@ -47,7 +40,7 @@ fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
     ) {
         item {
             Text(text = stringResource(R.string.nav_settings), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text(text = "Manage vehicles, custom PIDs, security, and updates", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = stringResource(R.string.settings_subtitle), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         // Language Selection Card
@@ -103,7 +96,7 @@ fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(text = stringResource(R.string.software_update), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Text(text = "Over-the-air update center powered by GitHub Releases with SHA-256 cryptographic verification.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = stringResource(R.string.ota_center_desc), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
                     Button(
                         onClick = onNavigateToUpdate,
@@ -132,14 +125,14 @@ fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = "Enable PIN / Biometric Lock")
+                        Text(text = stringResource(R.string.enable_pin_lock))
                         Switch(checked = pinEnabled, onCheckedChange = { pinEnabled = it })
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = "Sound Alerts")
+                        Text(text = stringResource(R.string.sound_alerts))
                         Switch(checked = soundAlerts, onCheckedChange = { soundAlerts = it })
                     }
                 }

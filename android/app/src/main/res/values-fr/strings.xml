@@ -27,4 +27,8 @@
     <string name="vehicle_profile">Profil du véhicule</string>
     <string name="scan_faults">Analyser les DTC</string>
     <string name="no_dtcs">Aucun code défaut (DTC) signalé par l\'ECU du véhicule.</string>
+    <string name="settings_subtitle">Gérer les véhicules, PIDs personnalisés, sécurité et mises à jour</string>
+    <string name="ota_center_desc">Centre de mise à jour OTA propulsé par GitHub Releases avec vérification cryptographique SHA-256.</string>
+    <string name="enable_pin_lock">Activer le verrouillage PIN / Biométrique</string>
+    <string name="sound_alerts">Alertes sonores</string>
 </resources>
