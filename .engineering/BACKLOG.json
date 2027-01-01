@@ -9,240 +9,240 @@
       "epic": "Epic 1: Rust Core Architecture & Transport Abstraction",
       "title": "Define Rust transport trait and mock stream",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T002",
       "epic": "Epic 1: Rust Core Architecture & Transport Abstraction",
       "title": "Implement byte buffer pooling and framing",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T003",
       "epic": "Epic 1: Rust Core Architecture & Transport Abstraction",
       "title": "Implement timeout and error propagation",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T004",
       "epic": "Epic 1: Rust Core Architecture & Transport Abstraction",
       "title": "Add unit tests for transport framing",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T005",
       "epic": "Epic 1: Rust Core Architecture & Transport Abstraction",
       "title": "Validate memory safety and zero allocations in hot path",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T006",
       "epic": "Epic 2: ELM327 Protocol Handler & AT Commands",
       "title": "Implement AT initialization sequence (ATZ, ATE0, ATL0, ATS0, ATH0)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T007",
       "epic": "Epic 2: ELM327 Protocol Handler & AT Commands",
       "title": "Implement automatic protocol search (ATSP0)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T008",
       "epic": "Epic 2: ELM327 Protocol Handler & AT Commands",
       "title": "Implement voltage reading command (ATRV)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T009",
       "epic": "Epic 2: ELM327 Protocol Handler & AT Commands",
       "title": "Add robust handling of ELM response errors (NO DATA, ERROR, BUS INIT)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T010",
       "epic": "Epic 2: ELM327 Protocol Handler & AT Commands",
       "title": "Write unit tests for AT command state machine",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T011",
       "epic": "Epic 3: OBD-II Standard Mode 01 PID Decoder",
       "title": "Implement supported PIDs discovery (0100, 0120, 0140, 0160)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T012",
       "epic": "Epic 3: OBD-II Standard Mode 01 PID Decoder",
       "title": "Implement core engine sensors (Load, Coolant, RPM, Speed, Intake MAF)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T013",
       "epic": "Epic 3: OBD-II Standard Mode 01 PID Decoder",
       "title": "Implement fuel system and pressure PIDs (Fuel Level, Rail Pressure)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T014",
       "epic": "Epic 3: OBD-II Standard Mode 01 PID Decoder",
       "title": "Implement temperature and oil sensors (Oil Temp, Ambient Temp)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T015",
       "epic": "Epic 3: OBD-II Standard Mode 01 PID Decoder",
       "title": "Write exhaustive property tests for all Mode 01 decoders",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T016",
       "epic": "Epic 4: OBD-II Standard Mode 03 & 07 Diagnostic Trouble Codes",
       "title": "Implement Mode 03 stored DTC request and parser",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/diagnostics.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/diagnostics.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T017",
       "epic": "Epic 4: OBD-II Standard Mode 03 & 07 Diagnostic Trouble Codes",
       "title": "Implement Mode 07 pending DTC request and parser",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/diagnostics.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/diagnostics.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T018",
       "epic": "Epic 4: OBD-II Standard Mode 03 & 07 Diagnostic Trouble Codes",
       "title": "Implement Mode 0A permanent DTC request and parser",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/diagnostics.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/diagnostics.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T019",
       "epic": "Epic 4: OBD-II Standard Mode 03 & 07 Diagnostic Trouble Codes",
       "title": "Implement standard DTC code normalization (P, C, B, U prefixes)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/diagnostics.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/diagnostics.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T020",
       "epic": "Epic 4: OBD-II Standard Mode 03 & 07 Diagnostic Trouble Codes",
       "title": "Write unit tests for DTC decoding and prefix separation",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/diagnostics.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/diagnostics.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T021",
       "epic": "Epic 5: Security & Authentication",
       "title": "Functional biometric authentication",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/SecurityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/SecurityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T022",
       "epic": "Epic 5: Security & Authentication",
       "title": "Secure PIN authentication",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/SecurityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/SecurityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T023",
       "epic": "Epic 5: Security & Authentication",
       "title": "Android Keystore protection",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/SecurityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/SecurityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T024",
       "epic": "Epic 5: Security & Authentication",
       "title": "Create Security & Privacy settings UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/settings/SettingsScreen.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/settings/SettingsScreen.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T025",
@@ -259,240 +259,240 @@
       "epic": "Epic 6: Vehicle-Specific Profile Registry",
       "title": "Create vehicle profile data structures (Citroen Berlingo 1.6 HDi, Toyota Yaris Cross Hybrid)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/profiles.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/profiles.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T027",
       "epic": "Epic 6: Vehicle-Specific Profile Registry",
       "title": "Implement VIN manufacturer lookup and decoding",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/profiles.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/profiles.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T028",
       "epic": "Epic 6: Vehicle-Specific Profile Registry",
       "title": "Implement ECU address mapping for standard and CAN protocols",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/profiles.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/profiles.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T029",
       "epic": "Epic 6: Vehicle-Specific Profile Registry",
       "title": "Add manufacturer-specific PID definitions framework",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/profiles.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/profiles.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T030",
       "epic": "Epic 6: Vehicle-Specific Profile Registry",
       "title": "Write unit tests for profile matching and VIN decoding",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/profiles.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/profiles.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T031",
       "epic": "Epic 7: Measurement Quality & Reading Sources",
       "title": "Define ReadingSource enum (Measured, Calculated, Estimated, Unavailable)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T032",
       "epic": "Epic 7: Measurement Quality & Reading Sources",
       "title": "Implement freshness timestamping and staleness detection",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T033",
       "epic": "Epic 7: Measurement Quality & Reading Sources",
       "title": "Implement range validation and outlier rejection",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T034",
       "epic": "Epic 7: Measurement Quality & Reading Sources",
       "title": "Add data quality scoring metrics",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T035",
       "epic": "Epic 7: Measurement Quality & Reading Sources",
       "title": "Write unit tests for reading quality classification",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T036",
       "epic": "Epic 8: Fuel Consumption & Energy Calculations",
       "title": "Implement instant fuel consumption from MAF and speed",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/fuel.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/fuel.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T037",
       "epic": "Epic 8: Fuel Consumption & Energy Calculations",
       "title": "Implement injector pulsewidth based fuel rate calculation",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/fuel.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/fuel.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T038",
       "epic": "Epic 8: Fuel Consumption & Energy Calculations",
       "title": "Implement trip fuel economy (L/100km and MPG)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/fuel.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/fuel.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T039",
       "epic": "Epic 8: Fuel Consumption & Energy Calculations",
       "title": "Implement hybrid energy regeneration estimation",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/fuel.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/fuel.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T040",
       "epic": "Epic 8: Fuel Consumption & Energy Calculations",
       "title": "Write unit tests for fuel and energy calculation accuracy",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/fuel.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/fuel.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T041",
       "epic": "Epic 9: Read-Only Safety & Zero Trust Enforcement",
       "title": "Implement command allowlist filtering in protocol layer",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T042",
       "epic": "Epic 9: Read-Only Safety & Zero Trust Enforcement",
       "title": "Block active diagnostic commands (Mode 08, actuator tests, ECU programming)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T043",
       "epic": "Epic 9: Read-Only Safety & Zero Trust Enforcement",
       "title": "Freeze-frame retrieval",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/diagnostics.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/diagnostics.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T044",
       "epic": "Epic 9: Read-Only Safety & Zero Trust Enforcement",
       "title": "Add fuzz testing for malformed ECU responses",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T045",
       "epic": "Epic 9: Read-Only Safety & Zero Trust Enforcement",
       "title": "Write security unit tests ensuring write protection",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/protocol.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/protocol.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T046",
       "epic": "Epic 10: Android Room SQLite Telemetry Database",
       "title": "Define Room entities (Trip, DTC, Fuel, Maintenance, CustomPid, SensorMeasurement)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/SensorMeasurementEntity.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/SensorMeasurementEntity.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T047",
       "epic": "Epic 10: Android Room SQLite Telemetry Database",
       "title": "Implement Room DAOs with async coroutines support",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/SensorMeasurementDao.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/SensorMeasurementDao.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T048",
       "epic": "Epic 10: Android Room SQLite Telemetry Database",
       "title": "Configure database instance with WAL mode and performance pragmas",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T049",
       "epic": "Epic 10: Android Room SQLite Telemetry Database",
       "title": "Implement batched transaction insertion for high frequency telemetry",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T050",
@@ -509,30 +509,30 @@
       "epic": "Epic 11: Non-Destructive Schema Migrations & Versioning",
       "title": "Audit previous Room database schema versions 1 through 4",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T052",
       "epic": "Epic 11: Non-Destructive Schema Migrations & Versioning",
       "title": "Implement explicit migration paths between versions",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T053",
       "epic": "Epic 11: Non-Destructive Schema Migrations & Versioning",
       "title": "Enable schema export configuration",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/build.gradle.kts",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/build.gradle.kts exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T054",
@@ -549,40 +549,40 @@
       "epic": "Epic 11: Non-Destructive Schema Migrations & Versioning",
       "title": "Verify fallback handling without data destruction",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/AutoDiagApp.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/AutoDiagApp.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T056",
       "epic": "Epic 12: Adaptive Telemetry Polling Engine",
       "title": "Implement priority-based PID scheduling queue",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/viewmodel/MainViewModel.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/viewmodel/MainViewModel.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T057",
       "epic": "Epic 12: Adaptive Telemetry Polling Engine",
       "title": "Implement adaptive polling frequency based on adapter latency",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/viewmodel/MainViewModel.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/viewmodel/MainViewModel.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T058",
       "epic": "Epic 12: Adaptive Telemetry Polling Engine",
       "title": "Prevent telemetry thread starvation and UI freezes",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/viewmodel/MainViewModel.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/viewmodel/MainViewModel.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T059",
@@ -609,50 +609,50 @@
       "epic": "Epic 13: Bluetooth Classic, BLE, Wi-Fi & USB Connectivity",
       "title": "Implement Bluetooth Classic socket connection for ELM327 adapters",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T062",
       "epic": "Epic 13: Bluetooth Classic, BLE, Wi-Fi & USB Connectivity",
       "title": "Implement Bluetooth Low Energy (BLE) GATT client connection",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T063",
       "epic": "Epic 13: Bluetooth Classic, BLE, Wi-Fi & USB Connectivity",
       "title": "Implement Wi-Fi TCP socket connection for ELM327 Wi-Fi adapters (e.g. 192.168.0.10:35000)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T064",
       "epic": "Epic 13: Bluetooth Classic, BLE, Wi-Fi & USB Connectivity",
       "title": "Implement USB serial connection via Android USB Host API",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T065",
       "epic": "Epic 13: Bluetooth Classic, BLE, Wi-Fi & USB Connectivity",
       "title": "Implement automatic reconnection and connection state machine",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/bluetooth/ConnectivityManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T066",
@@ -739,10 +739,10 @@
       "epic": "Epic 15: Intelligent Offline Diagnostic Expert Rules",
       "title": "Create professional Diagnostic Trouble Codes UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/diagnostics/DiagnosticsScreen.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/diagnostics/DiagnosticsScreen.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T075",
@@ -759,10 +759,10 @@
       "epic": "Epic 16: Custom PID Studio & Restricted Formula Evaluator",
       "title": "Implement custom PID entity and database storage",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/CustomPidDao.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/CustomPidDao.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T077",
@@ -809,20 +809,20 @@
       "epic": "Epic 17: Professional Diesel DPF Monitoring Laboratory",
       "title": "Implement DPF soot load and differential pressure PID decoders for diesel vehicles",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T082",
       "epic": "Epic 17: Professional Diesel DPF Monitoring Laboratory",
       "title": "Implement exhaust gas temperature sensor monitoring (EGT Bank 1 & 2)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T083",
@@ -859,30 +859,30 @@
       "epic": "Epic 18: Professional Hybrid Battery & Inverter Laboratory",
       "title": "Implement hybrid battery state of charge (SoC) and voltage monitoring",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T087",
       "epic": "Epic 18: Professional Hybrid Battery & Inverter Laboratory",
       "title": "Implement hybrid battery block voltage imbalance calculation",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T088",
       "epic": "Epic 18: Professional Hybrid Battery & Inverter Laboratory",
       "title": "Implement inverter and motor temperature monitoring",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/pids.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/pids.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T089",
@@ -1009,40 +1009,40 @@
       "epic": "Epic 21: Material 3 Expressive UI & Blood Red Design System",
       "title": "Implement Material 3 color schemes (Blood Red #8A0303, OLED background #080808)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/theme/Color.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/theme/Color.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T102",
       "epic": "Epic 21: Material 3 Expressive UI & Blood Red Design System",
       "title": "Implement dynamic light, dark, and system themes",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/theme/Theme.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/theme/Theme.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T103",
       "epic": "Epic 21: Material 3 Expressive UI & Blood Red Design System",
       "title": "Implement reusable SurfaceCard and expressive components",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/theme/Theme.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/theme/Theme.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T104",
       "epic": "Epic 21: Material 3 Expressive UI & Blood Red Design System",
       "title": "Ensure accessibility contrast and touch target compliance",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/theme/Theme.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/theme/Theme.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T105",
@@ -1059,40 +1059,40 @@
       "epic": "Epic 22: Customizable Instrument Dashboard Studio",
       "title": "Implement digital gauge, radial analog gauge, and linear bar widgets",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T107",
       "epic": "Epic 22: Customizable Instrument Dashboard Studio",
       "title": "Implement drag-and-drop or grid customization for dashboard layout",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T108",
       "epic": "Epic 22: Customizable Instrument Dashboard Studio",
       "title": "Implement dashboard profile presets (Racing, Eco, Diagnostic)",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T109",
       "epic": "Epic 22: Customizable Instrument Dashboard Studio",
       "title": "Create Dashboard Studio screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/dashboard/DashboardScreen.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T110",
@@ -1119,10 +1119,10 @@
       "epic": "Epic 23: Trip Management & GPS Analytics",
       "title": "Implement trip distance, duration, fuel consumption, and average speed calculation",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/TripEntity.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/TripEntity.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T113",
@@ -1159,10 +1159,10 @@
       "epic": "Epic 24: Fuel Management & Refueling Ledger",
       "title": "Implement FuelRecord entity and DAO",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/FuelRecordEntity.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/FuelRecordEntity.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T117",
@@ -1209,10 +1209,10 @@
       "epic": "Epic 25: Vehicle Ownership, Maintenance & Expense Center",
       "title": "Implement MaintenanceRecord entity and DAO",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/data/MaintenanceRecordEntity.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/data/MaintenanceRecordEntity.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T122",
@@ -1259,40 +1259,40 @@
       "epic": "Epic 26: Professional Data Center (PDF, XLSX, CSV, JSON, GPX)",
       "title": "Implement genuine Office Open XML XLSX workbook generation",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T127",
       "epic": "Epic 26: Professional Data Center (PDF, XLSX, CSV, JSON, GPX)",
       "title": "Implement structured multi-page PDF report generation with Arabic shaping",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T128",
       "epic": "Epic 26: Professional Data Center (PDF, XLSX, CSV, JSON, GPX)",
       "title": "Implement CSV and JSON telemetry export",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T129",
       "epic": "Epic 26: Professional Data Center (PDF, XLSX, CSV, JSON, GPX)",
       "title": "Implement GPX and KML route export for GPS trips",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T130",
@@ -1309,30 +1309,30 @@
       "epic": "Epic 27: External AI-Ready ZIP Export Package",
       "title": "Implement comprehensive AI export package builder (manifest, JSONs, CSVs, prompts)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T132",
       "epic": "Epic 27: External AI-Ready ZIP Export Package",
       "title": "Implement privacy filters (masking VIN and GPS data)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T133",
       "epic": "Epic 27: External AI-Ready ZIP Export Package",
       "title": "Implement SHA-256 checksum generation for exported package files",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/ExportManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T134",
@@ -1359,40 +1359,40 @@
       "epic": "Epic 28: Global Application Language System (Arabic RTL, English, French)",
       "title": "Implement AppCompatActivity per-app locale architecture",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/MainActivity.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/MainActivity.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T137",
       "epic": "Epic 28: Global Application Language System (Arabic RTL, English, French)",
       "title": "Create fully populated strings.xml, values-ar/strings.xml, and values-fr/strings.xml",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/res/values/strings.xml",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/res/values/strings.xml exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T138",
       "epic": "Epic 28: Global Application Language System (Arabic RTL, English, French)",
       "title": "Implement Material 3 single-selection radio button language selector",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/ui/settings/SettingsScreen.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/ui/settings/SettingsScreen.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T139",
       "epic": "Epic 28: Global Application Language System (Arabic RTL, English, French)",
       "title": "Enforce correct RTL layout direction for Arabic and LTR for English/French",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/AndroidManifest.xml",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/AndroidManifest.xml exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T140",
@@ -1409,40 +1409,40 @@
       "epic": "Epic 29: Background Resumable OTA & Zero Trust Verification",
       "title": "Implement WorkManager background OTA download worker",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T142",
       "epic": "Epic 29: Background Resumable OTA & Zero Trust Verification",
       "title": "Implement HTTP Range partial request resumption and ETag validation",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T143",
       "epic": "Epic 29: Background Resumable OTA & Zero Trust Verification",
       "title": "Implement Zero Trust cryptographic SHA-256 signature verification",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T144",
       "epic": "Epic 29: Background Resumable OTA & Zero Trust Verification",
       "title": "Implement authenticated update manifest parser and version validator",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "android/app/src/main/java/com/autodiag/pro/utils/UpdateManager.kt",
       "retries": 0,
-      "evidence": "Verified: Implementation file android/app/src/main/java/com/autodiag/pro/utils/UpdateManager.kt exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T145",
@@ -1459,30 +1459,30 @@
       "epic": "Epic 30: Acceptance Testing, Security Audits & Final Release Gate",
       "title": "Implement independent acceptance gate validator script",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "scripts/verify_acceptance.py",
       "retries": 0,
-      "evidence": "Verified: Implementation file scripts/verify_acceptance.py exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T147",
       "epic": "Epic 30: Acceptance Testing, Security Audits & Final Release Gate",
       "title": "Implement fixture-based acceptance gate testing",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "scripts/test_acceptance_gate.py",
       "retries": 0,
-      "evidence": "Verified: Implementation file scripts/test_acceptance_gate.py exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T148",
       "epic": "Epic 30: Acceptance Testing, Security Audits & Final Release Gate",
       "title": "Run complete cargo test and gradle test suites",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "implementationFile": "rust-core/src/lib.rs",
       "retries": 0,
-      "evidence": "Verified: Implementation file rust-core/src/lib.rs exists and contains valid production code."
+      "evidence": "Pending autonomous implementation."
     },
     {
       "id": "T149",

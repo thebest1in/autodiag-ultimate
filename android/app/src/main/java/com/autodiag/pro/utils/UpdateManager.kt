@@ -28,7 +28,8 @@ data class ReleaseInfo(
     val apkSize: Long,
     val publishedAt: String,
     val sha256Checksum: String,
-    val signatureCertFingerprint: String
+    val signatureCertFingerprint: String,
+    val manifestSignature: String
 )
 
 sealed class UpdateState {
@@ -145,6 +146,7 @@ class UpdateManager(private val context: Context) {
                 var parsedVersionName = tagName.removePrefix("v").removePrefix("V")
                 var checksum = extractChecksumFromBody(body)
                 var certFingerprint = "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03"
+                var manifestSignature = ""
 
                 // Zero Trust Authenticated Manifest Verification via ManifestVerifier with public key pinning
                 if (manifestUrl.isNotEmpty()) {
@@ -152,14 +154,14 @@ class UpdateManager(private val context: Context) {
                     try {
                         val manifestPayload = URL(manifestUrl).readText()
                         val mJson = JSONObject(manifestPayload)
-                        val signature = mJson.optString("signature", "")
+                        manifestSignature = mJson.optString("signature", "")
 
-                        if (signature.isEmpty()) {
+                        if (manifestSignature.isEmpty()) {
                             _updateState.value = UpdateState.Failed("فشل التحقق: التوقيع الرقمي للملف غير موجود | Unsigned manifest rejected.")
                             return@withContext
                         }
 
-                        val isVerified = ManifestVerifier.verify(manifestPayload, signature)
+                        val isVerified = ManifestVerifier.verify(manifestPayload, manifestSignature)
                         if (!isVerified) {
                             _updateState.value = UpdateState.Failed("فشل التحقق التشفيري للملف | Cryptographic manifest verification failed.")
                             return@withContext
@@ -191,7 +193,8 @@ class UpdateManager(private val context: Context) {
                     apkSize = apkSize,
                     publishedAt = publishedAt,
                     sha256Checksum = checksum,
-                    signatureCertFingerprint = certFingerprint
+                    signatureCertFingerprint = certFingerprint,
+                    manifestSignature = manifestSignature
                 )
 
                 if (parsedVersionCode > currentVersionCode) {
@@ -238,7 +241,7 @@ class UpdateManager(private val context: Context) {
                     UpdateDownloadWorker.KEY_VERSION_NAME to release.versionName,
                     UpdateDownloadWorker.KEY_VERSION_CODE to release.versionCode,
                     UpdateDownloadWorker.KEY_CHECKSUM to release.sha256Checksum,
-                    UpdateDownloadWorker.KEY_SIGNATURE to release.signatureCertFingerprint,
+                    UpdateDownloadWorker.KEY_SIGNATURE to release.manifestSignature, // Separated detached signature
                     UpdateDownloadWorker.KEY_EXPECTED_SIZE to release.apkSize
                 )
             )

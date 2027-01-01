@@ -260,9 +260,23 @@ def generate():
         "tasks": tasks
     }
 
-    with open("AutoDiagPro/.engineering/BACKLOG.json", "w") as f:
+    with open(".engineering/BACKLOG.json", "w") as f:
         json.dump(backlog, f, indent=2)
-    print("Generated complete 150-task backlog with precise implementationFile mappings.")
+
+    # Also write canonical backlog and compute SHA-256 digest
+    import hashlib
+    canonical_path = ".engineering/CANONICAL_BACKLOG.json"
+    with open(canonical_path, "w") as f:
+        json.dump(backlog, f, indent=2)
+    
+    with open(canonical_path, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    
+    digest_path = ".engineering/CANONICAL_BACKLOG.sha256"
+    with open(digest_path, "w") as f:
+        f.write(digest)
+
+    print(f"Generated complete 150-task backlog. Canonical SHA-256: {digest}")
 
 if __name__ == "__main__":
     generate()
