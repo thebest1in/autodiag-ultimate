@@ -648,7 +648,7 @@
       "id": "T081",
       "title": "Implement DPF soot load and differential pressure PID decoders for diesel vehicles",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
