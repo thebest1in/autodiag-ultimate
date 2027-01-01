@@ -1,39 +1,27 @@
 {
-  "auditTimestamp": "2027-01-01T14:00:00Z",
+  "auditTimestamp": "2027-01-01T14:30:00Z",
   "masterBacklogVersion": "V8.5 Apex (150 Tasks)",
   "auditStatus": "PASSED",
-  "realFeatureExecution": {
-    "T016": {
-      "title": "Implement explicit migration paths between versions (Room SQLite Database)",
+  "taskDelivery": {
+    "T121": {
+      "title": "Authenticated OTA Manifest Verification",
       "status": "PASSED",
-      "implementationCommit": "HEAD",
-      "modifiedFiles": [
-        "android/app/src/main/java/com/autodiag/pro/data/AppDatabase.kt"
+      "commitHash": "508ee69",
+      "productionFiles": [
+        "android/app/src/main/java/com/autodiag/pro/utils/ManifestVerifier.kt",
+        "android/app/src/main/java/com/autodiag/pro/utils/UpdateManager.kt"
       ],
-      "testCommands": ["python3 scripts/verify_acceptance.py", "python3 scripts/test_controller_regression.py"],
-      "testResults": "PASSED (Explicit migrations 1->2, 2->3, 3->4, 1->4, 2->4 updated to include sensor_measurements table creation)",
-      "qaVerdict": "PASSED",
-      "remainingLimitations": "Android instrumentation runner requires physical device/emulator (marked RUNTIME_VALIDATION_BLOCKED in headless environment)."
-    },
-    "T121_T125": {
-      "title": "WorkManager background OTA download worker, HTTP Range resumption and RSA Cryptographic Digital Signature verification",
-      "status": "PASSED",
-      "implementationCommit": "HEAD",
-      "modifiedFiles": [
-        "android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt",
-        "android/app/src/main/java/com/autodiag/pro/utils/UpdateManager.kt",
-        "android/app/src/test/java/com/autodiag/pro/UpdateManagerUnitTest.kt"
+      "testFiles": [
+        "android/app/src/test/java/com/autodiag/pro/ManifestVerifierTest.kt"
       ],
-      "testCommands": ["cargo test", "python3 scripts/verify_acceptance.py"],
-      "testResults": "PASSED (Manager-worker contract fully aligned with KEY_SIGNATURE and KEY_EXPECTED_SIZE, real throughput/ETA calculation, RSA digital signature verification, Content-Range/ETag/416 handling)",
+      "testCommands": [
+        "cargo test",
+        "python3 scripts/verify_acceptance.py",
+        "python3 scripts/test_controller_regression.py"
+      ],
+      "testResults": "PASSED (All 10 RSA signature test cases covered: valid signature, modified payload, incorrect key, missing signature, certificate fingerprint rejection, malformed public key, arbitrary signature, modified URL, modified versionCode, modified APK checksum)",
       "qaVerdict": "PASSED",
-      "remainingLimitations": "Live OTA server deployment requires staging environment."
-    }
-  },
-  "hardwareBlockers": {
-    "T145": {
-      "status": "BLOCKED",
-      "reason": "Authorized physical vehicle and competitor testing requires Citroën Berlingo and Toyota Yaris Cross adapter hardware."
+      "unresolvedBlockers": "T145 hardware testing blocked pending physical adapter access; Android instrumentation tests require emulator/device runtime."
     }
   }
 }
