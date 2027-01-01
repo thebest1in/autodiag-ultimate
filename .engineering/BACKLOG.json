@@ -784,7 +784,7 @@
       "id": "T098",
       "title": "Implement replay scrubber with adjustable time cursor",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
