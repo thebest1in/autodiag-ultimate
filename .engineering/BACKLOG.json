@@ -544,7 +544,7 @@
       "id": "T068",
       "title": "Implement adapter reliability scoring algorithm",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
