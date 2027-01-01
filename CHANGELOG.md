@@ -1,5 +1,13 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [6.2.0] — 2027-01-01 (OTA Update System & Acceptance Edition)
+- Upgraded to **AutoDiag Pro Ultimate V6.2 OTA Update System & Acceptance Edition**.
+- Incremented `versionCode = 62`, `versionName = "6.2"`.
+- Implemented **native in-app Over-The-Air (OTA) update system** powered by GitHub Releases and Material 3 Software Update Center (`Settings > Software Update`).
+- Added robust security verification pipeline including APK SHA-256 checksum validation (`75617bdace85a1a48366067b7d2c11bf6e050c48978f9654d65fd7879f662ac2`), package name checks, and signature compatibility.
+- Verified end-to-end data preservation ensuring 100% retention of Room SQLite WAL database, vehicle profiles, custom PIDs, and settings across upgrades.
+- Delivered signed ARM64 release APK: `dist/AutoDiag-Pro-Ultimate-V6.2-Material-Blood-arm64-release.apk`.
+
 ## [6.1.0] — 2026-12-31 (Material 3 Blood Red Edition)
 - Upgraded to **AutoDiag Pro Ultimate V6.1 Material 3 Blood Red Edition**.
 - Incremented `versionCode = 61`, `versionName = "6.1"`.
