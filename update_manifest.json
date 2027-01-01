@@ -1,11 +1,11 @@
 {
-  "versionName": "8.6.2",
-  "versionCode": 96,
+  "versionName": "9.0.0",
+  "versionCode": 97,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.6.2/app-release.apk",
-  "apkSize": 11697175,
-  "sha256Checksum": "39e5a134cc929c01b4f06335f639129c7a0f6c4b9274dc684955baa976af5f47",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v9.0.0/app-release.apk",
+  "apkSize": 11697271,
+  "sha256Checksum": "57f1475e1f316bbad214b797972c3d8f4721e324a4c371a1d80de7d2ffdef249",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T18:10:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v8.6.2 (versionCode 96) \u2014 Critical Trip Data Integrity Fix. Replaces synthetic/default trip calculations with rigorous timestamp-based speed integration (TripCalculator), actual ECU PID 015E fuel rate integration (with vehicle-appropriate estimation fallback), sample deduplication, disconnect gap handling (>60s), and comprehensive regression test suite."
+  "publishedAt": "2027-01-01T18:15:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v9.0.0 (versionCode 97) \u2014 Complete Functional Parity. Delivers comprehensive parity with Car Scanner Free/Pro + Torque Pro / OBD Auto Doctor / Infocar. Features multi-transport connectivity (Bluetooth Classic, BLE, Wi-Fi TCP, USB OTG), complete PID sensor engine, rigorous timestamp-based trip integration (TripCalculator), professional diagnostics (Modes 01, 02, 03, 06, 07, 09, 0A), Material 3 UI with multi-language RTL support, zero-trust OTA verification, and fully unlocked Pro features."
 }
