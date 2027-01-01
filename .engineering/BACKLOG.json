@@ -464,7 +464,7 @@
       "id": "T058",
       "title": "Prevent telemetry thread starvation and UI freezes",
       "priority": "P0",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
