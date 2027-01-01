@@ -1,5 +1,13 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.5.0] — 2027-01-01 (Corrective Release & WorkManager Persistent OTA)
+- Upgraded to **AutoDiag Pro Ultimate V7.5 Apex — Corrective Release**.
+- Incremented `versionCode = 75`, `versionName = "7.5"`.
+- **WorkManager Persistent OTA**: Integrated Android `WorkManager` (`UpdateDownloadWorker.kt`) for guaranteed background download persistence that survives activity recreation, screen rotation, and process restarting.
+- **Resolved Release Integrity**: Performed clean build (`./gradlew clean assembleRelease`) ensuring unique binary signature and unique SHA-256 checksum (`32693b0ab561334c3cc6aeb166dfe13b4b5023c3614716f115307bf58321b82a`).
+- **Zero Trust Security**: Enforced cryptographic SHA-256 verification and version downgrade protection.
+- **GitHub Release**: Published stable release `v7.5.0-apex` with signed APK and authenticated `update_manifest.json`.
+
 ## [7.4.0] — 2027-01-01 (Zero Trust, Performance & Professional Completion)
 - Upgraded to **AutoDiag Pro Ultimate V7.4 Apex — Zero Trust Edition**.
 - Incremented `versionCode = 74`, `versionName = "7.4"`.

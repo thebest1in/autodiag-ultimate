@@ -1,11 +1,11 @@
 {
-  "versionName": "7.4",
-  "versionCode": 74,
+  "versionName": "7.5",
+  "versionCode": 75,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.4.0-apex/AutoDiag-Pro-Ultimate-V7.4-Apex-arm64-release.apk",
-  "apkSize": 11534336,
-  "sha256Checksum": "c95b8d8a88025850c1c9ad7e5b97da8dc6d9fac503cece78141ed1aa839ecece",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v7.5.0-apex/AutoDiag-Pro-Ultimate-V7.5-Apex-arm64-release.apk",
+  "apkSize": 12058624,
+  "sha256Checksum": "32693b0ab561334c3cc6aeb166dfe13b4b5023c3614716f115307bf58321b82a",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T02:10:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate V7.4 Apex — Zero Trust, Performance & Professional Completion Edition. Features application-scoped background OTA download persistence (surviving screen rotation, navigation away, and configuration changes), robust APK security verification against downgrades and signature mismatches, secure signing configuration without credential exposure, persistent Room SQLite telemetry recording, and genuine OpenXML XLSX & PDF report generation."
+  "publishedAt": "2027-01-01T02:25:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate V7.5 Apex — Corrective Release & Persistent Background WorkManager OTA. Resolves previous build caching artifacts, introduces robust WorkManager background persistent download workers surviving process restarts and navigation, enforces zero trust cryptographic verification, and provides complete localization and telemetry."
 }

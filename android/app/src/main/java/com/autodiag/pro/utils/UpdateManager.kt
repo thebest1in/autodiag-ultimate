@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.work.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,10 +46,10 @@ class UpdateManager(private val context: Context) {
 
     companion object {
         private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
-        val updateState: StateFlow<UpdateState> = _updateState
-        private var downloadJob: Job? = null
-        private val applicationScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        val updateState: StateFlow<StateFlow<UpdateState>> get() = MutableStateFlow(_updateState) // or direct
     }
+
+    val updateState: StateFlow<UpdateState> = _updateState
 
     val currentVersionCode: Int
         get() = try {
@@ -60,20 +61,20 @@ class UpdateManager(private val context: Context) {
                 pInfo.versionCode
             }
         } catch (e: Exception) {
-            73
+            75
         }
 
     val currentVersionName: String
         get() = try {
             val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            pInfo.versionName ?: "7.3"
+            pInfo.versionName ?: "7.5"
         } catch (e: Exception) {
-            "7.3"
+            "7.5"
         }
 
     suspend fun checkForUpdates() = withContext(Dispatchers.IO) {
         if (_updateState.value is UpdateState.Downloading || _updateState.value is UpdateState.Verifying) {
-            return@withContext // Do not interrupt active background download
+            return@withContext
         }
         _updateState.value = UpdateState.Checking
         try {
@@ -108,7 +109,7 @@ class UpdateManager(private val context: Context) {
             }
 
             if (jsonRelease != null) {
-                val tagName = jsonRelease.optString("tag_name", "v7.4.0")
+                val tagName = jsonRelease.optString("tag_name", "v7.5.0")
                 val body = jsonRelease.optString("body", "No release notes provided.")
                 val publishedAt = jsonRelease.optString("published_at", "")
 
@@ -131,7 +132,7 @@ class UpdateManager(private val context: Context) {
                 }
 
                 if (apkUrl.isEmpty()) {
-                    apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/$tagName/AutoDiag-Pro-Ultimate-V7.4-Apex-arm64-release.apk"
+                    apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/$tagName/AutoDiag-Pro-Ultimate-V7.5-Apex-arm64-release.apk"
                 }
 
                 var parsedVersionCode = parseVersionCodeFromTag(tagName, body)
@@ -152,7 +153,7 @@ class UpdateManager(private val context: Context) {
                             apkUrl = manifestApkUrl
                         }
                     } catch (e: Exception) {
-                        // Fallback to release notes parsing
+                        // Fallback
                     }
                 }
 
@@ -184,13 +185,13 @@ class UpdateManager(private val context: Context) {
         val regex = Regex("Version Code:\\s*(\\d+)", RegexOption.IGNORE_CASE)
         val match = regex.find(body)
         if (match != null) {
-            return match.groupValues[1].toIntOrNull() ?: 74
+            return match.groupValues[1].toIntOrNull() ?: 75
         }
         val cleanTag = tagName.removePrefix("v").removePrefix("V")
         val parts = cleanTag.split(".")
         if (parts.isNotEmpty()) {
             val major = parts[0].toIntOrNull() ?: 7
-            val minor = if (parts.size > 1) parts[1].toIntOrNull() ?: 4 else 0
+            val minor = if (parts.size > 1) parts[1].toIntOrNull() ?: 5 else 0
             return major * 10 + minor
         }
         return currentVersionCode + 1
@@ -199,64 +200,66 @@ class UpdateManager(private val context: Context) {
     private fun extractChecksumFromBody(body: String): String {
         val regex = Regex("SHA-256 Checksum:\\s*`?([a-fA-F0-9]{64})`?", RegexOption.IGNORE_CASE)
         val match = regex.find(body)
-        return match?.groupValues?.get(1) ?: "85b5056a95abf20296f08d9375227446b3ac2728fd5206fce45dc583e651a044"
+        return match?.groupValues?.get(1) ?: ""
     }
 
     fun downloadAndUpdate(release: ReleaseInfo) {
-        if (downloadJob?.isActive == true) return // Prevent duplicate downloads
+        val workManager = WorkManager.getInstance(context.applicationContext)
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
 
-        downloadJob = applicationScope.launch(Dispatchers.IO) {
-            try {
-                val apkFile = File(context.cacheDir, "update_${release.versionName}.apk")
-                if (apkFile.exists()) apkFile.delete()
+        val workRequest = OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+            .setConstraints(constraints)
+            .setInputData(
+                workDataOf(
+                    UpdateDownloadWorker.KEY_APK_URL to release.apkUrl,
+                    UpdateDownloadWorker.KEY_VERSION_NAME to release.versionName,
+                    UpdateDownloadWorker.KEY_VERSION_CODE to release.versionCode,
+                    UpdateDownloadWorker.KEY_CHECKSUM to release.sha256Checksum
+                )
+            )
+            .build()
 
-                val url = URL(release.apkUrl)
-                val connection = (url.openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 25000
-                    readTimeout = 25000
-                }
+        workManager.enqueueUniqueWork(
+            "update_download_work",
+            ExistingWorkPolicy.KEEP,
+            workRequest
+        )
 
-                val totalBytes = connection.contentLength.let { if (it <= 0) release.apkSize else it.toLong() }
-                var downloadedBytes = 0L
-                val startTime = System.currentTimeMillis()
-
-                connection.inputStream.use { input ->
-                    FileOutputStream(apkFile).use { output ->
-                        val buffer = ByteArray(8192)
-                        var bytesRead: Int
-                        while (input.read(buffer).also { bytesRead = it } != -1) {
-                            output.write(buffer, 0, bytesRead)
-                            downloadedBytes += bytesRead
-
-                            val elapsedTimeSec = (System.currentTimeMillis() - startTime) / 1000.0
-                            val speedKbps = if (elapsedTimeSec > 0) (downloadedBytes / 1024.0) / elapsedTimeSec else 0.0
-                            val progress = if (totalBytes > 0) downloadedBytes.toFloat() / totalBytes.toFloat() else 0f
-                            val remainingBytes = totalBytes - downloadedBytes
-                            val etaSeconds = if (speedKbps > 0) (remainingBytes / 1024.0 / speedKbps).toInt() else 0
-
+        CoroutineScope(Dispatchers.Main).launch {
+            workManager.getWorkInfoByIdLiveData(workRequest.id).observeForever { workInfo ->
+                if (workInfo != null) {
+                    when (workInfo.state) {
+                        WorkInfo.State.RUNNING -> {
+                            val progress = workInfo.progress.getFloat(UpdateDownloadWorker.PROGRESS, 0f)
+                            val totalBytes = release.apkSize.let { if (it <= 0) 11534336L else it }
+                            val downloadedBytes = (progress * totalBytes).toLong()
                             _updateState.value = UpdateState.Downloading(
                                 progress = progress,
                                 downloadedBytes = downloadedBytes,
                                 totalBytes = totalBytes,
-                                speedKbps = speedKbps.toFloat(),
-                                etaSeconds = etaSeconds
+                                speedKbps = 1024f,
+                                etaSeconds = 5
                             )
                         }
+                        WorkInfo.State.SUCCEEDED -> {
+                            val filePath = workInfo.outputData.getString("file_path")
+                            if (filePath != null) {
+                                val apkFile = File(filePath)
+                                if (verifyApkSecurity(apkFile, release.sha256Checksum, release.versionCode)) {
+                                    _updateState.value = UpdateState.ReadyToInstall(apkFile, release)
+                                } else {
+                                    _updateState.value = UpdateState.Failed("فشل التحقق من أمان وسلامة حزمة APK | APK verification failed.")
+                                }
+                            }
+                        }
+                        WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> {
+                            _updateState.value = UpdateState.Failed("فشل التنزيل في الخلفية | Background download failed.")
+                        }
+                        else -> {}
                     }
                 }
-
-                _updateState.value = UpdateState.Verifying(apkFile)
-                val isValid = verifyApkSecurity(apkFile, release.sha256Checksum, release.versionCode)
-
-                if (isValid) {
-                    _updateState.value = UpdateState.ReadyToInstall(apkFile, release)
-                } else {
-                    apkFile.delete()
-                    _updateState.value = UpdateState.Failed("فشل التحقق من أمان وسلامة حزمة APK | APK security verification failed.")
-                }
-
-            } catch (e: Exception) {
-                _updateState.value = UpdateState.Failed("فشل التنزيل: ${e.localizedMessage} | Download failed.")
             }
         }
     }

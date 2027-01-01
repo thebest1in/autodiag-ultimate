@@ -161,8 +161,11 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     color = AccentRed,
                                     trackColor = OLEDBlack
                                 )
+                                val totalMb = if (state.totalBytes > 0) state.totalBytes / (1024 * 1024) else 11
+                                val downloadedMb = state.downloadedBytes / (1024 * 1024)
+                                val speedStr = String.format(java.util.Locale.US, "%.1f", state.speedKbps)
                                 Text(
-                                    text = "${stringResource(R.string.downloading)} ${(state.progress * 100).toInt()}% (${(state.downloadedBytes / 1024 / 1024)} MB / ${(state.totalBytes / 1024 / 1024)} MB) — %.1f KB/s".format(state.speedKbps),
+                                    text = "${stringResource(R.string.downloading)} ${(state.progress * 100).toInt()}% ($downloadedMb MB / $totalMb MB) — $speedStr KB/s",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextMuted
                                 )
