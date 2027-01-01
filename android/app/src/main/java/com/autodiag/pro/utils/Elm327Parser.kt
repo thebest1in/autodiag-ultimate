@@ -21,7 +21,6 @@ object Elm327Parser {
      */
     fun extractBytes(raw: String, modeRespHex: String, pidHex: String): ByteArray? {
         val cleaned = cleanRawResponse(raw)
-        // Search for pattern like ...[modeRespHex][pidHex]...
         val target = modeRespHex + pidHex
         val idx = cleaned.indexOf(target)
         if (idx == -1) return null
@@ -86,6 +85,44 @@ object Elm327Parser {
         val bytes = extractBytes(raw, "41", "0B") ?: return null
         if (bytes.isEmpty()) return null
         return (bytes[0].toInt() and 0xFF).toDouble()
+    }
+
+    fun parseMaf(raw: String): Double? {
+        val bytes = extractBytes(raw, "41", "10") ?: return null
+        if (bytes.size < 2) return null
+        val a = bytes[0].toInt() and 0xFF
+        val b = bytes[1].toInt() and 0xFF
+        return (a * 256.0 + b) / 100.0
+    }
+
+    fun parseIntakeTemp(raw: String): Double? {
+        val bytes = extractBytes(raw, "41", "0F") ?: return null
+        if (bytes.isEmpty()) return null
+        val a = bytes[0].toInt() and 0xFF
+        return (a - 40).toDouble()
+    }
+
+    fun parseThrottlePosition(raw: String): Double? {
+        val bytes = extractBytes(raw, "41", "11") ?: return null
+        if (bytes.isEmpty()) return null
+        val a = bytes[0].toInt() and 0xFF
+        return (a * 100.0) / 255.0
+    }
+
+    fun parseFuelRailPressure(raw: String): Double? {
+        val bytes = extractBytes(raw, "41", "22") ?: return null
+        if (bytes.size < 2) return null
+        val a = bytes[0].toInt() and 0xFF
+        val b = bytes[1].toInt() and 0xFF
+        return (a * 256.0 + b) * 0.079
+    }
+
+    fun parseFuelRate(raw: String): Double? {
+        val bytes = extractBytes(raw, "41", "5E") ?: return null
+        if (bytes.size < 2) return null
+        val a = bytes[0].toInt() and 0xFF
+        val b = bytes[1].toInt() and 0xFF
+        return (a * 256.0 + b) / 20.0
     }
 
     fun parseAdapterVoltage(raw: String): Double? {

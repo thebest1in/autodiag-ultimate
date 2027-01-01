@@ -54,4 +54,20 @@ class Elm327ParserTest {
         assertNotNull(volt)
         assertEquals(14.5, volt!!, 0.01)
     }
+
+    @Test
+    fun testMafParser() {
+        val fixture = "7E804411003E8"
+        val maf = Elm327Parser.parseMaf(fixture)
+        assertNotNull(maf)
+        assertEquals(10.0, maf!!, 0.01)
+    }
+
+    @Test
+    fun testIntakeTempParser() {
+        val fixture = "7E803410F5A"
+        val temp = Elm327Parser.parseIntakeTemp(fixture)
+        assertNotNull(temp)
+        assertEquals(50.0, temp!!, 0.01)
+    }
 }
