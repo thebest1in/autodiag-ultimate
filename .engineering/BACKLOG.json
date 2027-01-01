@@ -1048,7 +1048,7 @@
       "id": "T131",
       "title": "Implement comprehensive AI export package builder (manifest, JSONs, CSVs, prompts)",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
