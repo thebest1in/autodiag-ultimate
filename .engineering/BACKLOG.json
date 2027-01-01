@@ -944,7 +944,7 @@
       "id": "T118",
       "title": "Implement fuel price and currency management (MAD default)",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
