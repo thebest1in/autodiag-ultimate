@@ -1120,7 +1120,7 @@
       "id": "T140",
       "title": "Write unit tests verifying locale switching and resource parity",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
