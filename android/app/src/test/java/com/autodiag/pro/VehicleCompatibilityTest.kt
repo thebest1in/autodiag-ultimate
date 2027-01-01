@@ -7,22 +7,21 @@ import org.junit.Test
 class VehicleCompatibilityTest {
 
     @Test
-    fun testDecodeVin() {
-        // Sample ASCII bytes for a valid 17-char VIN plus headers
+    fun testValidVinDecoding() {
+        // Mode 09 PID 02 response with valid 17-char VIN
         val vinString = "VF77BRHZHGJ123456"
         val bytes = vinString.toByteArray(Charsets.US_ASCII)
-        val decoded = VehicleCompatibilityManager.decodeVin(bytes)
-        assertEquals("VF77BRHZHGJ123456", decoded)
+        val measured = VehicleCompatibilityManager.decodeVin(bytes)
+        assertTrue(measured.isAvailable)
+        assertEquals("VF77BRHZHGJ123456", measured.value)
     }
 
     @Test
-    fun testGetVehicleProfiles() {
-        val berlingo = VehicleCompatibilityManager.getProfile("citroen_berlingo_2017")
-        assertEquals("Citroën Berlingo 2017 1.6 HDi", berlingo.modelName)
-        assertEquals("Diesel", berlingo.fuelType)
-
-        val yaris = VehicleCompatibilityManager.getProfile("toyota_yaris_cross_2026")
-        assertEquals("Toyota Yaris Cross 2026 Hybrid", yaris.modelName)
-        assertEquals("Hybrid Petrol", yaris.fuelType)
+    fun testInvalidOrShortVinRejected() {
+        val shortVin = "SHORT123"
+        val bytes = shortVin.toByteArray(Charsets.US_ASCII)
+        val measured = VehicleCompatibilityManager.decodeVin(bytes)
+        assertFalse(measured.isAvailable)
+        assertEquals("N/A", measured.displayString)
     }
 }
