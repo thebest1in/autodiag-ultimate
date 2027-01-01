@@ -4,17 +4,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-private val DarkColorScheme = darkColorScheme(
-    primary = SportyRed,
-    secondary = NeonAmber,
+private val BloodRedColorScheme = darkColorScheme(
+    primary = PrimaryRed,
+    onPrimary = TextPrimary,
+    primaryContainer = BloodRed,
+    onPrimaryContainer = SoftRed,
+    secondary = AccentRed,
+    onSecondary = OLEDBlack,
     tertiary = NeonGreen,
-    background = BlackDeep,
-    surface = SurfaceDark,
-    error = SportyRed,
-    onPrimary = BlackDeep,
-    onSecondary = BlackDeep,
+    background = OLEDBlack,
     onBackground = TextPrimary,
+    surface = DarkSurface,
     onSurface = TextPrimary,
+    surfaceVariant = SurfaceCard,
+    onSurfaceVariant = TextMuted,
+    error = AccentRed,
+    onError = OLEDBlack,
+    outline = OutlineRed
 )
 
 @Composable
@@ -23,7 +29,7 @@ fun AutoDiagTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = DarkColorScheme,
+        colorScheme = BloodRedColorScheme,
         typography = Typography,
         content = content
     )
