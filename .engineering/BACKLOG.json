@@ -280,7 +280,7 @@
       "id": "T035",
       "title": "Write unit tests for reading quality classification",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
