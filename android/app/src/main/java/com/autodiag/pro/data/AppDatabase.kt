@@ -28,19 +28,90 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("CREATE TABLE IF NOT EXISTS `fuel_records` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timestamp` INTEGER NOT NULL, `liters` REAL NOT NULL, `cost` REAL NOT NULL, `odometer` INTEGER NOT NULL)")
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `fuel_records` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`timestamp` INTEGER NOT NULL, " +
+                            "`liters` REAL NOT NULL, " +
+                            "`cost` REAL NOT NULL, " +
+                            "`odometer` INTEGER NOT NULL)"
+                )
             }
         }
 
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("CREATE TABLE IF NOT EXISTS `maintenance_records` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `date` INTEGER NOT NULL, `cost` REAL NOT NULL, `odometer` INTEGER NOT NULL)")
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `maintenance_records` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`title` TEXT NOT NULL, " +
+                            "`date` INTEGER NOT NULL, " +
+                            "`cost` REAL NOT NULL, " +
+                            "`odometer` INTEGER NOT NULL)"
+                )
             }
         }
 
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("CREATE TABLE IF NOT EXISTS `custom_pids` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `formula` TEXT NOT NULL, `header` TEXT NOT NULL, `mode_pid` TEXT NOT NULL)")
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `custom_pids` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`name` TEXT NOT NULL, " +
+                            "`formula` TEXT NOT NULL, " +
+                            "`header` TEXT NOT NULL, " +
+                            "`mode_pid` TEXT NOT NULL)"
+                )
+            }
+        }
+
+        val MIGRATION_1_4 = object : Migration(1, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `fuel_records` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`timestamp` INTEGER NOT NULL, " +
+                            "`liters` REAL NOT NULL, " +
+                            "`cost` REAL NOT NULL, " +
+                            "`odometer` INTEGER NOT NULL)"
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `maintenance_records` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`title` TEXT NOT NULL, " +
+                            "`date` INTEGER NOT NULL, " +
+                            "`cost` REAL NOT NULL, " +
+                            "`odometer` INTEGER NOT NULL)"
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `custom_pids` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`name` TEXT NOT NULL, " +
+                            "`formula` TEXT NOT NULL, " +
+                            "`header` TEXT NOT NULL, " +
+                            "`mode_pid` TEXT NOT NULL)"
+                )
+            }
+        }
+
+        val MIGRATION_2_4 = object : Migration(2, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `maintenance_records` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`title` TEXT NOT NULL, " +
+                            "`date` INTEGER NOT NULL, " +
+                            "`cost` REAL NOT NULL, " +
+                            "`odometer` INTEGER NOT NULL)"
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `custom_pids` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`name` TEXT NOT NULL, " +
+                            "`formula` TEXT NOT NULL, " +
+                            "`header` TEXT NOT NULL, " +
+                            "`mode_pid` TEXT NOT NULL)"
+                )
             }
         }
     }
