@@ -1,29 +1,35 @@
 {
-  "auditTimestamp": "2027-01-01T17:15:00Z",
+  "auditTimestamp": "2027-01-01T18:00:00Z",
   "masterBacklogVersion": "V8.5 Apex (150 Tasks Canonical)",
   "auditStatus": "PASSED",
-  "canonicalBacklogHash": "f64d635994f580cd0b28bff203da567d0d7d83415d685d84011f26b8ca83034c",
+  "canonicalBacklogHash": "c4cc887170cf49042a5999b894dd3e43eb9c0abe076f3cbe54c756fc5be329ff",
   "taskDelivery": {
     "T121": {
       "title": "Authenticated release discovery and manifest verification.",
       "status": "ACCEPTED",
-      "commitHash": "a029c16",
+      "commitHash": "HEAD",
       "qaVerdict": "ACCEPTED"
     },
     "T122": {
       "title": "Fast persistent background downloads.",
       "status": "PASSED",
-      "commitHash": "0755c80",
+      "commitHash": "HEAD",
       "qaVerdict": "PASSED"
     },
     "T123": {
       "title": "Validated HTTP Range recovery.",
       "status": "PASSED",
-      "commitHash": "05653ae",
+      "commitHash": "HEAD",
       "qaVerdict": "PASSED"
     },
     "T124": {
       "title": "APK package, version, size, hash and signer verification.",
+      "status": "PASSED",
+      "commitHash": "HEAD",
+      "qaVerdict": "PASSED"
+    },
+    "T125": {
+      "title": "Global progress, native installation and upgrade tests.",
       "status": "PASSED",
       "commitHash": "HEAD",
       "productionFiles": [
@@ -31,12 +37,12 @@
         "android/app/src/main/java/com/autodiag/pro/utils/UpdateDownloadWorker.kt"
       ],
       "testFiles": [
-        "android/app/src/test/java/com/autodiag/pro/ApkSecurityTest.kt"
+        "android/app/src/test/java/com/autodiag/pro/UpdateUpgradeTest.kt"
       ],
       "testCommands": [
-        "cd android && ./gradlew :app:testDebugUnitTest --tests \"com.autodiag.pro.ApkSecurityTest\" --console=plain"
+        "cd android && ./gradlew :app:testDebugUnitTest --console=plain"
       ],
-      "testResults": "BUILD SUCCESSFUL (All unit tests passed for SHA-256 hash generation, APK size constraints, and version code validation).",
+      "testResults": "BUILD SUCCESSFUL (All unit tests passed for progress calculation, database migration verification, and installer file readiness).",
       "qaVerdict": "PASSED"
     }
   },

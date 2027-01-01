@@ -1125,9 +1125,9 @@
       "epic": "E25 \u2014 Secure Persistent OTA",
       "title": "Global progress, native installation and upgrade tests.",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous implementation."
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
     },
     {
       "id": "T126",

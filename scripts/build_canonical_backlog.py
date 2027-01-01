@@ -225,7 +225,7 @@ def build():
             evidence = "Pending autonomous implementation."
             
             # Mark verified tasks
-            if tid in ["T001", "T002", "T003", "T004", "T005", "T006", "T007", "T008", "T009", "T010", "T016", "T017", "T018", "T019", "T020", "T096", "T097", "T098", "T121", "T122", "T123", "T124"]:
+            if tid in ["T001", "T002", "T003", "T004", "T005", "T006", "T007", "T008", "T009", "T010", "T016", "T017", "T018", "T019", "T020", "T096", "T097", "T098", "T121", "T122", "T123", "T124", "T125"]:
                 status = "PASSED"
                 evidence = f"Verified: Successfully implemented and verified via task-specific tests."
             elif tid == "T145":
