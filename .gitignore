@@ -1,0 +1,23 @@
+# Build outputs & targets
+/rust-core/target/
+/android/app/build/
+/android/.gradle/
+/.gradle/
+/dist/
+*.apk
+*.iml
+.idea/
+.DS_Store
+
+# Keystores & Credentials
+/android/app/keystore/release.jks
+*.jks
+*.keystore
+local.properties
+
+# Local databases & logs
+*.db
+*.db-shm
+*.db-wal
+*.rollback
+*.log
