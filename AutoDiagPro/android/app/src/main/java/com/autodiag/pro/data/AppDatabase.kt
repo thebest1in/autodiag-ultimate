@@ -12,9 +12,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         FuelRecordEntity::class,
         MaintenanceRecordEntity::class,
         CustomPidEntity::class,
-        SensorMeasurementEntity::class
+        SensorMeasurementEntity::class,
+        GpsPointEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -24,6 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun maintenanceDao(): MaintenanceDao
     abstract fun customPidDao(): CustomPidDao
     abstract fun sensorMeasurementDao(): SensorMeasurementDao
+    abstract fun gpsPointDao(): GpsPointDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -87,6 +89,28 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("ALTER TABLE trips ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE trips ADD COLUMN gpsDistanceKm REAL NOT NULL DEFAULT 0.0")
+                database.execSQL("ALTER TABLE trips ADD COLUMN obdDistanceKm REAL NOT NULL DEFAULT 0.0")
+                database.execSQL("ALTER TABLE trips ADD COLUMN recordingMode TEXT NOT NULL DEFAULT 'DUAL'")
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `gps_points` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`tripId` INTEGER NOT NULL, " +
+                            "`latitude` REAL NOT NULL, " +
+                            "`longitude` REAL NOT NULL, " +
+                            "`altitude` REAL NOT NULL, " +
+                            "`speed` REAL NOT NULL, " +
+                            "`bearing` REAL NOT NULL, " +
+                            "`accuracy` REAL NOT NULL, " +
+                            "`timestampMs` INTEGER NOT NULL, " +
+                            "`signalAvailable` INTEGER NOT NULL, " +
+                            "`isDrift` INTEGER NOT NULL)"
+                )
             }
         }
     }

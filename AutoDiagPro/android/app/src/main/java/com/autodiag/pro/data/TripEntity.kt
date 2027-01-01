@@ -13,5 +13,8 @@ data class TripEntity(
     val maxSpeed: Double,
     val fuelConsumedLiters: Double,
     val estimatedCostMad: Double,
-    val notes: String = ""
+    val notes: String = "",
+    val gpsDistanceKm: Double = 0.0,
+    val obdDistanceKm: Double = 0.0,
+    val recordingMode: String = "DUAL"
 )
