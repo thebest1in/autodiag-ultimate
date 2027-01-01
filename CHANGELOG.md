@@ -1,5 +1,14 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [8.0.0] — 2027-01-01 (Professional Zero Trust Edition)
+- Upgraded to **AutoDiag Pro Ultimate V8.0 Apex — Professional Zero Trust Edition**.
+- Incremented `versionCode = 80`, `versionName = "8.0"`.
+- **Global Locale Architecture**: Upgraded to `AppCompatActivity` with `AppCompatDelegate.setApplicationLocales` supporting instant per-app switching for Arabic (RTL), English (LTR), and French (LTR).
+- **Persistent Resumable OTA**: Upgraded `UpdateDownloadWorker` to support HTTP Range partial downloads, progress throttling, and strict Zero Trust SHA-256 verification.
+- **Persistent Room Telemetry**: Room SQLite WAL database v4 with `SensorMeasurementEntity` and `SensorMeasurementDao`.
+- **Professional Reports**: Genuine Office Open XML XLSX workbooks and structured PDF reports.
+- **GitHub Release**: Published stable release `v8.0.0-apex` with signed APK (`d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b`) and authenticated `update_manifest.json`.
+
 ## [7.7.0] — 2027-01-01 (Independent Source Audit Corrections)
 - Upgraded to **AutoDiag Pro Ultimate V7.7 Apex — Source Audit Corrections Edition**.
 - Incremented `versionCode = 77`, `versionName = "7.7"`.

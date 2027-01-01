@@ -1,0 +1,42 @@
+{
+  "milestone": "V8.0 Apex — Professional Zero Trust Edition",
+  "versionCode": 80,
+  "versionName": "8.0",
+  "tasks": [
+    {
+      "id": "TASK-01",
+      "title": "Upgrade Version Configuration to V8.0 (code 80)",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "evidence": "build.gradle.kts versionCode = 80, versionName = \"8.0\""
+    },
+    {
+      "id": "TASK-02",
+      "title": "Verify Room Database v4 & Non-Destructive Migrations",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "evidence": "AppDatabase.kt configured with 6 entities, exportSchema = false"
+    },
+    {
+      "id": "TASK-03",
+      "title": "Verify HTTP Range Resumable OTA & Zero Trust Worker",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "evidence": "UpdateDownloadWorker.kt supports partial Range resumption and SHA-256 validation"
+    },
+    {
+      "id": "TASK-04",
+      "title": "Complete Global Language Parity (Arabic, English, French)",
+      "priority": "P1",
+      "status": "COMPLETED",
+      "evidence": "AppCompatActivity per-app locale switching and complete resource strings"
+    },
+    {
+      "id": "TASK-05",
+      "title": "Clean Release Build & GitHub Publication (v8.0.0-apex)",
+      "priority": "P0",
+      "status": "IN_PROGRESS",
+      "evidence": "Building and verifying dist/AutoDiag-Pro-Ultimate-V8.0-Apex-arm64-release.apk"
+    }
+  ]
+}
