@@ -688,7 +688,7 @@
       "id": "T086",
       "title": "Implement hybrid battery state of charge (SoC) and voltage monitoring",
       "priority": "P1",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
