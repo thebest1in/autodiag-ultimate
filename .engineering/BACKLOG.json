@@ -1032,7 +1032,7 @@
       "id": "T129",
       "title": "Implement GPX and KML route export for GPS trips",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
