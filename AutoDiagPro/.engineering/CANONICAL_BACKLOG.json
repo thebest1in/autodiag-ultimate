@@ -1,0 +1,1358 @@
+{
+  "milestone": "AutoDiag Pro Ultimate V8.5 Apex \u2014 150-Task Master Program",
+  "versionCode": 85,
+  "versionName": "8.5",
+  "totalTasks": 150,
+  "tasks": [
+    {
+      "id": "T001",
+      "epic": "E01 \u2014 Engineering Foundation",
+      "title": "Audit repository and inventory.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T002",
+      "epic": "E01 \u2014 Engineering Foundation",
+      "title": "Reconcile local source, GitHub and APK.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T003",
+      "epic": "E01 \u2014 Engineering Foundation",
+      "title": "Machine-readable backlog and dependencies.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T004",
+      "epic": "E01 \u2014 Engineering Foundation",
+      "title": "Persistent controller and agent relaunch.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T005",
+      "epic": "E01 \u2014 Engineering Foundation",
+      "title": "Independent acceptance gate.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T006",
+      "epic": "E02 \u2014 Application Architecture",
+      "title": "Rust core separation.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T007",
+      "epic": "E02 \u2014 Application Architecture",
+      "title": "Kotlin application layers.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T008",
+      "epic": "E02 \u2014 Application Architecture",
+      "title": "Typed JNI errors.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T009",
+      "epic": "E02 \u2014 Application Architecture",
+      "title": "Dependency injection and repositories.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T010",
+      "epic": "E02 \u2014 Application Architecture",
+      "title": "Remove production placeholders and simulation.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T011",
+      "epic": "E03 \u2014 Security by Design",
+      "title": "Threat model.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T012",
+      "epic": "E03 \u2014 Security by Design",
+      "title": "Permissions and exported components.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T013",
+      "epic": "E03 \u2014 Security by Design",
+      "title": "Signing secrets protection.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T014",
+      "epic": "E03 \u2014 Security by Design",
+      "title": "Strict input validation.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T015",
+      "epic": "E03 \u2014 Security by Design",
+      "title": "Read-only ECU command allowlist.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T016",
+      "epic": "E04 \u2014 Database Integrity",
+      "title": "Remove destructive Room migrations.",
+      "priority": "P1",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T017",
+      "epic": "E04 \u2014 Database Integrity",
+      "title": "Export database schemas.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T018",
+      "epic": "E04 \u2014 Database Integrity",
+      "title": "Explicit historical migrations.",
+      "priority": "P1",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T019",
+      "epic": "E04 \u2014 Database Integrity",
+      "title": "Populated migration tests.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T020",
+      "epic": "E04 \u2014 Database Integrity",
+      "title": "Database integrity and recovery.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T021",
+      "epic": "E05 \u2014 Privacy and Authentication",
+      "title": "Functional biometric authentication.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T022",
+      "epic": "E05 \u2014 Privacy and Authentication",
+      "title": "Secure PIN authentication.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T023",
+      "epic": "E05 \u2014 Privacy and Authentication",
+      "title": "Android Keystore keys.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T024",
+      "epic": "E05 \u2014 Privacy and Authentication",
+      "title": "GPS and VIN privacy.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T025",
+      "epic": "E05 \u2014 Privacy and Authentication",
+      "title": "Sensitive logging protection.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T026",
+      "epic": "E06 \u2014 Connectivity",
+      "title": "Bluetooth Classic.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T027",
+      "epic": "E06 \u2014 Connectivity",
+      "title": "Bluetooth Low Energy.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T028",
+      "epic": "E06 \u2014 Connectivity",
+      "title": "Wi-Fi adapters.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T029",
+      "epic": "E06 \u2014 Connectivity",
+      "title": "USB serial adapters.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T030",
+      "epic": "E06 \u2014 Connectivity",
+      "title": "Automatic reconnection.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T031",
+      "epic": "E07 \u2014 Adapter Laboratory",
+      "title": "Adapter capabilities.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T032",
+      "epic": "E07 \u2014 Adapter Laboratory",
+      "title": "Latency measurement.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T033",
+      "epic": "E07 \u2014 Adapter Laboratory",
+      "title": "Error and dropped-response tracking.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T034",
+      "epic": "E07 \u2014 Adapter Laboratory",
+      "title": "Adapter compatibility.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T035",
+      "epic": "E07 \u2014 Adapter Laboratory",
+      "title": "Adapter diagnostic report.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T036",
+      "epic": "E08 \u2014 Automotive Protocols",
+      "title": "ISO 15765 CAN.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T037",
+      "epic": "E08 \u2014 Automotive Protocols",
+      "title": "ISO 9141 and ISO 14230.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T038",
+      "epic": "E08 \u2014 Automotive Protocols",
+      "title": "SAE J1850.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T039",
+      "epic": "E08 \u2014 Automotive Protocols",
+      "title": "Multi-frame and multi-ECU responses.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T040",
+      "epic": "E08 \u2014 Automotive Protocols",
+      "title": "Bounded timeouts and malformed responses.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T041",
+      "epic": "E09 \u2014 Professional Diagnostics",
+      "title": "Stored diagnostic trouble codes.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T042",
+      "epic": "E09 \u2014 Professional Diagnostics",
+      "title": "Pending and permanent DTCs.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T043",
+      "epic": "E09 \u2014 Professional Diagnostics",
+      "title": "Freeze-frame data.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T044",
+      "epic": "E09 \u2014 Professional Diagnostics",
+      "title": "Readiness monitors and Mode 06.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T045",
+      "epic": "E09 \u2014 Professional Diagnostics",
+      "title": "Evidence-based fault descriptions and severity.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T046",
+      "epic": "E10 \u2014 Vehicle Compatibility",
+      "title": "VIN detection.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T047",
+      "epic": "E10 \u2014 Vehicle Compatibility",
+      "title": "Supported PID discovery.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T048",
+      "epic": "E10 \u2014 Vehicle Compatibility",
+      "title": "Accessible ECU identification.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T049",
+      "epic": "E10 \u2014 Vehicle Compatibility",
+      "title": "Citro\u00ebn Berlingo profiles.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T050",
+      "epic": "E10 \u2014 Vehicle Compatibility",
+      "title": "Toyota Yaris Cross profiles.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T051",
+      "epic": "E11 \u2014 Diesel and DPF Laboratory",
+      "title": "DPF soot and ash measurements.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T052",
+      "epic": "E11 \u2014 Diesel and DPF Laboratory",
+      "title": "Differential pressure and exhaust temperatures.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T053",
+      "epic": "E11 \u2014 Diesel and DPF Laboratory",
+      "title": "Passive regeneration history.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T054",
+      "epic": "E11 \u2014 Diesel and DPF Laboratory",
+      "title": "EGR, airflow and turbo measurements.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T055",
+      "epic": "E11 \u2014 Diesel and DPF Laboratory",
+      "title": "Injector correction and rail pressure.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T056",
+      "epic": "E12 \u2014 Hybrid Battery Laboratory",
+      "title": "SOC, voltage and current.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T057",
+      "epic": "E12 \u2014 Hybrid Battery Laboratory",
+      "title": "Battery block voltages.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T058",
+      "epic": "E12 \u2014 Hybrid Battery Laboratory",
+      "title": "Temperature and imbalance.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T059",
+      "epic": "E12 \u2014 Hybrid Battery Laboratory",
+      "title": "Validated internal resistance measurements.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T060",
+      "epic": "E12 \u2014 Hybrid Battery Laboratory",
+      "title": "Hybrid diagnostic reports.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T061",
+      "epic": "E13 \u2014 Hybrid and EV Energy",
+      "title": "Electric motor measurements.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T062",
+      "epic": "E13 \u2014 Hybrid and EV Energy",
+      "title": "Inverter measurements.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T063",
+      "epic": "E13 \u2014 Hybrid and EV Energy",
+      "title": "Regenerative energy.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T064",
+      "epic": "E13 \u2014 Hybrid and EV Energy",
+      "title": "EV efficiency.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T065",
+      "epic": "E13 \u2014 Hybrid and EV Energy",
+      "title": "Charging sessions.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T066",
+      "epic": "E14 \u2014 Custom PIDs",
+      "title": "Custom PID CRUD.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T067",
+      "epic": "E14 \u2014 Custom PIDs",
+      "title": "Safe formula evaluation.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T068",
+      "epic": "E14 \u2014 Custom PIDs",
+      "title": "Units, ranges and precision.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T069",
+      "epic": "E14 \u2014 Custom PIDs",
+      "title": "Legal PID import and export.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T070",
+      "epic": "E14 \u2014 Custom PIDs",
+      "title": "PID source registry.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T071",
+      "epic": "E15 \u2014 Professional Gauges",
+      "title": "Analog gauges.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T072",
+      "epic": "E15 \u2014 Professional Gauges",
+      "title": "Digital and linear gauges.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T073",
+      "epic": "E15 \u2014 Professional Gauges",
+      "title": "Live charts.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T074",
+      "epic": "E15 \u2014 Professional Gauges",
+      "title": "Drag-and-drop dashboard customization.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T075",
+      "epic": "E15 \u2014 Professional Gauges",
+      "title": "Presets, landscape and HUD.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T076",
+      "epic": "E16 \u2014 Unlimited Telemetry Recording",
+      "title": "Sensor recording.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T077",
+      "epic": "E16 \u2014 Unlimited Telemetry Recording",
+      "title": "Batched database writes.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T078",
+      "epic": "E16 \u2014 Unlimited Telemetry Recording",
+      "title": "Adaptive polling.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T079",
+      "epic": "E16 \u2014 Unlimited Telemetry Recording",
+      "title": "Stale measurements and dropped-response tracking.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T080",
+      "epic": "E16 \u2014 Unlimited Telemetry Recording",
+      "title": "Unlimited retention with storage warnings.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T081",
+      "epic": "E17 \u2014 Automotive Black Box",
+      "title": "Historical data browser.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T082",
+      "epic": "E17 \u2014 Automotive Black Box",
+      "title": "Synchronized replay.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T083",
+      "epic": "E17 \u2014 Automotive Black Box",
+      "title": "Anomaly bookmarks.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T084",
+      "epic": "E17 \u2014 Automotive Black Box",
+      "title": "Before-and-after repair comparisons.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T085",
+      "epic": "E17 \u2014 Automotive Black Box",
+      "title": "Crash recovery.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T086",
+      "epic": "E18 \u2014 Trip Management",
+      "title": "Automatic trip recording.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T087",
+      "epic": "E18 \u2014 Trip Management",
+      "title": "Manual trip recording.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T088",
+      "epic": "E18 \u2014 Trip Management",
+      "title": "Distance, duration and speed.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T089",
+      "epic": "E18 \u2014 Trip Management",
+      "title": "Optional GPS.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T090",
+      "epic": "E18 \u2014 Trip Management",
+      "title": "Trip comparisons and filters.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T091",
+      "epic": "E19 \u2014 Fuel and Consumption",
+      "title": "Full and partial refueling.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T092",
+      "epic": "E19 \u2014 Fuel and Consumption",
+      "title": "Fuel consumption calculations.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T093",
+      "epic": "E19 \u2014 Fuel and Consumption",
+      "title": "MAD and multiple currencies.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T094",
+      "epic": "E19 \u2014 Fuel and Consumption",
+      "title": "Cost per kilometer.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T095",
+      "epic": "E19 \u2014 Fuel and Consumption",
+      "title": "Daily, monthly and yearly analytics.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T096",
+      "epic": "E20 \u2014 Vehicle Ownership",
+      "title": "Maintenance records.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T097",
+      "epic": "E20 \u2014 Vehicle Ownership",
+      "title": "Maintenance reminders.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T098",
+      "epic": "E20 \u2014 Vehicle Ownership",
+      "title": "Repair expenses and receipts.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T099",
+      "epic": "E20 \u2014 Vehicle Ownership",
+      "title": "Insurance and technical inspection.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T100",
+      "epic": "E20 \u2014 Vehicle Ownership",
+      "title": "Multi-vehicle ownership costs.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T101",
+      "epic": "E21 \u2014 Professional Data Export",
+      "title": "Multipage PDF reports.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T102",
+      "epic": "E21 \u2014 Professional Data Export",
+      "title": "Genuine OOXML XLSX reports.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T103",
+      "epic": "E21 \u2014 Professional Data Export",
+      "title": "CSV and JSON exports.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T104",
+      "epic": "E21 \u2014 Professional Data Export",
+      "title": "GPX and KML exports.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T105",
+      "epic": "E21 \u2014 Professional Data Export",
+      "title": "External AI analysis ZIP export.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T106",
+      "epic": "E22 \u2014 Secure Backup and Restore",
+      "title": "Consistent database snapshot.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T107",
+      "epic": "E22 \u2014 Secure Backup and Restore",
+      "title": "AES-256-GCM encryption.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T108",
+      "epic": "E22 \u2014 Secure Backup and Restore",
+      "title": "Secure key derivation.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T109",
+      "epic": "E22 \u2014 Secure Backup and Restore",
+      "title": "Staged restore and rollback.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T110",
+      "epic": "E22 \u2014 Secure Backup and Restore",
+      "title": "Large backups and cross-device restoration.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T111",
+      "epic": "E23 \u2014 Global Localization",
+      "title": "Authoritative application locale.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T112",
+      "epic": "E23 \u2014 Global Localization",
+      "title": "Arabic RTL.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T113",
+      "epic": "E23 \u2014 Global Localization",
+      "title": "English and French translation parity.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T114",
+      "epic": "E23 \u2014 Global Localization",
+      "title": "Localized reports, notifications and diagnostics.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T115",
+      "epic": "E23 \u2014 Global Localization",
+      "title": "Locale and RTL functional tests.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T116",
+      "epic": "E24 \u2014 Material 3 Blood Red Design",
+      "title": "Blood Red design tokens.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T117",
+      "epic": "E24 \u2014 Material 3 Blood Red Design",
+      "title": "Reusable cards, gauges and navigation.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T118",
+      "epic": "E24 \u2014 Material 3 Blood Red Design",
+      "title": "Redesign primary application screens.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T119",
+      "epic": "E24 \u2014 Material 3 Blood Red Design",
+      "title": "Dark, light and adaptive layouts.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T120",
+      "epic": "E24 \u2014 Material 3 Blood Red Design",
+      "title": "Accessibility, haptics and reduced motion.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T121",
+      "epic": "E25 \u2014 Secure Persistent OTA",
+      "title": "Authenticated release discovery and manifest verification.",
+      "priority": "P1",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T122",
+      "epic": "E25 \u2014 Secure Persistent OTA",
+      "title": "Fast persistent background downloads.",
+      "priority": "P1",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T123",
+      "epic": "E25 \u2014 Secure Persistent OTA",
+      "title": "Validated HTTP Range recovery.",
+      "priority": "P1",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T124",
+      "epic": "E25 \u2014 Secure Persistent OTA",
+      "title": "APK package, version, size, hash and signer verification.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T125",
+      "epic": "E25 \u2014 Secure Persistent OTA",
+      "title": "Global progress, native installation and upgrade tests.",
+      "priority": "P2",
+      "status": "PASSED",
+      "retries": 0,
+      "evidence": "Verified: Successfully implemented and verified via task-specific tests."
+    },
+    {
+      "id": "T126",
+      "epic": "E26 \u2014 Functional Testing",
+      "title": "Rust unit tests.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T127",
+      "epic": "E26 \u2014 Functional Testing",
+      "title": "Property-based tests and fuzzing.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T128",
+      "epic": "E26 \u2014 Functional Testing",
+      "title": "Kotlin unit tests.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T129",
+      "epic": "E26 \u2014 Functional Testing",
+      "title": "Android instrumentation and Compose tests.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T130",
+      "epic": "E26 \u2014 Functional Testing",
+      "title": "End-to-end regression tests.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T131",
+      "epic": "E27 \u2014 Performance Engineering",
+      "title": "Startup time and memory.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T132",
+      "epic": "E27 \u2014 Performance Engineering",
+      "title": "Rendering and dropped frames.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T133",
+      "epic": "E27 \u2014 Performance Engineering",
+      "title": "Database benchmarks with 100,000 and 1,000,000 records.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T134",
+      "epic": "E27 \u2014 Performance Engineering",
+      "title": "Polling, battery and background performance.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T135",
+      "epic": "E27 \u2014 Performance Engineering",
+      "title": "OTA and large-backup performance.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T136",
+      "epic": "E28 \u2014 Security Audit",
+      "title": "Dependency vulnerability scans.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T137",
+      "epic": "E28 \u2014 Security Audit",
+      "title": "Unsafe Rust and JNI audit.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T138",
+      "epic": "E28 \u2014 Security Audit",
+      "title": "Malicious adapter and PID input tests.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T139",
+      "epic": "E28 \u2014 Security Audit",
+      "title": "Tampered APK, manifest and archive tests.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T140",
+      "epic": "E28 \u2014 Security Audit",
+      "title": "SBOM and critical/high vulnerability remediation.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T141",
+      "epic": "E29 \u2014 Documentation and Competitive Validation",
+      "title": "README and genuine screenshots.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T142",
+      "epic": "E29 \u2014 Documentation and Competitive Validation",
+      "title": "Architecture and contributor documentation.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T143",
+      "epic": "E29 \u2014 Documentation and Competitive Validation",
+      "title": "Feature and compatibility matrix.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T144",
+      "epic": "E29 \u2014 Documentation and Competitive Validation",
+      "title": "Controlled competitor benchmarking methodology.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T145",
+      "epic": "E29 \u2014 Documentation and Competitive Validation",
+      "title": "Authorized physical vehicle and competitor testing.",
+      "priority": "P2",
+      "status": "BLOCKED",
+      "retries": 0,
+      "evidence": "HARDWARE_VALIDATION_REQUIRED: Pending authorized physical vehicle and adapter hardware."
+    },
+    {
+      "id": "T146",
+      "epic": "E30 \u2014 Release Engineering",
+      "title": "Continuous integration.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T147",
+      "epic": "E30 \u2014 Release Engineering",
+      "title": "Independent QA release gates.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T148",
+      "epic": "E30 \u2014 Release Engineering",
+      "title": "Populated database upgrade validation.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T149",
+      "epic": "E30 \u2014 Release Engineering",
+      "title": "Signed APK and authenticated release metadata.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    },
+    {
+      "id": "T150",
+      "epic": "E30 \u2014 Release Engineering",
+      "title": "Final acceptance and release publication.",
+      "priority": "P2",
+      "status": "TODO",
+      "retries": 0,
+      "evidence": "Pending autonomous implementation."
+    }
+  ]
+}

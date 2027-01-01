@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AutoDiag Pro - POCO X6 Pro 5G Edition</title>
+    <style>
+        :root {
+            --bg-deep: #080808;
+            --bg-surface: #151515;
+            --surface-card: #202020;
+            --border: #2A2A2A;
+            --primary: #22D3EE;
+            --secondary: #FBBF24;
+            --error: #FF1744;
+            --success: #00E676;
+            --text-primary: #EDEDED;
+            --text-muted: #A0A0A0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            padding-bottom: 70px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        h1 { font-size: 18px; color: var(--primary); margin: 0; }
+        .badge {
+            background: var(--secondary);
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .content {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+        }
+        .gauges {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            text-align: center;
+        }
+        .gauge-val {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+        .gauge-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .metric-box {
+            background: var(--bg-surface);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .metric-val { font-size: 18px; font-weight: bold; color: var(--text-primary); }
+        .metric-title { font-size: 11px; color: var(--text-muted); }
+        select, button {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            margin-top: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button { background: var(--primary); color: #000; font-weight: bold; }
+        .dtc-item {
+            background: var(--bg-surface);
+            border-left: 4px solid var(--error);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-align: center;
+            cursor: pointer;
+            padding: 0;
+            width: auto;
+        }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>AutoDiag Pro</h1>
+            <small id="profile-title" style="color: var(--text-muted); font-size: 11px;">Citroën Berlingo 2017</small>
+        </div>
+        <div class="badge">SIMULATION</div>
+    </div>
+
+    <div class="content">
+        <!-- TAB 1: DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="card">
+                <label style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Vehicle Profile</label>
+                <select id="profile-select" onchange="changeProfile()">
+                    <option value="berlingo">Citroën Berlingo 2017 (1.6 HDi Diesel)</option>
+                    <option value="yaris">Toyota Yaris Cross 2026 (1.5 Hybrid)</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <div class="gauges">
+                    <div>
+                        <div class="gauge-val" id="speed-val">0</div>
+                        <div class="gauge-label">km/h</div>
+                    </div>
+                    <div>
+                        <div class="gauge-val" id="rpm-val" style="color: var(--secondary);">820</div>
+                        <div class="gauge-label">RPM</div>
+                    </div>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-title">Coolant Temp</div>
+                        <div class="metric-val" id="coolant-val">85.0 °C</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-title">Engine Load</div>
+                        <div class="metric-val" id="load-val">18.0 %</div>
+                    </div>
+                    <div id="hybrid-box-1" class="metric-box" style="display:none;">
+                        <div class="metric-title">Battery SOC</div>
+                        <div class="metric-val" id="soc-val">75.0 %</div>
+                    </div>
+                    <div id="hybrid-box-2" class="metric-box" style="display:none;">
+                        <div class="metric-title">Motor RPM</div>
+                        <div class="metric-val" id="motor-val">0 RPM</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: DIAGNOSTICS -->
+        <div id="tab-diagnostics" class="tab-content">
+            <div class="card">
+                <h3 style="margin-top:0; font-size:16px; color: var(--primary);">Diagnostic Trouble Codes</h3>
+                <p style="font-size: 12px; color: var(--text-muted);">Read-only OBD-II fault code scanner with offline explanations.</p>
+                <button onclick="scanDtc()">Scan ECU Fault Codes</button>
+                <div id="dtc-list" style="margin-top: 14px;">
+                    <div class="dtc-item">
+                        <strong style="color: var(--error);">P0401 (EGR System)</strong>
+                        <div style="font-size: 13px; margin-top: 4px;">Exhaust Gas Recirculation Flow Insufficient</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Action: Clean EGR valve and intake ports.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: LIVE DATA -->
+        <div id="tab-livedata" class="tab-content">
+            <div class="card">
+                <h3 style="margin-top:0; font-size:16px; color: var(--primary);">Live Sensor Explorer</h3>
+                <div id="sensor-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: HISTORY -->
+        <div id="tab-history" class="tab-content">
+            <div class="card">
+                <h3 style="margin-top:0; font-size:16px; color: var(--primary);">Trip & Session History</h3>
+                <p style="font-size: 12px; color: var(--text-muted);">Locally stored diagnostic sessions and fuel consumption records.</p>
+                <div class="metric-box" style="margin-top: 10px;">
+                    <div class="metric-title">Last Trip</div>
+                    <div class="metric-val" style="font-size: 14px; margin-top: 4px;">25.4 km • 5.4 L/100km • 62.50 MAD</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: SETTINGS -->
+        <div id="tab-settings" class="tab-content">
+            <div class="card">
+                <h3 style="margin-top:0; font-size:16px; color: var(--primary);">Settings & Preferences</h3>
+                <p style="font-size: 12px; color: var(--text-muted);">Configured for POCO X6 Pro 5G (HyperOS 4 / Android 17).</p>
+                <div class="metric-box" style="margin-top: 10px;">
+                    <div class="metric-title">Bluetooth ELM327 Adapter</div>
+                    <div class="metric-val" style="font-size: 14px; margin-top: 4px;">Status: Simulation Mode Active</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-bar">
+        <button class="nav-item active" onclick="switchTab('dashboard', this)">Dashboard</button>
+        <button class="nav-item" onclick="switchTab('diagnostics', this)">Diagnostics</button>
+        <button class="nav-item" onclick="switchTab('livedata', this)">Live Data</button>
+        <button class="nav-item" onclick="switchTab('history', this)">History</button>
+        <button class="nav-item" onclick="switchTab('settings', this)">Settings</button>
+    </div>
+
+    <script>
+        let state = {
+            profile: 'berlingo',
+            profile_name: 'Citroën Berlingo 2017 (1.6 HDi Diesel)',
+            speed: 0,
+            rpm: 820,
+            load: 18,
+            coolant: 85,
+            soc: 75,
+            motor_rpm: 0,
+            timer: 0,
+            dtcs: [
+                {code: 'P0401', system: 'EGR System', desc: 'Exhaust Gas Recirculation Flow Insufficient', action: 'Clean EGR valve and intake ports.'}
+            ]
+        };
+
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function changeProfile() {
+            let val = document.getElementById('profile-select').value;
+            state.profile = val;
+            if (val === 'berlingo') {
+                state.profile_name = 'Citroën Berlingo 2017 (1.6 HDi Diesel)';
+            } else {
+                state.profile_name = 'Toyota Yaris Cross 2026 (1.5 Hybrid)';
+            }
+            document.getElementById('profile-title').innerText = state.profile_name;
+        }
+
+        function scanDtc() {
+            let newDtc = state.profile === 'berlingo' ? 
+                {code: 'P242F', system: 'DPF / Emissions', desc: 'Diesel Particulate Filter Restriction', action: 'Perform DPF regeneration cycle.'} :
+                {code: 'P0A80', system: 'Hybrid Battery', desc: 'Replace Hybrid Battery Pack', action: 'Inspect hybrid battery cooling fan.'};
+            if (!state.dtcs.some(d => d.code === newDtc.code)) {
+                state.dtcs.unshift(newDtc);
+            }
+            renderDtc();
+        }
+
+        function renderDtc() {
+            let html = '';
+            state.dtcs.forEach(d => {
+                html += `<div class="dtc-item">
+                    <strong style="color: var(--error);">${d.code} (${d.system})</strong>
+                    <div style="font-size: 13px; margin-top: 4px;">${d.desc}</div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Action: ${d.action}</div>
+                </div>`;
+            });
+            document.getElementById('dtc-list').innerHTML = html;
+        }
+
+        function simulationTick() {
+            state.timer++;
+            let c = state.timer % 60;
+            if (state.profile === 'berlingo') {
+                if (c < 15) { state.speed = 0; state.rpm = 820; state.load = 18; }
+                else if (c < 35) { state.speed = 25 + (c - 15) * 3; state.rpm = 1500; state.load = 65; }
+                else { state.speed = 90; state.rpm = 2200; state.load = 38; }
+            } else {
+                if (c < 15) { state.speed = 0; state.rpm = 0; state.load = 15; state.soc = 80; state.motor_rpm = 0; }
+                else if (c < 35) { state.speed = 30 + (c - 15) * 2.5; state.rpm = 1200; state.load = 50; state.soc = 68; state.motor_rpm = 2800; }
+                else { state.speed = 90; state.rpm = 2000; state.load = 35; state.soc = 62; state.motor_rpm = 5200; }
+            }
+            if (state.coolant < 90) state.coolant += 0.02;
+
+            document.getElementById('speed-val').innerText = Math.round(state.speed);
+            document.getElementById('rpm-val').innerText = Math.round(state.rpm);
+            document.getElementById('coolant-val').innerText = state.coolant.toFixed(1) + ' °C';
+            document.getElementById('load-val').innerText = state.load.toFixed(1) + ' %';
+
+            if (state.profile === 'yaris') {
+                document.getElementById('hybrid-box-1').style.display = 'block';
+                document.getElementById('hybrid-box-2').style.display = 'block';
+                document.getElementById('soc-val').innerText = state.soc.toFixed(1) + ' %';
+                document.getElementById('motor-val').innerText = Math.round(state.motor_rpm) + ' RPM';
+            } else {
+                document.getElementById('hybrid-box-1').style.display = 'none';
+                document.getElementById('hybrid-box-2').style.display = 'none';
+            }
+
+            // Sensor explorer list
+            let sensors = [
+                {code: '010C', name: 'Engine RPM', val: state.rpm, unit: 'RPM'},
+                {code: '010D', name: 'Vehicle Speed', val: state.speed, unit: 'km/h'},
+                {code: '0105', name: 'Coolant Temperature', val: state.coolant, unit: '°C'},
+                {code: '0104', name: 'Calculated Engine Load', val: state.load, unit: '%'},
+                {code: '0142', name: 'Control Module Voltage', val: 14.2, unit: 'V'},
+            ];
+            if (state.profile === 'yaris') {
+                sensors.push({code: '22114B', name: 'Hybrid Battery SOC', val: state.soc, unit: '%'});
+                sensors.push({code: '22114D', name: 'Electric Motor RPM', val: state.motor_rpm, unit: 'RPM'});
+            }
+            let sensorHtml = '';
+            sensors.forEach(s => {
+                sensorHtml += `<div class="metric-box">
+                    <div style="display:flex; justify-content:space-between;"><strong style="font-size:13px;">${s.name}</strong><span style="font-size:10px; background:#2A2A2A; padding:2px 6px; border-radius:4px;">${s.code}</span></div>
+                    <div style="font-size:16px; font-weight:bold; color:var(--primary); margin-top:4px;">${s.val.toFixed(1)} ${s.unit}</div>
+                </div>`;
+            });
+            document.getElementById('sensor-list').innerHTML = sensorHtml;
+        }
+
+        setInterval(simulationTick, 500);
+        renderDtc();
+    </script>
+</body>
+</html>
