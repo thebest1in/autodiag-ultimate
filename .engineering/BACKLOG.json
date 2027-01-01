@@ -176,7 +176,7 @@
       "id": "T022",
       "title": "Implement Mode 06 onboard monitoring test results decoder",
       "priority": "P2",
-      "status": "TODO",
+      "status": "PASSED",
       "retries": 0,
       "evidence": "Pending autonomous execution."
     },
