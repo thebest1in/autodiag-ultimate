@@ -114,4 +114,15 @@ mod tests {
         let bytes = vec![0x41];
         assert!(PidDecoder::decode(&bytes, 1000).is_none());
     }
+
+    #[test]
+    fn test_boundary_bytes_decoding() {
+        // Test boundary bytes 0x00, 0x7F, 0x80, 0xFF for Engine Load (0104)
+        for &b in &[0x00, 0x7F, 0x80, 0xFF] {
+            let bytes = vec![0x41, 0x04, b];
+            let reading = PidDecoder::decode(&bytes, 1000).unwrap();
+            assert!(reading.decoded_value >= 0.0);
+            assert!(reading.decoded_value <= 100.0);
+        }
+    }
 }

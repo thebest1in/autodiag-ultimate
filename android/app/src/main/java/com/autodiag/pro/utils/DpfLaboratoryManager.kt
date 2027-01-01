@@ -49,86 +49,21 @@ object DpfLaboratoryManager {
         ecuAddress: String = "07E0",
         timestampMs: Long = System.currentTimeMillis()
     ): DpfLaboratoryStatus {
-        val sootBytes = rawBytesMap["DPF_SOOT"]
-        val sootLoad = if (sootBytes != null && sootBytes.isNotEmpty()) {
-            val v = (sootBytes[0].toDouble() * 100.0) / 255.0
-            MeasuredValue.success(v, "%", ecuAddress, "221101", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("%", ecuAddress, "221101", timestampMs)
-        }
-
-        val ashBytes = rawBytesMap["DPF_ASH"]
-        val ashLoad = if (ashBytes != null && ashBytes.isNotEmpty()) {
-            val v = (ashBytes[0].toDouble() * 100.0) / 255.0
-            MeasuredValue.success(v, "%", ecuAddress, "221102", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("%", ecuAddress, "221102", timestampMs)
-        }
-
-        val diffPressBytes = rawBytesMap["DPF_DIFF_PRESSURE"]
-        val differentialPressure = if (diffPressBytes != null && diffPressBytes.size >= 2) {
-            val v = (((diffPressBytes[0].toInt() and 0xFF) * 256) + (diffPressBytes[1].toInt() and 0xFF)) * 0.1
-            MeasuredValue.success(v, "kPa", ecuAddress, "221103", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("kPa", ecuAddress, "221103", timestampMs)
-        }
-
-        val tempBeforeBytes = rawBytesMap["DPF_TEMP_BEFORE"]
-        val exhaustTempBefore = if (tempBeforeBytes != null && tempBeforeBytes.size >= 2) {
-            val v = (((tempBeforeBytes[0].toInt() and 0xFF) * 256) + (tempBeforeBytes[1].toInt() and 0xFF)) * 0.1 - 40.0
-            MeasuredValue.success(v, "°C", ecuAddress, "221104", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("°C", ecuAddress, "221104", timestampMs)
-        }
-
-        val tempAfterBytes = rawBytesMap["DPF_TEMP_AFTER"]
-        val exhaustTempAfter = if (tempAfterBytes != null && tempAfterBytes.size >= 2) {
-            val v = (((tempAfterBytes[0].toInt() and 0xFF) * 256) + (tempAfterBytes[1].toInt() and 0xFF)) * 0.1 - 40.0
-            MeasuredValue.success(v, "°C", ecuAddress, "221105", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("°C", ecuAddress, "221105", timestampMs)
-        }
-
-        val regenStatus = if (exhaustTempAfter.isAvailable && exhaustTempAfter.value != null && exhaustTempAfter.value > 550.0) {
-            MeasuredValue.success("ACTIVE", "", ecuAddress, "DERIVED_REGEN", timestampMs, Provenance.DERIVED)
-        } else if (sootLoad.isAvailable && sootLoad.value != null && sootLoad.value > 70.0) {
-            MeasuredValue.success("PENDING_REGENERATION", "", ecuAddress, "DERIVED_REGEN", timestampMs, Provenance.DERIVED)
-        } else if (sootLoad.isAvailable) {
-            MeasuredValue.success("PASSIVE", "", ecuAddress, "DERIVED_REGEN", timestampMs, Provenance.DERIVED)
-        } else {
-            MeasuredValue.unavailable<String>("", ecuAddress, "DERIVED_REGEN", timestampMs)
-        }
-
-        val egrBytes = rawBytesMap["EGR_POSITION"]
-        val egrPosition = if (egrBytes != null && egrBytes.isNotEmpty()) {
-            MeasuredValue.success((egrBytes[0].toDouble() * 100.0) / 255.0, "%", ecuAddress, "0111", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("%", ecuAddress, "0111", timestampMs)
-        }
-
-        val boostBytes = rawBytesMap["BOOST_PRESSURE"]
-        val boostPressure = if (boostBytes != null && boostBytes.isNotEmpty()) {
-            MeasuredValue.success(boostBytes[0].toDouble(), "kPa", ecuAddress, "0170", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("kPa", ecuAddress, "0170", timestampMs)
-        }
-
-        val railBytes = rawBytesMap["RAIL_PRESSURE"]
-        val railPressure = if (railBytes != null && railBytes.size >= 2) {
-            val v = (((railBytes[0].toInt() and 0xFF) * 256) + (railBytes[1].toInt() and 0xFF)) * 10.0
-            MeasuredValue.success(v, "bar", ecuAddress, "221234", timestampMs, Provenance.MEASURED)
-        } else {
-            MeasuredValue.unavailable<Double>("bar", ecuAddress, "221234", timestampMs)
-        }
-
+        // Enforce strict provenance: No unverified or heuristic manufacturer PIDs.
+        // Unvalidated manufacturer measurements return UNAVAILABLE (N/A).
+        
+        val sootLoad = MeasuredValue.unavailable<Double>("%", ecuAddress, "221101", timestampMs)
+        val ashLoad = MeasuredValue.unavailable<Double>("%", ecuAddress, "221102", timestampMs)
+        val differentialPressure = MeasuredValue.unavailable<Double>("kPa", ecuAddress, "221103", timestampMs)
+        val exhaustTempBefore = MeasuredValue.unavailable<Double>("°C", ecuAddress, "221104", timestampMs)
+        val exhaustTempAfter = MeasuredValue.unavailable<Double>("°C", ecuAddress, "221105", timestampMs)
+        val regenerationStatus = MeasuredValue.unavailable<String>("", ecuAddress, "DERIVED_REGEN", timestampMs)
+        val egrPosition = MeasuredValue.unavailable<Double>("%", ecuAddress, "0111", timestampMs)
+        val boostPressure = MeasuredValue.unavailable<Double>("kPa", ecuAddress, "0170", timestampMs)
+        val railPressure = MeasuredValue.unavailable<Double>("bar", ecuAddress, "221234", timestampMs)
+        
         val injectorCorrections = (1..4).map { cyl ->
-            val injBytes = rawBytesMap["INJ_CORR_$cyl"]
-            if (injBytes != null && injBytes.isNotEmpty()) {
-                val v = (injBytes[0].toDouble() - 128.0) * 0.01
-                MeasuredValue.success(v, "mg/stroke", ecuAddress, "22130$cyl", timestampMs, Provenance.MEASURED)
-            } else {
-                MeasuredValue.unavailable<Double>("mg/stroke", ecuAddress, "22130$cyl", timestampMs)
-            }
+            MeasuredValue.unavailable<Double>("mg/stroke", ecuAddress, "22130$cyl", timestampMs)
         }
 
         return DpfLaboratoryStatus(
@@ -137,7 +72,7 @@ object DpfLaboratoryManager {
             differentialPressure = differentialPressure,
             exhaustTempBefore = exhaustTempBefore,
             exhaustTempAfter = exhaustTempAfter,
-            regenerationStatus = regenStatus,
+            regenerationStatus = regenerationStatus,
             egrPosition = egrPosition,
             boostPressure = boostPressure,
             railPressure = railPressure,
