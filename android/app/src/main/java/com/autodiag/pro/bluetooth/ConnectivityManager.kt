@@ -8,6 +8,7 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
@@ -26,7 +27,11 @@ enum class ConnectionStage {
 }
 
 class ConnectivityManager {
-    private val adapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+    private val adapter: BluetoothAdapter? = try {
+        BluetoothAdapter.getDefaultAdapter()
+    } catch (e: Exception) {
+        null
+    }
     private var socket: BluetoothSocket? = null
     private var input: InputStream? = null
     private var output: OutputStream? = null
@@ -42,23 +47,68 @@ class ConnectivityManager {
 
     @SuppressLint("MissingPermission")
     fun getPairedDevices(): Set<BluetoothDevice> {
-        return adapter?.bondedDevices ?: emptySet()
+        return try {
+            adapter?.bondedDevices ?: emptySet()
+        } catch (e: SecurityException) {
+            log("SecurityException getting paired devices (Permission missing): ${e.message}")
+            emptySet()
+        } catch (e: Exception) {
+            log("Exception getting paired devices: ${e.message}")
+            emptySet()
+        }
     }
 
     @SuppressLint("MissingPermission")
     suspend fun connect(device: BluetoothDevice, protocolCode: String = "6"): Boolean = withContext(Dispatchers.IO) {
         _diagnosticLogs.clear()
-        log("Starting connection workflow to device ${device.name} (${device.address}) with protocol ATSP$protocolCode")
+        log("Starting connection workflow to device ${device.name ?: "Unknown"} (${device.address}) with protocol ATSP$protocolCode")
 
         try {
-            adapter?.cancelDiscovery()
+            try {
+                adapter?.cancelDiscovery()
+            } catch (e: SecurityException) {
+                log("SecurityException cancelling discovery: ${e.message}")
+            } catch (e: Exception) {
+                log("Exception cancelling discovery: ${e.message}")
+            }
+
             val uuid = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
             
             log("Stage: BLUETOOTH_SOCKET - Creating RFCOMM socket")
-            socket = device.createRfcommSocketToServiceRecord(uuid)
+            socket = try {
+                device.createRfcommSocketToServiceRecord(uuid)
+            } catch (e: SecurityException) {
+                log("SecurityException creating RFCOMM socket: ${e.message}")
+                null
+            } catch (e: IOException) {
+                log("IOException creating RFCOMM socket: ${e.message}")
+                null
+            } catch (e: Exception) {
+                log("Exception creating RFCOMM socket: ${e.message}")
+                null
+            }
+
+            if (socket == null) {
+                log("Stage: FAILED - RFCOMM socket creation failed")
+                return@withContext false
+            }
             
-            withTimeout(10000) {
-                socket?.connect()
+            try {
+                withTimeout(12000) {
+                    socket?.connect()
+                }
+            } catch (e: SecurityException) {
+                log("SecurityException connecting socket: ${e.message}")
+                disconnect()
+                return@withContext false
+            } catch (e: IOException) {
+                log("IOException connecting socket: ${e.message}")
+                disconnect()
+                return@withContext false
+            } catch (e: Exception) {
+                log("Exception connecting socket: ${e.message}")
+                disconnect()
+                return@withContext false
             }
             
             input = socket?.inputStream
@@ -68,7 +118,7 @@ class ConnectivityManager {
             // ELM327 Initialization sequence
             log("Stage: ELM327_INIT - Sending initialization commands (ATZ, ATE0, ATL0, ATS0, ATH1)")
             sendCommand("ATZ")
-            Thread.sleep(500)
+            Thread.sleep(600)
             sendCommand("ATE0") // Echo off
             sendCommand("ATL0") // Linefeeds off
             sendCommand("ATS0") // Spaces off
@@ -93,7 +143,7 @@ class ConnectivityManager {
                 false
             }
         } catch (e: Exception) {
-            log("Connection error: ${e.message}")
+            log("Connection error exception: ${e.message}")
             disconnect()
             false
         }

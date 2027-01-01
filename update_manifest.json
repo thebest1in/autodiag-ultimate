@@ -1,11 +1,11 @@
 {
-  "versionName": "8.5.5",
-  "versionCode": 90,
+  "versionName": "8.5.6",
+  "versionCode": 91,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5.5/app-release.apk",
-  "apkSize": 11686415,
-  "sha256Checksum": "2c6ddc41952a5a79e28cfb2883c695fcf6ad48d0f6a0cc9a1362790f9c5cf073",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5.6/app-release.apk",
+  "apkSize": 11687283,
+  "sha256Checksum": "af56d4887355c4bd1f06f017ceac25c8ccacd01769c243f490c6822658791c4f",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T17:30:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v8.5.5 \u2014 Critical Physical Connectivity & Diagnostics Fix. Implements complete ELM327 Bluetooth RFCOMM connectivity workflow, automatic/manual protocol selection (ATSP6 for Berlingo CAN 11/500), connection diagnostic logging, and robust scan state differentiation."
+  "publishedAt": "2027-01-01T17:45:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v8.5.6 \u2014 Critical Connection Crash Hotfix. Fixes Android 12+ SecurityException crash on POCO X6 Pro by implementing proper runtime permission requests (BLUETOOTH_CONNECT, BLUETOOTH_SCAN) and robust exception handling across all Bluetooth RFCOMM operations."
 }

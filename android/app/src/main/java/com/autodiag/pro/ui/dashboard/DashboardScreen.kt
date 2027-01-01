@@ -1,8 +1,11 @@
 package com.autodiag.pro.ui.dashboard
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +35,24 @@ fun DashboardScreen(vm: MainViewModel) {
 
     val isConnected = connState == ConnectionState.VEHICLE_CONNECTED
     val isConnecting = connState == ConnectionState.CONNECTING
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions.values.all { it }
+        if (granted) {
+            val pairedDevices = vm.connectivity.getPairedDevices()
+            val obdDevice = pairedDevices.firstOrNull { it.name?.contains("OBD", true) == true } ?: pairedDevices.firstOrNull()
+            if (obdDevice != null) {
+                Toast.makeText(context, "Connecting to ${obdDevice.name}...", Toast.LENGTH_SHORT).show()
+                vm.connectToDevice(obdDevice, "6") // ATSP6 for Berlingo CAN 11/500
+            } else {
+                Toast.makeText(context, "No paired OBDII Bluetooth adapter found. Please pair in system settings.", Toast.LENGTH_LONG).show()
+            }
+        } else {
+            Toast.makeText(context, "Bluetooth permissions (CONNECT & SCAN) are required to connect to ELM327.", Toast.LENGTH_LONG).show()
+        }
+    }
 
     val connStatusText = when (connState) {
         ConnectionState.DISCONNECTED -> stringResource(R.string.status_disconnected)
@@ -111,14 +132,12 @@ fun DashboardScreen(vm: MainViewModel) {
                     } else {
                         Button(
                             onClick = {
-                                val pairedDevices = vm.connectivity.getPairedDevices()
-                                val obdDevice = pairedDevices.firstOrNull { it.name?.contains("OBD", true) == true } ?: pairedDevices.firstOrNull()
-                                if (obdDevice != null) {
-                                    Toast.makeText(context, "Connecting to ${obdDevice.name}...", Toast.LENGTH_SHORT).show()
-                                    vm.connectToDevice(obdDevice, "6") // ATSP6 for Berlingo CAN 11/500
-                                } else {
-                                    Toast.makeText(context, "No paired OBDII Bluetooth adapter found. Please pair in system settings.", Toast.LENGTH_LONG).show()
-                                }
+                                permissionLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.BLUETOOTH_CONNECT,
+                                        Manifest.permission.BLUETOOTH_SCAN
+                                    )
+                                )
                             },
                             enabled = !isConnecting,
                             modifier = Modifier.weight(1f)
