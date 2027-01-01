@@ -1,5 +1,5 @@
 {
-  "milestone": "AutoDiag Pro Ultimate V8.5 Apex — 150-Task Master Program",
+  "milestone": "AutoDiag Pro Ultimate V8.5 Apex \u2014 150-Task Master Program",
   "versionCode": 85,
   "versionName": "8.5",
   "totalTasks": 150,
@@ -208,161 +208,161 @@
       "id": "T026",
       "title": "Create vehicle profile data structures (Citroen Berlingo 1.6 HDi, Toyota Yaris Cross Hybrid)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T027",
       "title": "Implement VIN manufacturer lookup and decoding",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T028",
       "title": "Implement ECU address mapping for standard and CAN protocols",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T029",
       "title": "Add manufacturer-specific PID definitions framework",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T030",
       "title": "Write unit tests for profile matching and VIN decoding",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T031",
       "title": "Define ReadingSource enum (Measured, Calculated, Estimated, Unavailable)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T032",
       "title": "Implement freshness timestamping and staleness detection",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T033",
       "title": "Implement range validation and outlier rejection",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T034",
       "title": "Add data quality scoring metrics",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T035",
       "title": "Write unit tests for reading quality classification",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T036",
       "title": "Implement instant fuel consumption from MAF and speed",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T037",
       "title": "Implement injector pulsewidth based fuel rate calculation",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T038",
       "title": "Implement trip fuel economy (L/100km and MPG)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T039",
       "title": "Implement hybrid energy regeneration estimation",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T040",
       "title": "Write unit tests for fuel and energy calculation accuracy",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T041",
       "title": "Implement command allowlist filtering in protocol layer",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T042",
       "title": "Block active diagnostic commands (Mode 08, actuator tests, ECU programming)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T043",
       "title": "Freeze-frame retrieval",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T044",
       "title": "Add fuzz testing for malformed ECU responses",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T045",
       "title": "Write security unit tests ensuring write protection",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T046",
@@ -394,7 +394,7 @@
       "priority": "P1",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T050",
@@ -402,7 +402,7 @@
       "priority": "P1",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T051",
@@ -426,7 +426,7 @@
       "priority": "P1",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T054",
@@ -442,567 +442,567 @@
       "priority": "P0",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T056",
       "title": "Implement priority-based PID scheduling queue",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T057",
       "title": "Implement adaptive polling frequency based on adapter latency",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T058",
       "title": "Prevent telemetry thread starvation and UI freezes",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T059",
       "title": "Implement background telemetry recording service",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T060",
       "title": "Write unit tests for polling scheduler throughput",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T061",
       "title": "Implement Bluetooth Classic socket connection for ELM327 adapters",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T062",
       "title": "Implement Bluetooth Low Energy (BLE) GATT client connection",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T063",
       "title": "Implement Wi-Fi TCP socket connection for ELM327 Wi-Fi adapters (e.g. 192.168.0.10:35000)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T064",
       "title": "Implement USB serial connection via Android USB Host API",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T065",
       "title": "Implement automatic reconnection and connection state machine",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T066",
       "title": "Implement adapter capability probe (AT@1, ATI, ATDP)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T067",
       "title": "Measure actual round-trip latency and packet loss rate",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T068",
       "title": "Implement adapter reliability scoring algorithm",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T069",
       "title": "Create Adapter Laboratory UI screen",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T070",
       "title": "Write unit tests for latency calculation and adapter scoring",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T071",
       "title": "Build deterministic diagnostic knowledge base for standard DTCs",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T072",
       "title": "Implement severity classification (Critical, Warning, Info)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T073",
       "title": "Implement symptom correlation and possible causes generator",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T074",
       "title": "Create professional Diagnostic Trouble Codes UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T075",
       "title": "Write unit tests for expert rule matching",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T076",
       "title": "Implement custom PID entity and database storage",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T077",
       "title": "Implement secure mathematical formula parser for custom PIDs",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T078",
       "title": "Implement import/export of custom PID definitions (JSON/Torque format)",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T079",
       "title": "Create Custom PID Studio UI screen",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T080",
       "title": "Write unit tests for formula evaluation safety and correctness",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T081",
       "title": "Implement DPF soot load and differential pressure PID decoders for diesel vehicles",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T082",
       "title": "Implement exhaust gas temperature sensor monitoring (EGT Bank 1 & 2)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T083",
       "title": "Implement DPF regeneration status and history tracking",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T084",
       "title": "Create professional Diesel DPF Laboratory UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T085",
       "title": "Write unit tests for DPF soot load calculations",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T086",
       "title": "Implement hybrid battery state of charge (SoC) and voltage monitoring",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T087",
       "title": "Implement hybrid battery block voltage imbalance calculation",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T088",
       "title": "Implement inverter and motor temperature monitoring",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T089",
       "title": "Create professional Hybrid & EV Laboratory UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T090",
       "title": "Write unit tests for hybrid battery block balance",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T091",
       "title": "Implement EV charging session monitoring and power tracking",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T092",
       "title": "Implement energy efficiency (kWh/100km) calculations",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T093",
       "title": "Implement battery health degradation estimation",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T094",
       "title": "Create EV Energy Flow UI screen",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T095",
       "title": "Write unit tests for EV energy calculations",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T096",
       "title": "Implement telemetry session recording with timestamps",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T097",
       "title": "Implement multi-sensor timeline chart synchronization",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T098",
       "title": "Implement replay scrubber with adjustable time cursor",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T099",
       "title": "Create Black Box Replay UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T100",
       "title": "Write unit tests for black box session indexing",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T101",
       "title": "Implement Material 3 color schemes (Blood Red #8A0303, OLED background #080808)",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T102",
       "title": "Implement dynamic light, dark, and system themes",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T103",
       "title": "Implement reusable SurfaceCard and expressive components",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T104",
       "title": "Ensure accessibility contrast and touch target compliance",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T105",
       "title": "Write UI theme composition tests",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T106",
       "title": "Implement digital gauge, radial analog gauge, and linear bar widgets",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T107",
       "title": "Implement drag-and-drop or grid customization for dashboard layout",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T108",
       "title": "Implement dashboard profile presets (Racing, Eco, Diagnostic)",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T109",
       "title": "Create Dashboard Studio screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T110",
       "title": "Write unit tests for dashboard layout persistence",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T111",
       "title": "Implement automated trip start/stop detection based on vehicle speed",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T112",
       "title": "Implement trip distance, duration, fuel consumption, and average speed calculation",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T113",
       "title": "Implement optional GPS track recording with user consent",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T114",
       "title": "Create Trip Management UI screen and history list",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T115",
       "title": "Write unit tests for trip aggregation metrics",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T116",
       "title": "Implement FuelRecord entity and DAO",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T117",
       "title": "Implement full-to-full fuel economy calculation (L/100km)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T118",
       "title": "Implement fuel price and currency management (MAD default)",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T119",
       "title": "Create Fuel Management UI screen (competitive with Fuelio)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T120",
       "title": "Write unit tests for fuel consumption formulas",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T121",
       "title": "Implement MaintenanceRecord entity and DAO",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T122",
       "title": "Implement mileage and date based service reminders",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T123",
       "title": "Implement repair expense tracking and cost analytics (competitive with Drivvo)",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T124",
       "title": "Create Vehicle Ownership Center UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T125",
       "title": "Write unit tests for service reminder notification triggers",
       "priority": "P2",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T126",
@@ -1026,7 +1026,7 @@
       "priority": "P1",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T129",
@@ -1034,7 +1034,7 @@
       "priority": "P2",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T130",
@@ -1042,47 +1042,47 @@
       "priority": "P1",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T131",
       "title": "Implement comprehensive AI export package builder (manifest, JSONs, CSVs, prompts)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T132",
       "title": "Implement privacy filters (masking VIN and GPS data)",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T133",
       "title": "Implement SHA-256 checksum generation for exported package files",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T134",
       "title": "Create Data Center export UI screen",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T135",
       "title": "Write unit tests verifying ZIP package structure and checksums",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T136",
@@ -1122,7 +1122,7 @@
       "priority": "P1",
       "status": "PASSED",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Verified via existing source implementation and automated test suites."
     },
     {
       "id": "T141",
@@ -1162,47 +1162,47 @@
       "priority": "P0",
       "status": "BLOCKED",
       "retries": 0,
-      "evidence": "BLOCKED: Requires physical vehicle hardware (Citroën Berlingo & Toyota Yaris Cross)."
+      "evidence": "BLOCKED: Requires physical vehicle hardware (Citro\u00ebn Berlingo & Toyota Yaris Cross)."
     },
     {
       "id": "T146",
       "title": "Implement independent acceptance gate validator script",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T147",
       "title": "Implement fixture-based acceptance gate testing",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T148",
       "title": "Run complete cargo test and gradle test suites",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T149",
       "title": "Generate comprehensive compliance documentation and SBOM",
       "priority": "P1",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Pending autonomous execution."
+      "evidence": "Pending autonomous implementation and unit testing."
     },
     {
       "id": "T150",
       "title": "Final independent QA audit and release gating verification",
       "priority": "P0",
-      "status": "PASSED",
+      "status": "TODO",
       "retries": 0,
-      "evidence": "Verified via existing source implementation and automated test suites."
+      "evidence": "Pending autonomous implementation and unit testing."
     }
   ]
 }

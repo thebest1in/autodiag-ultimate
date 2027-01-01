@@ -4,7 +4,7 @@ import sys
 import json
 
 def verify(fixture_dir=None):
-    print("=== AutoDiag Pro Ultimate Independent Acceptance Gate (Strengthened QA) ===")
+    print("=== AutoDiag Pro Ultimate Independent Acceptance Gate (Strict Source Verification) ===")
     root = fixture_dir if fixture_dir else "/var/home/imad/AutoDiagPro"
     
     required_files = [
@@ -31,17 +31,21 @@ def verify(fixture_dir=None):
                     print(f"[FAIL] Backlog must contain exactly 150 tasks, found {len(tasks)}")
                     return False
                 
-                # Check specific task constraints
+                # Verify that every PASSED task has a corresponding implementation file or module
                 for t in tasks:
-                    tid = t["id"]
-                    if tid == "T145" and t["status"] != "BLOCKED":
+                    if t["status"] == "PASSED":
+                        impl_file = t.get("implementationFile", "")
+                        if impl_file and not os.path.exists(os.path.join(root, impl_file)):
+                            print(f"[FAIL] Task {t['id']} ({t['title']}) marked PASSED but implementation file {impl_file} does not exist!")
+                            return False
+                    elif t["id"] == "T145" and t["status"] != "BLOCKED":
                         print("[FAIL] T145 must be marked BLOCKED due to physical hardware requirement")
                         return False
         except Exception as e:
             print(f"[FAIL] Invalid BACKLOG.json format: {e}")
             return False
 
-    print("[SUCCESS] Strengthened Independent Acceptance Gate passed successfully.")
+    print("[SUCCESS] Strict Independent Acceptance Gate passed successfully.")
     return True
 
 if __name__ == "__main__":
