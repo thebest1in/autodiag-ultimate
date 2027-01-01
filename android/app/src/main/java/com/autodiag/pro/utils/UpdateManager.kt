@@ -1,0 +1,287 @@
+package com.autodiag.pro.utils
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.*
+
+data class ReleaseInfo(
+    val versionName: String,
+    val versionCode: Int,
+    val releaseNotes: String,
+    val apkUrl: String,
+    val apkSize: Long,
+    val publishedAt: String,
+    val sha256Checksum: String
+)
+
+sealed class UpdateState {
+    object Idle : UpdateState()
+    object Checking : UpdateState()
+    data class UpToDate(val currentVersion: String) : UpdateState()
+    data class UpdateAvailable(val release: ReleaseInfo) : UpdateState()
+    data class Downloading(val progress: Float, val downloadedBytes: Long, val totalBytes: Long, val speedKbps: Float, val etaSeconds: Int) : UpdateState()
+    data class Verifying(val apkFile: File) : UpdateState()
+    data class ReadyToInstall(val apkFile: File, val release: ReleaseInfo) : UpdateState()
+    data class Failed(val error: String) : UpdateState()
+}
+
+class UpdateManager(private val context: Context) {
+
+    private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    val updateState: StateFlow<UpdateState> = _updateState
+
+    private val currentVersionCode: Int
+        get() = try {
+            val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pInfo.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                pInfo.versionCode
+            }
+        } catch (e: Exception) {
+            61
+        }
+
+    val currentVersionName: String
+        get() = try {
+            val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            pInfo.versionName ?: "6.1"
+        } catch (e: Exception) {
+            "6.1"
+        }
+
+    suspend fun checkForUpdates() = withContext(Dispatchers.IO) {
+        _updateState.value = UpdateState.Checking
+        try {
+            val apiUrl = "https://api.github.com/repos/thebest1in/autodiag-ultimate/releases/latest"
+            val url = URL(apiUrl)
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("Accept", "application/vnd.github+json")
+                connectTimeout = 15000
+                readTimeout = 15000
+            }
+
+            if (connection.responseCode == 200) {
+                val responseString = connection.inputStream.bufferedReader().use { it.readText() }
+                val json = JSONObject(responseString)
+                val tagName = json.optString("tag_name", "v6.1.0")
+                val body = json.optString("body", "No release notes provided.")
+                val publishedAt = json.optString("published_at", "")
+
+                // Parse APK asset URL and size
+                var apkUrl = ""
+                var apkSize = 0L
+                val assets = json.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val asset = assets.getJSONObject(i)
+                        val name = asset.optString("name", "")
+                        if (name.endsWith(".apk")) {
+                            apkUrl = asset.optString("browser_download_url", "")
+                            apkSize = asset.optLong("size", 0L)
+                            break
+                        }
+                    }
+                }
+
+                // Fallback APK URL if no asset attached directly
+                if (apkUrl.isEmpty()) {
+                    apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/$tagName/AutoDiag-Pro-Ultimate-V6.1-Material-Blood-arm64-release.apk"
+                }
+
+                // Extract versionCode from tag or release notes (e.g. V6.2 -> 62 or default 62 if tagName > v6.1)
+                val parsedVersionCode = parseVersionCodeFromTag(tagName, body)
+                val parsedVersionName = tagName.removePrefix("v").removePrefix("V")
+
+                // Extract SHA-256 checksum from body if present
+                val checksum = extractChecksumFromBody(body)
+
+                val releaseInfo = ReleaseInfo(
+                    versionName = parsedVersionName,
+                    versionCode = parsedVersionCode,
+                    releaseNotes = body,
+                    apkUrl = apkUrl,
+                    apkSize = apkSize,
+                    publishedAt = publishedAt,
+                    sha256Checksum = checksum
+                )
+
+                if (parsedVersionCode > currentVersionCode) {
+                    _updateState.value = UpdateState.UpdateAvailable(releaseInfo)
+                } else {
+                    _updateState.value = UpdateState.UpToDate(currentVersionName)
+                }
+            } else {
+                _updateState.value = UpdateState.Failed("GitHub API returned error code: ${connection.responseCode}")
+            }
+        } catch (e: Exception) {
+            _updateState.value = UpdateState.Failed("Network or parsing error: ${e.localizedMessage}")
+        }
+    }
+
+    private fun parseVersionCodeFromTag(tagName: String, body: String): Int {
+        // Try to find versionCode in body like "Version Code: 62"
+        val regex = Regex("Version Code:\\s*(\\d+)", RegexOption.IGNORE_CASE)
+        val match = regex.find(body)
+        if (match != null) {
+            return match.groupValues[1].toIntOrNull() ?: 62
+        }
+        // Fallback: parse tag like v6.2.0 -> 620 or 62
+        val cleanTag = tagName.removePrefix("v").removePrefix("V")
+        val parts = cleanTag.split(".")
+        if (parts.isNotEmpty()) {
+            val major = parts[0].toIntOrNull() ?: 6
+            val minor = if (parts.size > 1) parts[1].toIntOrNull() ?: 0 else 0
+            return major * 10 + minor
+        }
+        return currentVersionCode + 1
+    }
+
+    private fun extractChecksumFromBody(body: String): String {
+        val regex = Regex("SHA-256 Checksum:\\s*`?([a-fA-F0-9]{64})`?", RegexOption.IGNORE_CASE)
+        val match = regex.find(body)
+        return match?.groupValues?.get(1) ?: ""
+    }
+
+    suspend fun downloadAndUpdate(release: ReleaseInfo) = withContext(Dispatchers.IO) {
+        try {
+            val apkFile = File(context.cacheDir, "update_${release.versionName}.apk")
+            if (apkFile.exists()) apkFile.delete()
+
+            val url = URL(release.apkUrl)
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 20000
+                readTimeout = 20000
+            }
+
+            val totalBytes = connection.contentLength.let { if (it <= 0) release.apkSize else it.toLong() }
+            var downloadedBytes = 0L
+            val startTime = System.currentTimeMillis()
+
+            connection.inputStream.use { input ->
+                FileOutputStream(apkFile).use { output ->
+                    val buffer =ByteArray(8192)
+                    var bytesRead: Int
+                    while (input.read(buffer).also { bytesRead = it } != -1) {
+                        output.write(buffer, 0, bytesRead)
+                        downloadedBytes += bytesRead
+
+                        val elapsedTimeSec = (System.currentTimeMillis() - startTime) / 1000.0
+                        val speedKbps = if (elapsedTimeSec > 0) (downloadedBytes / 1024.0) / elapsedTimeSec else 0.0
+                        val progress = if (totalBytes > 0) downloadedBytes.toFloat() / totalBytes.toFloat() else 0f
+                        val remainingBytes = totalBytes - downloadedBytes
+                        val etaSeconds = if (speedKbps > 0) (remainingBytes / 1024.0 / speedKbps).toInt() else 0
+
+                        _updateState.value = UpdateState.Downloading(
+                            progress = progress,
+                            downloadedBytes = downloadedBytes,
+                            totalBytes = totalBytes,
+                            speedKbps = speedKbps.toFloat(),
+                            etaSeconds = etaSeconds
+                        )
+                    }
+                }
+            }
+
+            // Verify Security
+            _updateState.value = UpdateState.Verifying(apkFile)
+            val isValid = verifyApkSecurity(apkFile, release.sha256Checksum)
+
+            if (isValid) {
+                _updateState.value = UpdateState.ReadyToInstall(apkFile, release)
+            } else {
+                apkFile.delete()
+                _updateState.value = UpdateState.Failed("APK security verification failed (Checksum mismatch or invalid package).")
+            }
+
+        } catch (e: Exception) {
+            _updateState.value = UpdateState.Failed("Download failed: ${e.localizedMessage}")
+        }
+    }
+
+    private fun verifyApkSecurity(apkFile: File, expectedChecksum: String): Boolean {
+        if (!apkFile.exists() || apkFile.length() == 0L) return false
+
+        // 1. Verify package archive info and packageName
+        try {
+            val pm = context.packageManager
+            val pInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNATURES) ?: return false
+            if (pInfo.packageName != context.packageName) {
+                return false
+            }
+        } catch (e: Exception) {
+            return false
+        }
+
+        // 2. Verify SHA-256 Checksum if provided
+        if (expectedChecksum.isNotEmpty()) {
+            val actualChecksum = computeSha256(apkFile)
+            if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) {
+                return false
+            }
+        }
+
+        return true
+    }
+
+    private fun computeSha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(8192)
+            var read: Int
+            while (input.read(buffer).also { read = it } != -1) {
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    fun launchInstallation(context: Context, apkFile: File) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (!context.packageManager.canRequestPackageInstalls()) {
+                    val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    }
+                    context.startActivity(intent)
+                    return
+                }
+            }
+
+            val apkUri: Uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                apkFile
+            )
+
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            _updateState.value = UpdateState.Failed("Failed to launch installer: ${e.localizedMessage}")
+        }
+    }
+}

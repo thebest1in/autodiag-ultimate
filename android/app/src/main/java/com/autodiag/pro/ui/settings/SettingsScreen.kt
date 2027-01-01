@@ -17,7 +17,7 @@ import com.autodiag.pro.ui.theme.SurfaceCard
 import com.autodiag.pro.viewmodel.MainViewModel
 
 @Composable
-fun SettingsScreen(vm: MainViewModel) {
+fun SettingsScreen(vm: MainViewModel, onNavigateToUpdate: () -> Unit = {}) {
     val profiles = vm.profiles
     val selectedProfile by vm.selectedProfile.collectAsState()
     val connState by vm.connectionState.collectAsState()
@@ -44,6 +44,31 @@ fun SettingsScreen(vm: MainViewModel) {
         item {
             Text(text = "الإعدادات والملفات الشخصية (Settings & Custom PIDs)", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(text = "إدارة المركبات، استوديو PIDs المخصصة، والأمان", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = SurfaceCard)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(text = "تحديث البرامج (Software Update)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(text = "الإصدار الحالي: 6.1 (Code: 61)\nالتحقق التلقائي واليدوي من التحديثات عبر GitHub Releases مع التحقق من سلامة الحزمة وتوقيع SHA-256.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    Button(
+                        onClick = onNavigateToUpdate,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(text = "فتح نظام التحديث والتنزيل (Open Update Center)")
+                    }
+                }
+            }
         }
 
         item {

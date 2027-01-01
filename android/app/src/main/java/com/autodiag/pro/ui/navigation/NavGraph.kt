@@ -20,6 +20,7 @@ import com.autodiag.pro.ui.diagnostics.DiagnosticsScreen
 import com.autodiag.pro.ui.history.HistoryScreen
 import com.autodiag.pro.ui.livedata.LiveDataScreen
 import com.autodiag.pro.ui.settings.SettingsScreen
+import com.autodiag.pro.ui.settings.UpdateScreen
 import com.autodiag.pro.viewmodel.MainViewModel
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
@@ -71,7 +72,8 @@ fun MainScreen(viewModel: MainViewModel = androidx.lifecycle.viewmodel.compose.v
                 composable(Screen.Diagnostics.route) { DiagnosticsScreen(viewModel) }
                 composable(Screen.LiveData.route) { LiveDataScreen(viewModel) }
                 composable(Screen.History.route) { HistoryScreen(viewModel) }
-                composable(Screen.Settings.route) { SettingsScreen(viewModel) }
+                composable(Screen.Settings.route) { SettingsScreen(viewModel, onNavigateToUpdate = { navController.navigate("update") }) }
+                composable("update") { UpdateScreen { navController.popBackStack() } }
             }
         }
     }
