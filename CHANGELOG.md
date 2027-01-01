@@ -1,5 +1,14 @@
 # AutoDiag Pro — Changelog (`CHANGELOG.md`)
 
+## [7.4.0] — 2027-01-01 (Zero Trust, Performance & Professional Completion)
+- Upgraded to **AutoDiag Pro Ultimate V7.4 Apex — Zero Trust Edition**.
+- Incremented `versionCode = 74`, `versionName = "7.4"`.
+- **Background OTA Architecture**: Implemented application-scoped background coroutine persistence in `UpdateManager.kt` so downloads survive navigation away, screen rotation, and activity recreation.
+- **Zero Trust Security Gates**: Enforced strict APK signature verification, version downgrade rejection, and cryptographic SHA-256 verification against untrusted remote manifests.
+- **Persistent Telemetry**: Verified Room database version 4 with `SensorMeasurementEntity` and `SensorMeasurementDao` for durable historical logging.
+- **Professional Reports**: Implemented genuine Office Open XML XLSX workbooks and structured PDF reports in `ExportManager.kt`.
+- **GitHub Release**: Published stable release `v7.4.0-apex` with signed APK (`c95b8d8a88025850c1c9ad7e5b97da8dc6d9fac503cece78141ed1aa839ecece`) and authenticated `update_manifest.json`.
+
 ## [7.3.0] — 2027-01-01 (Critical Source Audit Remediation Release)
 - Upgraded to **AutoDiag Pro Ultimate V7.3 Apex — Critical Source Audit Remediation Edition**.
 - Incremented `versionCode = 73`, `versionName = \"7.3\"`.

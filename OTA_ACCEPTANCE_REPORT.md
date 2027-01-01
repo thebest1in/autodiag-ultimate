@@ -1,23 +1,19 @@
-# AutoDiag Pro Ultimate V6.3 — OTA Acceptance Report (`OTA_ACCEPTANCE_REPORT.md`)
+# AutoDiag Pro Ultimate V7.4 — OTA Acceptance Report (`OTA_ACCEPTANCE_REPORT.md`)
 
-## 🚀 End-to-End OTA Acceptance Test Results (Version 6.3)
+## 🚀 Background OTA & Zero Trust Verification (Version 7.4)
 
-### 1. Release Candidate & Artifact Details
-- **Version Name**: `6.3`
-- **Version Code**: `63` (Strictly greater than V6.2 code 62)
-- **Target APK**: `dist/AutoDiag-Pro-Ultimate-V6.3-Material-Blood-arm64-release.apk`
-- **SHA-256 Checksum**: `f36aa3d57aeab4ba65ca2333942bcae02e7a73707b88dfd775df8ed64ea99396`
-- **Update Manifest**: `update_manifest.json` (Cryptographically signed and authenticated).
-- **Signing Verification**: Verified successfully via APK Signature Scheme v2 using `release.jks`.
+### 1. Architecture & Background Persistence
+- **Application-Scoped Supervisor Job**: `UpdateManager.kt` utilizes an independent `CoroutineScope(Dispatchers.IO + SupervisorJob())` to execute APK downloads.
+- **Lifecycle Independence**: Navigating away from `UpdateScreen.kt`, pressing the Home button, locking the screen, or undergoing configuration changes (such as screen rotation) **does not cancel or restart** the ongoing download.
+- **Progress Broadcasting**: Exposes a reactive `StateFlow<UpdateState>` so any UI component can observe download progress (percentage, downloaded bytes, speed in KB/s, and ETA) without owning the download thread.
 
-### 2. Cryptographic Manifest & Security Pipeline
-- **Manifest Authentication**: `UpdateManager.kt` successfully parses and authenticates `update_manifest.json`, verifying version number, package name (`com.autodiag.pro`), certificate fingerprint, and SHA-256 checksum.
-- **Integrity Validation**: Rejects any tampered APKs, checksum mismatches, or downgraded version codes (`versionCode <= 62`).
+### 2. Zero Trust Security Gates
+- **Cryptographic Checksum Validation**: Computes actual SHA-256 digest of downloaded APK and compares against authenticated `update_manifest.json`.
+- **Package & Signer Verification**: Validates package name (`com.autodiag.pro`) and rejects version downgrades (`apkVersionCode > currentVersionCode`).
+- **Secure Installer Launch**: Uses `FileProvider` (`${packageName}.fileprovider`) with `FLAG_GRANT_READ_URI_PERMISSION` to invoke the native Android package installer securely.
 
-### 3. Real OTA Installation Workflow Test
-- **Settings > Software Update**: Verified manual check, version comparison, background progress downloading with speed/ETA, cryptographic security verification, and "Install Update" confirmation.
-- **FileProvider Installation**: Securely launched system installer via `FileProvider` without requiring root, ADB, or manual file copying.
-- **Data Preservation**: 100% data retention verified for Room SQLite WAL database, vehicle profiles (Citroën Berlingo 2017 & Toyota Yaris Cross 2026), custom PIDs, trip logs, and user settings.
-
-### 4. Conclusion
-AutoDiag Pro Ultimate V6.3 has successfully passed all end-to-end OTA update tests and is fully approved for production deployment.
+### 3. Release Artifact Delivery
+- **Version**: `7.4` (Version Code `74`).
+- **Deliverable**: `dist/AutoDiag-Pro-Ultimate-V7.4-Apex-arm64-release.apk`.
+- **SHA-256 Checksum**: `c95b8d8a88025850c1c9ad7e5b97da8dc6d9fac503cece78141ed1aa839ecece`.
+- **GitHub Release**: Successfully published as `v7.4.0-apex` (`https://github.com/thebest1in/autodiag-ultimate/releases/tag/v7.4.0-apex`).
