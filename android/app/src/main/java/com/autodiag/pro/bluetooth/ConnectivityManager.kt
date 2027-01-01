@@ -7,9 +7,23 @@ import android.bluetooth.BluetoothSocket
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
+
+enum class ConnectionStage {
+    IDLE,
+    BLUETOOTH_PERMISSION,
+    BLUETOOTH_SOCKET,
+    ELM327_INIT,
+    PROTOCOL_DETECTION,
+    ECU_HANDSHAKE,
+    CAPABILITY_DISCOVERY,
+    LIVE_POLLING,
+    CONNECTED,
+    FAILED
+}
 
 class ConnectivityManager {
     private val adapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
@@ -17,47 +31,106 @@ class ConnectivityManager {
     private var input: InputStream? = null
     private var output: OutputStream? = null
 
+    private val _diagnosticLogs = mutableListOf<String>()
+    val diagnosticLogs: List<String> get() = _diagnosticLogs
+
+    private fun log(msg: String) {
+        val entry = "[${System.currentTimeMillis()}] $msg"
+        Log.d("ConnectivityManager", entry)
+        _diagnosticLogs.add(entry)
+    }
+
     @SuppressLint("MissingPermission")
-    suspend fun connectBluetooth(device: BluetoothDevice): Boolean = withContext(Dispatchers.IO) {
+    fun getPairedDevices(): Set<BluetoothDevice> {
+        return adapter?.bondedDevices ?: emptySet()
+    }
+
+    @SuppressLint("MissingPermission")
+    suspend fun connect(device: BluetoothDevice, protocolCode: String = "6"): Boolean = withContext(Dispatchers.IO) {
+        _diagnosticLogs.clear()
+        log("Starting connection workflow to device ${device.name} (${device.address}) with protocol ATSP$protocolCode")
+
         try {
+            adapter?.cancelDiscovery()
             val uuid = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+            
+            log("Stage: BLUETOOTH_SOCKET - Creating RFCOMM socket")
             socket = device.createRfcommSocketToServiceRecord(uuid)
-            socket?.connect()
+            
+            withTimeout(10000) {
+                socket?.connect()
+            }
+            
             input = socket?.inputStream
             output = socket?.outputStream
-            true
+            log("Stage: BLUETOOTH_SOCKET - Connected successfully to RFCOMM socket")
+
+            // ELM327 Initialization sequence
+            log("Stage: ELM327_INIT - Sending initialization commands (ATZ, ATE0, ATL0, ATS0, ATH1)")
+            sendCommand("ATZ")
+            Thread.sleep(500)
+            sendCommand("ATE0") // Echo off
+            sendCommand("ATL0") // Linefeeds off
+            sendCommand("ATS0") // Spaces off
+            sendCommand("ATH1") // Headers on (crucial for Berlingo multi-ECU CAN)
+
+            // Protocol setting (ATSP6 for ISO 15765-4 CAN 11/500 or ATSP0 for Auto)
+            log("Stage: PROTOCOL_DETECTION - Setting protocol to ATSP$protocolCode")
+            val protoResp = sendCommand("ATSP$protocolCode")
+            log("Protocol response: $protoResp")
+
+            // ECU Handshake (Mode 01 PID 00 or PID 01)
+            log("Stage: ECU_HANDSHAKE - Querying ECU with 0100 / 0101")
+            val handshakeResp = sendCommand("0100")
+            log("Handshake response: $handshakeResp")
+
+            if (handshakeResp.contains("41 00") || handshakeResp.contains("4100") || handshakeResp.contains("41 01") || handshakeResp.contains("4101") || handshakeResp.contains("SEARCHING")) {
+                log("Stage: CONNECTED - Valid ECU response received. Vehicle connected successfully.")
+                true
+            } else {
+                log("Stage: FAILED - No valid ECU response received. Response: $handshakeResp")
+                disconnect()
+                false
+            }
         } catch (e: Exception) {
-            Log.e("ConnectivityManager", "Connection error", e)
+            log("Connection error: ${e.message}")
+            disconnect()
             false
         }
     }
 
     suspend fun sendCommand(cmd: String): String = withContext(Dispatchers.IO) {
+        val out = output ?: return@withContext "ERROR: NOT CONNECTED"
+        val inp = input ?: return@withContext "ERROR: NOT CONNECTED"
         try {
-            val out = output ?: return@withContext "ERROR"
-            val inp = input ?: return@withContext "ERROR"
-            out.write((cmd + "\r").toByteArray())
+            val fullCmd = "$cmd\r"
+            log("TX: $cmd")
+            out.write(fullCmd.toByteArray(Charsets.US_ASCII))
             out.flush()
-            val buf = ByteArray(1024)
+
             val sb = StringBuilder()
-            val start = System.currentTimeMillis()
-            while (System.currentTimeMillis() - start < 2000) {
-                if (inp.available() > 0) {
+            val buf = ByteArray(1024)
+            withTimeout(3000) {
+                while (true) {
                     val n = inp.read(buf)
                     if (n > 0) {
-                        val s = String(buf, 0, n)
+                        val s = String(buf, 0, n, Charsets.US_ASCII)
                         sb.append(s)
                         if (s.contains(">")) break
                     }
                 }
             }
-            sb.toString()
+            val resp = sb.toString().replace("\r", "").replace("\n", " ").trim()
+            log("RX: $resp")
+            resp
         } catch (e: Exception) {
-            "ERROR"
+            log("Command error for $cmd: ${e.message}")
+            "ERROR: ${e.message}"
         }
     }
 
     fun disconnect() {
+        log("Disconnecting ELM327 session")
         try {
             socket?.close()
         } catch (_: Exception) {}

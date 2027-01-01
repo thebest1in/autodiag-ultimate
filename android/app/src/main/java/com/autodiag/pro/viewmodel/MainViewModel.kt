@@ -1,6 +1,8 @@
 package com.autodiag.pro.viewmodel
 
+import android.annotation.SuppressLint
 import android.app.Application
+import android.bluetooth.BluetoothDevice
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.autodiag.pro.AutoDiagApp
@@ -11,6 +13,10 @@ import com.autodiag.pro.data.FuelRecordEntity
 import com.autodiag.pro.data.MaintenanceRecordEntity
 import com.autodiag.pro.data.SensorMeasurementEntity
 import com.autodiag.pro.data.TripEntity
+import com.autodiag.pro.utils.ProfessionalDiagnosticsManager
+import com.autodiag.pro.utils.DtcType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -23,6 +29,14 @@ enum class ConnectionState {
     CONNECTION_LOST,
     ADAPTER_ERROR,
     ECU_ERROR
+}
+
+enum class ScanState {
+    NOT_SCANNED,
+    SCANNING,
+    SUCCESS_ZERO_FAULTS,
+    SUCCESS_WITH_FAULTS,
+    FAILED_TIMEOUT_OR_NODATA
 }
 
 data class VehicleProfile(
@@ -50,8 +64,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
+    private val _scanState = MutableStateFlow(ScanState.NOT_SCANNED)
+    val scanState: StateFlow<ScanState> = _scanState.asStateFlow()
+
     private val _sensors = MutableStateFlow<Map<String, SensorReading>>(emptyMap())
     val sensors: StateFlow<Map<String, SensorReading>> = _sensors.asStateFlow()
+
+    private val _connectionLogs = MutableStateFlow<List<String>>(emptyList())
+    val connectionLogs: StateFlow<List<String>> = _connectionLogs.asStateFlow()
 
     val dtcs: StateFlow<List<DtcEntity>> = db.dtcDao().getAllDtc()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -78,6 +98,135 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectProfile(profile: VehicleProfile) {
         _selectedProfile.value = profile
+    }
+
+    @SuppressLint("MissingPermission")
+    fun connectToDevice(device: BluetoothDevice, protocolCode: String = "6") {
+        viewModelScope.launch {
+            _connectionState.value = ConnectionState.CONNECTING
+            _connectionLogs.value = listOf("Initiating connection to ${device.name} (${device.address})...")
+            
+            val success = connectivity.connect(device, protocolCode)
+            _connectionLogs.value = connectivity.diagnosticLogs.toList()
+
+            if (success) {
+                _connectionState.value = ConnectionState.VEHICLE_CONNECTED
+                startLivePolling()
+            } else {
+                _connectionState.value = ConnectionState.ECU_ERROR
+            }
+        }
+    }
+
+    fun disconnect() {
+        viewModelScope.launch {
+            connectivity.disconnect()
+            _connectionState.value = ConnectionState.DISCONNECTED
+            _sensors.value = emptyMap()
+            _connectionLogs.value = connectivity.diagnosticLogs.toList()
+        }
+    }
+
+    private fun startLivePolling() {
+        viewModelScope.launch(Dispatchers.IO) {
+            while (_connectionState.value == ConnectionState.VEHICLE_CONNECTED) {
+                try {
+                    // RPM (010C)
+                    val rpmResp = connectivity.sendCommand("010C")
+                    parseAndPublishSensor("010C", "Engine RPM", rpmResp, "rpm") { hex ->
+                        if (hex.length >= 7) {
+                            val a = hex.substring(3, 5).toInt(16)
+                            val b = hex.substring(6, 8).toInt(16)
+                            ((a * 256 + b) / 4.0).toString()
+                        } else "0"
+                    }
+
+                    // Coolant Temperature (0105)
+                    val coolResp = connectivity.sendCommand("0105")
+                    parseAndPublishSensor("0105", "Coolant Temp", coolResp, "°C") { hex ->
+                        if (hex.length >= 5) {
+                            val a = hex.substring(3, 5).toInt(16)
+                            (a - 40).toString()
+                        } else "0"
+                    }
+
+                    // Engine Load (0104)
+                    val loadResp = connectivity.sendCommand("0104")
+                    parseAndPublishSensor("0104", "Engine Load", loadResp, "%") { hex ->
+                        if (hex.length >= 5) {
+                            val a = hex.substring(3, 5).toInt(16)
+                            String.format("%.2f", (a * 100.0 / 255.0))
+                        } else "0"
+                    }
+
+                    // Vehicle Speed (010D)
+                    val speedResp = connectivity.sendCommand("010D")
+                    parseAndPublishSensor("010D", "Vehicle Speed", speedResp, "km/h") { hex ->
+                        if (hex.length >= 5) {
+                            hex.substring(3, 5).toInt(16).toString()
+                        } else "0"
+                    }
+
+                    // Control Module Voltage (ATRV)
+                    val voltResp = connectivity.sendCommand("ATRV")
+                    parseAndPublishSensor("ATRV", "Control Module Voltage", voltResp, "V") { resp ->
+                        resp.replace("V", "").trim()
+                    }
+
+                } catch (e: Exception) {
+                    // Polling error handling
+                }
+                delay(1500)
+            }
+        }
+    }
+
+    private fun parseAndPublishSensor(code: String, name: String, rawResp: String, unit: String, parser: (String) -> String) {
+        if (rawResp.contains("41") || code == "ATRV") {
+            try {
+                val value = parser(rawResp)
+                updateSensorReading(code, name, value, unit)
+            } catch (_: Exception) {}
+        }
+    }
+
+    fun scanEcuFaults() {
+        viewModelScope.launch {
+            if (_connectionState.value != ConnectionState.VEHICLE_CONNECTED) {
+                _scanState.value = ScanState.FAILED_TIMEOUT_OR_NODATA
+                return@launch
+            }
+
+            _scanState.value = ScanState.SCANNING
+            try {
+                val resp03 = connectivity.sendCommand("03")
+                if (resp03.contains("NO DATA") || resp03.contains("ERROR")) {
+                    _scanState.value = ScanState.FAILED_TIMEOUT_OR_NODATA
+                    return@launch
+                }
+
+                val dtcItems = ProfessionalDiagnosticsManager.decodeDtcs(resp03.toByteArray(Charsets.US_ASCII), DtcType.STORED)
+                if (dtcItems.isEmpty()) {
+                    _scanState.value = ScanState.SUCCESS_ZERO_FAULTS
+                } else {
+                    _scanState.value = ScanState.SUCCESS_WITH_FAULTS
+                    for (item in dtcItems) {
+                        db.dtcDao().insertDtc(
+                            DtcEntity(
+                                code = item.code,
+                                system = item.system,
+                                description = item.description,
+                                possibleCauses = item.possibleCauses.joinToString(", "),
+                                recommendedInspection = item.recommendation,
+                                timestamp = System.currentTimeMillis()
+                            )
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _scanState.value = ScanState.FAILED_TIMEOUT_OR_NODATA
+            }
+        }
     }
 
     fun updateConnectionState(state: ConnectionState) {
@@ -115,20 +264,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         source = "MEASURED"
                     )
                 )
-            } catch (e: Exception) {
-                // Ignore DB insertion errors on background threads
-            }
-        }
-    }
-
-    fun scanEcuFaults() {
-        viewModelScope.launch {
-            if (_connectionState.value == ConnectionState.VEHICLE_CONNECTED) {
-                // Real ECU OBD-II Service 03 / 07 scan execution
-                // If no faults returned from adapter, keep database clean of simulated data
-            } else {
-                // If disconnected, do not inject synthetic faults into production database
-            }
+            } catch (e: Exception) {}
         }
     }
 
@@ -144,7 +280,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     totalCostMad = cost,
                     odometerKm = odometer,
                     fullTank = true,
-                    notes = "Added via AutoDiag Pro V4.1"
+                    notes = "Added via AutoDiag Pro V8.5.5"
                 )
             )
         }
@@ -159,7 +295,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     serviceType = serviceType,
                     costMad = cost,
                     mileageKm = odometer,
-                    notes = "Scheduled maintenance service V4.1"
+                    notes = "Scheduled maintenance service V8.5.5"
                 )
             )
         }
