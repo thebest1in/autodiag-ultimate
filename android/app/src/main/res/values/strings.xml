@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">AutoDiag Pro</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_diagnostics">Diagnostics</string>
+    <string name="nav_livedata">Live Data</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+</resources>
