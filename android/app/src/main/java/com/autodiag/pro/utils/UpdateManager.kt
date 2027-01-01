@@ -59,7 +59,7 @@ class UpdateManager(private val context: Context) {
                     pInfo.versionCode
                 }
             } catch (e: Exception) {
-                87
+                88
             }
         }
 
@@ -67,9 +67,9 @@ class UpdateManager(private val context: Context) {
         get() {
             return try {
                 val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                pInfo.versionName ?: "8.5.2"
+                pInfo.versionName ?: "8.5.3"
             } catch (e: Exception) {
-                "8.5.2"
+                "8.5.3"
             }
         }
 
@@ -102,6 +102,7 @@ class UpdateManager(private val context: Context) {
 
                 var bestReleaseInfo: ReleaseInfo? = null
                 var highestVersionCode = currentVersionCode
+                var verifiedReleaseCount = 0
 
                 // Iterate through releases (stable & pre-releases / beta channel)
                 for (rIdx in 0 until releasesArray.length()) {
@@ -153,9 +154,11 @@ class UpdateManager(private val context: Context) {
                             continue // Reject unverified / tampered manifests
                         }
 
+                        verifiedReleaseCount++
+
                         val mJson = JSONObject(manifestPayload)
                         val parsedVersionCode = mJson.optInt("versionCode", 0)
-                        val parsedVersionName = mJson.optString("versionName", "8.5.2")
+                        val parsedVersionName = mJson.optString("versionName", "8.5.3")
                         val checksum = mJson.optString("sha256Checksum", "")
                         val certFingerprint = mJson.optString("certFingerprint", "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03")
                         val manifestApkUrl = mJson.optString("apkUrl", apkUrl)
@@ -182,8 +185,12 @@ class UpdateManager(private val context: Context) {
 
                 if (bestReleaseInfo != null && bestReleaseInfo.versionCode > currentVersionCode) {
                     _updateState.value = UpdateState.UpdateAvailable(bestReleaseInfo)
-                } else {
+                } else if (verifiedReleaseCount > 0) {
+                    // Requirement 1: Only report UpToDate if at least one authenticated manifest has been successfully verified
                     _updateState.value = UpdateState.UpToDate(currentVersionName)
+                } else {
+                    // Prevent false UpToDate when no authenticated manifest has been successfully verified
+                    _updateState.value = UpdateState.Failed(context.getString(R.string.update_error_unsigned))
                 }
             } else {
                 _updateState.value = UpdateState.Failed(context.getString(R.string.update_error_not_found))

@@ -1,11 +1,11 @@
 {
-  "versionName": "8.5.2",
-  "versionCode": 87,
+  "versionName": "8.5.3",
+  "versionCode": 88,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5.2/app-release.apk",
-  "apkSize": 11621531,
-  "sha256Checksum": "609f88aae1f08262a1bf6483eed1496d997e85b5d90d2501199b0c9f860f2f1b",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5.3/app-release.apk",
+  "apkSize": 11621399,
+  "sha256Checksum": "cf687bdda17fbad0f4221986a84028bc601a5c66d1e7da3d92e946ef07d07c3a",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T15:00:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v8.5.2 \u2014 Personal Edition. Robust OTA update discovery via /releases endpoint, exact asset matching, detached signature verification, and zero-trust APK integrity enforcement."
+  "publishedAt": "2027-01-01T15:30:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v8.5.3 \u2014 Personal Edition Maintenance Release. Fixes false UpToDate status when no authenticated manifest has been successfully verified. Validates complete physical OTA upgrade lifecycle."
 }
