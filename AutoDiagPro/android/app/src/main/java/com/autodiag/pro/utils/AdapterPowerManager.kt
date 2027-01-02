@@ -1,6 +1,7 @@
 package com.autodiag.pro.utils
 
 import android.content.Context
+import android.os.SystemClock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -16,9 +17,16 @@ enum class VehiclePowerState {
     LOW_BATTERY_WARNING
 }
 
+data class TelemetrySample(
+    val rpm: Float?,
+    val voltage: Float?,
+    val speed: Float?,
+    val timestampMs: Long
+)
+
 class AdapterPowerManager(
     private val context: Context?,
-    private val clock: () -> Long = { System.currentTimeMillis() }
+    private val clock: () -> Long = { SystemClock.elapsedRealtime() }
 ) {
     private val _powerState = MutableStateFlow<VehiclePowerState>(VehiclePowerState.DISCONNECTED)
     val powerState: StateFlow<VehiclePowerState> = _powerState
@@ -27,13 +35,13 @@ class AdapterPowerManager(
     private var diagnosticsStartTimeMs: Long = 0L
     private val maxDiagnosticsDurationMs: Long = 15 * 60 * 1000L // 15 minutes hard timeout
 
-    private var lastRpmTimestampMs: Long = 0L
-    private var lastVoltageTimestampMs: Long = 0L
-    private var lastSpeedTimestampMs: Long = 0L
-    private val inactivityTimeoutMs: Long = 30_000L // 30 seconds
+    private var lastRpmSample: TelemetrySample? = null
+    private var lastVoltageSample: TelemetrySample? = null
+    private var lastSpeedSample: TelemetrySample? = null
 
+    private val inactivityTimeoutMs: Long = 30_000L // 30 seconds
     private var consecutiveLowVoltageCount: Int = 0
-    private var lastDebouncedVoltage: Float = -1f
+    private var lastProcessedVoltageMeasurementTimestamp: Long = -1L
 
     fun setEngineOffDiagnosticsAllowed(allowed: Boolean) {
         allowEngineOffDiagnostics = allowed
@@ -43,7 +51,7 @@ class AdapterPowerManager(
     }
 
     fun evaluateTelemetry(
-        rpm: Float?,
+        rpm: Float? ,
         voltage: Float?,
         speed: Float?,
         isConnected: Boolean,
@@ -53,27 +61,52 @@ class AdapterPowerManager(
         if (!isConnected) {
             _powerState.value = VehiclePowerState.DISCONNECTED
             consecutiveLowVoltageCount = 0
-            lastDebouncedVoltage = -1f
+            lastProcessedVoltageMeasurementTimestamp = -1L
+            lastRpmSample = null
+            lastVoltageSample = null
+            lastSpeedSample = null
             return
         }
 
-        // Check freshness of telemetry using measurement timestamps
-        val now = clock()
-        if (rpm != null) lastRpmTimestampMs = measurementTimestampMs
-        if (voltage != null) lastVoltageTimestampMs = measurementTimestampMs
-        if (speed != null) lastSpeedTimestampMs = measurementTimestampMs
+        // Track actual acquisition timestamps for each measurement without overwriting or refreshing un-updated sensors
+        if (rpm != null) {
+            lastRpmSample = TelemetrySample(rpm, null, null, measurementTimestampMs)
+        }
+        if (voltage != null) {
+            lastVoltageSample = TelemetrySample(null, voltage, null, measurementTimestampMs)
+        }
+        if (speed != null) {
+            lastSpeedSample = TelemetrySample(null, null, speed, measurementTimestampMs)
+        }
 
-        val maxAge = now - maxOf(lastRpmTimestampMs, lastVoltageTimestampMs, lastSpeedTimestampMs)
-        if (maxAge > inactivityTimeoutMs && lastRpmTimestampMs > 0L) {
+        val now = clock()
+
+        // Freshness check FIRST: fresh speed does NOT make stale RPM or voltage fresh
+        val rpmAge = if (lastRpmSample != null) now - lastRpmSample!!.timestampMs else Long.MAX_VALUE
+        val voltageAge = if (lastVoltageSample != null) now - lastVoltageSample!!.timestampMs else Long.MAX_VALUE
+
+        if (rpmAge > inactivityTimeoutMs || voltageAge > inactivityTimeoutMs || lastRpmSample == null || lastVoltageSample == null) {
             _powerState.value = VehiclePowerState.UNKNOWN
             return
         }
 
-        // Critical battery protection (< 11.8V) with genuine distinct fresh voltage measurement debounce
-        if (voltage != null && voltage > 0f && voltage < 11.8f) {
-            if (voltage != lastDebouncedVoltage) {
+        val activeRpm = lastRpmSample?.rpm
+        val activeVoltage = lastVoltageSample?.voltage
+        val activeSpeed = lastSpeedSample?.speed
+
+        // Controlled resumption: active engine running or recovered voltage resumes normal polling state
+        if (activeRpm != null && activeRpm > 300f) {
+            _powerState.value = VehiclePowerState.ENGINE_RUNNING
+            consecutiveLowVoltageCount = 0
+            return
+        }
+
+        // Voltage debounce: two distinct independent measurements of < 11.8V count as two; reprocessing same cached measurement counts only once
+        if (activeVoltage != null && activeVoltage > 0f && activeVoltage < 11.8f) {
+            val currentVoltageTimestamp = lastVoltageSample!!.timestampMs
+            if (currentVoltageTimestamp != lastProcessedVoltageMeasurementTimestamp) {
                 consecutiveLowVoltageCount++
-                lastDebouncedVoltage = voltage
+                lastProcessedVoltageMeasurementTimestamp = currentVoltageTimestamp
             }
             if (consecutiveLowVoltageCount >= 2) {
                 _powerState.value = VehiclePowerState.LOW_BATTERY_WARNING
@@ -82,10 +115,12 @@ class AdapterPowerManager(
             }
         } else {
             consecutiveLowVoltageCount = 0
-            if (voltage != null) lastDebouncedVoltage = voltage
+            if (activeVoltage != null && lastVoltageSample != null) {
+                lastProcessedVoltageMeasurementTimestamp = lastVoltageSample!!.timestampMs
+            }
         }
 
-        // Intentional engine-off diagnostics with timeout
+        // Intentional engine-off diagnostics with timeout expiration
         if (allowEngineOffDiagnostics) {
             val elapsedDiag = now - diagnosticsStartTimeMs
             if (elapsedDiag < maxDiagnosticsDurationMs) {
@@ -96,32 +131,28 @@ class AdapterPowerManager(
             }
         }
 
-        // Reject stale or missing RPM / voltage
-        if (rpm == null || voltage == null || (now - lastRpmTimestampMs > inactivityTimeoutMs) || (now - lastVoltageTimestampMs > inactivityTimeoutMs)) {
-            _powerState.value = VehiclePowerState.UNKNOWN
-            return
-        }
+        if (activeRpm == 0f) {
+            val speedFresh = activeSpeed != null && lastSpeedSample != null && (now - lastSpeedSample!!.timestampMs <= inactivityTimeoutMs)
+            val currentSpeed = if (speedFresh) activeSpeed!! else 0f
+            val voltageVal = activeVoltage ?: 12.0f
 
-        if (rpm > 300f) {
-            _powerState.value = VehiclePowerState.ENGINE_RUNNING
-        } else if (rpm == 0f) {
-            if (speed != null && speed > 2.0f && (now - lastSpeedTimestampMs <= inactivityTimeoutMs)) {
+            if (currentSpeed > 2.0f) {
                 _powerState.value = VehiclePowerState.ENGINE_STOPPED
             } else if (ignitionOn == true) {
-                if (voltage > 12.8f) {
+                if (voltageVal > 12.8f) {
                     _powerState.value = VehiclePowerState.ENGINE_STOPPED
                 } else {
                     _powerState.value = VehiclePowerState.TRAFFIC_STOP
                 }
             } else if (ignitionOn == false) {
-                if (voltage >= 12.4f) {
+                if (voltageVal >= 12.4f) {
                     _powerState.value = VehiclePowerState.ENGINE_STOPPED
                 } else {
                     _powerState.value = VehiclePowerState.CONFIRMED_PARKED
                 }
             } else {
-                // Ignition status is unknown — never classify parking as confirmed!
-                if (voltage > 12.8f) {
+                // Missing / unknown ignition information NEVER confirms parking
+                if (voltageVal > 12.8f) {
                     _powerState.value = VehiclePowerState.ENGINE_STOPPED
                 } else {
                     _powerState.value = VehiclePowerState.UNKNOWN
@@ -135,8 +166,9 @@ class AdapterPowerManager(
     fun checkFreshness() {
         if (_powerState.value != VehiclePowerState.DISCONNECTED) {
             val now = clock()
-            val maxAge = now - maxOf(lastRpmTimestampMs, lastVoltageTimestampMs)
-            if (maxAge > inactivityTimeoutMs && lastRpmTimestampMs > 0L) {
+            val rpmAge = if (lastRpmSample != null) now - lastRpmSample!!.timestampMs else Long.MAX_VALUE
+            val voltageAge = if (lastVoltageSample != null) now - lastVoltageSample!!.timestampMs else Long.MAX_VALUE
+            if (rpmAge > inactivityTimeoutMs || voltageAge > inactivityTimeoutMs) {
                 _powerState.value = VehiclePowerState.UNKNOWN
             }
         }
