@@ -3,7 +3,6 @@ package com.autodiag.pro.utils
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
@@ -16,7 +15,7 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import com.autodiag.pro.R
+import com.autodiag.pro.BuildConfig
 
 enum class UpdateChannel {
     STABLE,
@@ -71,30 +70,43 @@ class UpdateManager(private val context: Context) {
     val currentVersionCode: Int
         get() {
             return try {
-                val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    pInfo.longVersionCode.toInt()
-                } else {
-                    @Suppress("DEPRECATION")
-                    pInfo.versionCode
-                }
+                BuildConfig.VERSION_CODE
             } catch (e: Exception) {
-                108
+                try {
+                    val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        pInfo.longVersionCode.toInt()
+                    } else {
+                        @Suppress("DEPRECATION")
+                        pInfo.versionCode
+                    }
+                } catch (_: Exception) {
+                    0
+                }
             }
         }
 
     val currentVersionName: String
         get() {
             return try {
-                val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                pInfo.versionName ?: "10.0.0-beta.7"
+                BuildConfig.VERSION_NAME
             } catch (e: Exception) {
-                "10.0.0-beta.7"
+                try {
+                    val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                    pInfo.versionName ?: "Unknown"
+                } catch (_: Exception) {
+                    "Unknown"
+                }
             }
         }
 
     suspend fun checkForUpdates() = withContext(Dispatchers.IO) {
         if (_updateState.value is UpdateState.Downloading || _updateState.value is UpdateState.Verifying) {
+            return@withContext
+        }
+
+        if (currentVersionCode <= 0) {
+            _updateState.value = UpdateState.Failed("Metadata error: Unable to determine current package version code.")
             return@withContext
         }
 
@@ -127,6 +139,8 @@ class UpdateManager(private val context: Context) {
             var latestEligibleRelease: ReleaseInfo? = null
             var verifiedReleaseCount = 0
             var totalReleasesEvaluated = 0
+
+            val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
 
             for (rIdx in 0 until releasesArray.length()) {
                 val releaseObj = releasesArray.getJSONObject(rIdx)
@@ -177,24 +191,33 @@ class UpdateManager(private val context: Context) {
 
                     if (manifestSignature.isEmpty()) continue
 
+                    // 1. Verify cryptographic signature first
                     val isVerified = ManifestVerifier.verify(manifestPayload, manifestSignature)
                     if (!isVerified) continue
 
+                    // 2. Only after cryptographic verification succeeds, parse and validate metadata
+                    val mJson = JSONObject(manifestPayload)
+                    
+                    // Require exact package identity
+                    val packageName = mJson.optString("packageName", "")
+                    if (packageName != "com.autodiag.pro") {
+                        continue
+                    }
+
+                    // Validate SHA-256 using full 64-character hexadecimal pattern
+                    val checksum = mJson.optString("sha256Checksum", "")
+                    if (!checksumRegex.matches(checksum)) {
+                        continue
+                    }
+
+                    val parsedVersionCode = mJson.optInt("versionCode", -1)
+                    val parsedVersionName = mJson.optString("versionName", "")
+                    if (parsedVersionCode <= 0 || parsedVersionName.isEmpty()) {
+                        continue
+                    }
+
                     verifiedReleaseCount++
 
-                    val mJson = JSONObject(manifestPayload)
-                    val packageName = mJson.optString("packageName", "")
-                    if (packageName.isNotEmpty() && packageName != "com.autodiag.pro") {
-                        continue
-                    }
-
-                    val checksum = mJson.optString("sha256Checksum", "")
-                    if (checksum.length != 64) {
-                        continue
-                    }
-
-                    val parsedVersionCode = mJson.optInt("versionCode", 0)
-                    val parsedVersionName = mJson.optString("versionName", "10.0.0")
                     val manifestApkUrl = mJson.optString("apkUrl", "")
                     val manifestApkSize = mJson.optLong("apkSize", 0L)
                     val certFingerprint = mJson.optString("certFingerprint", "")
@@ -258,7 +281,8 @@ class UpdateManager(private val context: Context) {
             downloadRequest
         )
 
-        val startTime = System.currentTimeMillis()
+        // Use monotonic timing for download speed and ETA calculations
+        val startTimeNano = System.nanoTime()
         CoroutineScope(Dispatchers.Main).launch {
             while (true) {
                 val workInfo = withContext(Dispatchers.IO) {
@@ -270,7 +294,7 @@ class UpdateManager(private val context: Context) {
                     val totalBytes = release.apkSize
                     val bytesRead = (progressFloat * totalBytes).toLong()
 
-                    val elapsedSec = (System.currentTimeMillis() - startTime) / 1000.0
+                    val elapsedSec = (System.nanoTime() - startTimeNano) / 1_000_000_000.0
                     val speedKbps = if (elapsedSec > 0.5 && bytesRead > 0) (bytesRead / 1024.0) / elapsedSec else 0.0
                     val remainingBytes = totalBytes - bytesRead
                     val etaSeconds = if (speedKbps > 0.0) (remainingBytes / 1024.0 / speedKbps).toLong() else 0L

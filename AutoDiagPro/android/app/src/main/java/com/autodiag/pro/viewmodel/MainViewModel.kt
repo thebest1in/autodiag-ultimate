@@ -15,6 +15,7 @@ import com.autodiag.pro.data.MaintenanceRecordEntity
 import com.autodiag.pro.data.SensorMeasurementEntity
 import com.autodiag.pro.data.TripEntity
 import com.autodiag.pro.utils.Elm327Parser
+import com.autodiag.pro.utils.AdapterPowerManager
 import com.autodiag.pro.utils.ProfessionalDiagnosticsManager
 import com.autodiag.pro.utils.DtcType
 import com.autodiag.pro.utils.TripCalculator
@@ -66,6 +67,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as AutoDiagApp
     val db = app.database
     val connectivity = ConnectivityManager()
+    val adapterPowerManager = AdapterPowerManager(application)
 
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
@@ -280,6 +282,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (changed) {
                         _sensors.value = currentMap
                     }
+
+                    // Evaluate adapter power state & battery protection
+                    val curRpm = _sensors.value["010C"]?.rawValue?.toFloatOrNull() ?: 0f
+                    val curVolt = _sensors.value["ATRV"]?.rawValue?.toFloatOrNull() ?: _sensors.value["0142"]?.rawValue?.toFloatOrNull() ?: 12.6f
+                    adapterPowerManager.evaluateTelemetry(curRpm, curVolt, _connectionState.value == ConnectionState.VEHICLE_CONNECTED)
 
                 } catch (e: Exception) {
                     // Polling error handling
