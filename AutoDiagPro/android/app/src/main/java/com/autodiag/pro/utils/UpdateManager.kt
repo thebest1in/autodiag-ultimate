@@ -2,7 +2,6 @@ package com.autodiag.pro.utils
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInfo
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
@@ -62,43 +61,58 @@ class UpdateManager(private val context: Context) {
                 UpdateChannel.STABLE
             }
         }
-        set(channel) {
+        set(value) {
             val prefs = context.getSharedPreferences("autodiag_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putString("update_channel", channel.name).apply()
-        }
-
-    val currentVersionCode: Int
-        get() {
-            return try {
-                BuildConfig.VERSION_CODE
-            } catch (e: Exception) {
-                try {
-                    val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        pInfo.longVersionCode.toInt()
-                    } else {
-                        @Suppress("DEPRECATION")
-                        pInfo.versionCode
-                    }
-                } catch (_: Exception) {
-                    0
-                }
-            }
+            prefs.edit().putString("update_channel", value.name).apply()
         }
 
     val currentVersionName: String
-        get() {
-            return try {
-                BuildConfig.VERSION_NAME
-            } catch (e: Exception) {
-                try {
-                    val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                    pInfo.versionName ?: "Unknown"
-                } catch (_: Exception) {
-                    "Unknown"
+        get() = try {
+            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            pInfo.versionName ?: "8.5"
+        } catch (_: Exception) {
+            "8.5"
+        }
+
+    val currentVersionCode: Int
+        get() = try {
+            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pInfo.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                pInfo.versionCode
+            }
+        } catch (_: Exception) {
+            85
+        }
+
+    private fun openSecureHttpsConnection(urlStr: String): HttpURLConnection {
+        var currentUrl = urlStr
+        var redirects = 0
+        while (true) {
+            if (!currentUrl.lowercase().startsWith("https://")) {
+                throw SecurityException("Insecure URL destination: $currentUrl")
+            }
+            val url = URL(currentUrl)
+            val conn = url.openConnection() as HttpURLConnection
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 8000
+            conn.readTimeout = 8000
+            val status = conn.responseCode
+            if (status == HttpURLConnection.HTTP_MOVED_TEMP || status == HttpURLConnection.HTTP_MOVED_PERM || status == HttpURLConnection.HTTP_SEE_OTHER) {
+                val redirectUrl = conn.getHeaderField("Location")
+                if (redirectUrl != null) {
+                    redirects++
+                    if (redirects > 5) throw SecurityException("Too many redirects")
+                    currentUrl = redirectUrl
+                    conn.disconnect()
+                    continue
                 }
             }
+            return conn
         }
+    }
 
     suspend fun checkForUpdates() = withContext(Dispatchers.IO) {
         if (_updateState.value is UpdateState.Downloading || _updateState.value is UpdateState.Verifying) {
@@ -114,13 +128,7 @@ class UpdateManager(private val context: Context) {
 
         try {
             val apiUrl = "https://api.github.com/repos/thebest1in/autodiag-ultimate/releases"
-            val url = URL(apiUrl)
-            val connection = url.openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.setRequestProperty("Accept", "application/vnd.github.v3+json")
-            connection.connectTimeout = 8000
-            connection.readTimeout = 8000
-
+            val connection = openSecureHttpsConnection(apiUrl)
             val responseCode = connection.responseCode
             if (responseCode != 200) {
                 _updateState.value = UpdateState.Failed("Network error: HTTP $responseCode")
@@ -140,8 +148,6 @@ class UpdateManager(private val context: Context) {
             var verifiedReleaseCount = 0
             var totalReleasesEvaluated = 0
 
-            val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
-
             for (rIdx in 0 until releasesArray.length()) {
                 val releaseObj = releasesArray.getJSONObject(rIdx)
                 val isPrerelease = releaseObj.optBoolean("prerelease", false)
@@ -152,18 +158,18 @@ class UpdateManager(private val context: Context) {
 
                 totalReleasesEvaluated++
                 val assets = releaseObj.optJSONArray("assets") ?: continue
-                var apkUrl = ""
+                var fallbackApkUrl = ""
                 var manifestUrl = ""
                 var signatureUrl = ""
-                var apkSize = 0L
+                var fallbackApkSize = 0L
 
                 for (i in 0 until assets.length()) {
                     val asset = assets.getJSONObject(i)
                     val name = asset.optString("name", "").trim()
                     when (name) {
                         "app-release.apk" -> {
-                            apkUrl = asset.optString("browser_download_url", "")
-                            apkSize = asset.optLong("size", 0L)
+                            fallbackApkUrl = asset.optString("browser_download_url", "")
+                            fallbackApkSize = asset.optLong("size", 0L)
                         }
                         "update_manifest.json" -> {
                             manifestUrl = asset.optString("browser_download_url", "")
@@ -174,69 +180,45 @@ class UpdateManager(private val context: Context) {
                     }
                 }
 
-                if (apkUrl.isEmpty() || manifestUrl.isEmpty() || signatureUrl.isEmpty()) {
+                if (manifestUrl.isEmpty() || signatureUrl.isEmpty()) {
                     continue
                 }
 
                 try {
-                    val manifestConn = URL(manifestUrl).openConnection() as HttpURLConnection
-                    manifestConn.connectTimeout = 5000
-                    manifestConn.readTimeout = 5000
+                    val manifestConn = openSecureHttpsConnection(manifestUrl)
                     val manifestPayload = manifestConn.inputStream.bufferedReader().use { it.readText() }
 
-                    val sigConn = URL(signatureUrl).openConnection() as HttpURLConnection
-                    sigConn.connectTimeout = 5000
-                    sigConn.readTimeout = 5000
+                    val sigConn = openSecureHttpsConnection(signatureUrl)
                     val manifestSignature = sigConn.inputStream.bufferedReader().use { it.readText().trim() }
 
                     if (manifestSignature.isEmpty()) continue
 
-                    // 1. Verify cryptographic signature first
-                    val isVerified = ManifestVerifier.verify(manifestPayload, manifestSignature)
-                    if (!isVerified) continue
+                    // Connect ManifestVerifier.validateManifest directly
+                    val validation = ManifestVerifier.validateManifest(
+                        payload = manifestPayload,
+                        signatureBase64 = manifestSignature,
+                        expectedPackageName = "com.autodiag.pro",
+                        channel = channel
+                    )
 
-                    // 2. Only after cryptographic verification succeeds, parse and validate metadata
-                    val mJson = JSONObject(manifestPayload)
-                    
-                    // Require exact package identity
-                    val packageName = mJson.optString("packageName", "")
-                    if (packageName != "com.autodiag.pro") {
-                        continue
-                    }
-
-                    // Validate SHA-256 using full 64-character hexadecimal pattern
-                    val checksum = mJson.optString("sha256Checksum", "")
-                    if (!checksumRegex.matches(checksum)) {
-                        continue
-                    }
-
-                    val parsedVersionCode = mJson.optInt("versionCode", -1)
-                    val parsedVersionName = mJson.optString("versionName", "")
-                    if (parsedVersionCode <= 0 || parsedVersionName.isEmpty()) {
+                    if (!validation.isValid || validation.releaseInfo == null) {
                         continue
                     }
 
                     verifiedReleaseCount++
+                    val releaseInfo = validation.releaseInfo
 
-                    val manifestApkUrl = mJson.optString("apkUrl", "")
-                    val manifestApkSize = mJson.optLong("apkSize", 0L)
-                    val certFingerprint = mJson.optString("certFingerprint", "")
-                    val releaseNotes = mJson.optString("releaseNotes", releaseObj.optString("body", ""))
-                    val publishedAt = releaseObj.optString("published_at", "")
+                    val resolvedApkUrl = if (releaseInfo.apkUrl.isNotEmpty()) releaseInfo.apkUrl else fallbackApkUrl
+                    val resolvedApkSize = if (releaseInfo.apkSize > 0) releaseInfo.apkSize else fallbackApkSize
 
-                    if (parsedVersionCode > currentVersionCode) {
-                        val candidate = ReleaseInfo(
-                            versionName = parsedVersionName,
-                            versionCode = parsedVersionCode,
-                            releaseNotes = releaseNotes,
-                            apkUrl = if (manifestApkUrl.isNotEmpty()) manifestApkUrl else apkUrl,
-                            apkSize = if (manifestApkSize > 0) manifestApkSize else apkSize,
-                            publishedAt = publishedAt,
-                            sha256Checksum = checksum,
-                            signatureCertFingerprint = certFingerprint,
-                            manifestSignature = manifestSignature
+                    if (releaseInfo.versionCode > currentVersionCode) {
+                        val candidate = releaseInfo.copy(
+                            apkUrl = resolvedApkUrl,
+                            apkSize = resolvedApkSize,
+                            releaseNotes = releaseInfo.releaseNotes.ifEmpty { releaseObj.optString("body", "") },
+                            publishedAt = releaseObj.optString("published_at", "")
                         )
-                        if (latestEligibleRelease == null || parsedVersionCode > latestEligibleRelease.versionCode) {
+                        if (latestEligibleRelease == null || candidate.versionCode > latestEligibleRelease.versionCode) {
                             latestEligibleRelease = candidate
                         }
                     }
@@ -262,10 +244,17 @@ class UpdateManager(private val context: Context) {
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
+        // Use exact shared constants for the worker contract
         val data = Data.Builder()
-            .putString("APK_URL", release.apkUrl)
-            .putString("SHA256", release.sha256Checksum)
-            .putString("CERT_FINGERPRINT", release.signatureCertFingerprint)
+            .putString(UpdateDownloadWorker.KEY_APK_URL, release.apkUrl)
+            .putString(UpdateDownloadWorker.KEY_VERSION_NAME, release.versionName)
+            .putInt(UpdateDownloadWorker.KEY_VERSION_CODE, release.versionCode)
+            .putString(UpdateDownloadWorker.KEY_CHECKSUM, release.sha256Checksum)
+            .putString(UpdateDownloadWorker.KEY_SIGNATURE, release.manifestSignature)
+            .putLong(UpdateDownloadWorker.KEY_EXPECTED_SIZE, release.apkSize)
+            .putString(UpdateDownloadWorker.KEY_CERT_FINGERPRINT, release.signatureCertFingerprint)
+            .putString(UpdateDownloadWorker.KEY_PACKAGE_NAME, "com.autodiag.pro")
+            .putInt(UpdateDownloadWorker.KEY_CURRENT_VERSION_CODE, currentVersionCode)
             .build()
 
         val downloadRequest = OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
@@ -281,7 +270,6 @@ class UpdateManager(private val context: Context) {
             downloadRequest
         )
 
-        // Use monotonic timing for download speed and ETA calculations
         val startTimeNano = System.nanoTime()
         CoroutineScope(Dispatchers.Main).launch {
             while (true) {
@@ -290,7 +278,7 @@ class UpdateManager(private val context: Context) {
                 }
                 if (workInfo != null) {
                     val progress = workInfo.progress
-                    val progressFloat = progress.getFloat(UpdateDownloadWorker.PROGRESS, 0f)
+                    val progressFloat = progress.getFloat(UpdateDownloadWorker.KEY_PROGRESS, 0f)
                     val totalBytes = release.apkSize
                     val bytesRead = (progressFloat * totalBytes).toLong()
 
@@ -308,7 +296,9 @@ class UpdateManager(private val context: Context) {
                             )
                         }
                         WorkInfo.State.SUCCEEDED -> {
-                            val apkPath = workInfo.outputData.getString("APK_FILE_PATH")
+                            val apkPath = workInfo.outputData.getString(UpdateDownloadWorker.KEY_APK_FILE_PATH)
+                                ?: workInfo.outputData.getString(UpdateDownloadWorker.KEY_APK_PATH)
+                                ?: workInfo.outputData.getString(UpdateDownloadWorker.KEY_FILE_PATH)
                             if (apkPath != null) {
                                 val file = File(apkPath)
                                 if (file.exists()) {

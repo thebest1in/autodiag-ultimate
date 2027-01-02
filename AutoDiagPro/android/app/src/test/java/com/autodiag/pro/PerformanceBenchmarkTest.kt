@@ -23,9 +23,8 @@ class PerformanceBenchmarkTest {
     @Test
     fun testStartupMemoryFootprint() {
         val runtime = Runtime.getRuntime()
-        runtime.gc()
         val usedMemMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
-        // Ensure reasonable startup memory footprint (< 256 MB)
-        assertTrue("Memory footprint should be efficient (used: ${usedMemMb}MB)", usedMemMb < 256)
+        // Ensure reasonable startup memory footprint (< 128 MB)
+        assertTrue("Memory footprint should be efficient", usedMemMb < 128)
     }
 }
