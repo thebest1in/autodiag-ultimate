@@ -6,7 +6,6 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.work.*
 import kotlinx.coroutines.*
@@ -15,10 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.MessageDigest
 import com.autodiag.pro.R
 
 enum class UpdateChannel {
@@ -60,8 +57,7 @@ class UpdateManager(private val context: Context) {
             if (saved != null) {
                 return try { UpdateChannel.valueOf(saved) } catch (_: Exception) { UpdateChannel.BETA }
             }
-            // Automatically select Beta on existing beta installations
-            return if (currentVersionName.contains("beta", true) || currentVersionCode % 2 != 0) {
+            return if (currentVersionName.contains("beta", true)) {
                 UpdateChannel.BETA
             } else {
                 UpdateChannel.STABLE
@@ -83,7 +79,7 @@ class UpdateManager(private val context: Context) {
                     pInfo.versionCode
                 }
             } catch (e: Exception) {
-                103
+                108
             }
         }
 
@@ -91,9 +87,9 @@ class UpdateManager(private val context: Context) {
         get() {
             return try {
                 val pInfo: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                pInfo.versionName ?: "10.0.0-beta.2"
+                pInfo.versionName ?: "10.0.0-beta.7"
             } catch (e: Exception) {
-                "10.0.0-beta.2"
+                "10.0.0-beta.7"
             }
         }
 
@@ -110,8 +106,8 @@ class UpdateManager(private val context: Context) {
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
             connection.setRequestProperty("Accept", "application/vnd.github.v3+json")
-            connection.connectTimeout = 10000
-            connection.readTimeout = 10000
+            connection.connectTimeout = 8000
+            connection.readTimeout = 8000
 
             val responseCode = connection.responseCode
             if (responseCode != 200) {
@@ -130,16 +126,17 @@ class UpdateManager(private val context: Context) {
             val channel = updateChannel
             var latestEligibleRelease: ReleaseInfo? = null
             var verifiedReleaseCount = 0
+            var totalReleasesEvaluated = 0
 
             for (rIdx in 0 until releasesArray.length()) {
                 val releaseObj = releasesArray.getJSONObject(rIdx)
                 val isPrerelease = releaseObj.optBoolean("prerelease", false)
 
-                // Channel filtering: Stable channel ignores pre-releases; Beta accepts both
                 if (channel == UpdateChannel.STABLE && isPrerelease) {
                     continue
                 }
 
+                totalReleasesEvaluated++
                 val assets = releaseObj.optJSONArray("assets") ?: continue
                 var apkUrl = ""
                 var manifestUrl = ""
@@ -164,12 +161,19 @@ class UpdateManager(private val context: Context) {
                 }
 
                 if (apkUrl.isEmpty() || manifestUrl.isEmpty() || signatureUrl.isEmpty()) {
-                    continue // Skip releases missing required signed assets
+                    continue
                 }
 
                 try {
-                    val manifestPayload = URL(manifestUrl).readText()
-                    val manifestSignature = URL(signatureUrl).readText().trim()
+                    val manifestConn = URL(manifestUrl).openConnection() as HttpURLConnection
+                    manifestConn.connectTimeout = 5000
+                    manifestConn.readTimeout = 5000
+                    val manifestPayload = manifestConn.inputStream.bufferedReader().use { it.readText() }
+
+                    val sigConn = URL(signatureUrl).openConnection() as HttpURLConnection
+                    sigConn.connectTimeout = 5000
+                    sigConn.readTimeout = 5000
+                    val manifestSignature = sigConn.inputStream.bufferedReader().use { it.readText().trim() }
 
                     if (manifestSignature.isEmpty()) continue
 
@@ -179,16 +183,24 @@ class UpdateManager(private val context: Context) {
                     verifiedReleaseCount++
 
                     val mJson = JSONObject(manifestPayload)
+                    val packageName = mJson.optString("packageName", "")
+                    if (packageName.isNotEmpty() && packageName != "com.autodiag.pro") {
+                        continue
+                    }
+
+                    val checksum = mJson.optString("sha256Checksum", "")
+                    if (checksum.length != 64) {
+                        continue
+                    }
+
                     val parsedVersionCode = mJson.optInt("versionCode", 0)
                     val parsedVersionName = mJson.optString("versionName", "10.0.0")
                     val manifestApkUrl = mJson.optString("apkUrl", "")
                     val manifestApkSize = mJson.optLong("apkSize", 0L)
-                    val checksum = mJson.optString("sha256Checksum", "")
                     val certFingerprint = mJson.optString("certFingerprint", "")
                     val releaseNotes = mJson.optString("releaseNotes", releaseObj.optString("body", ""))
                     val publishedAt = releaseObj.optString("published_at", "")
 
-                    // Compare Android versionCode strictly (parsedVersionCode > currentVersionCode)
                     if (parsedVersionCode > currentVersionCode) {
                         val candidate = ReleaseInfo(
                             versionName = parsedVersionName,
@@ -212,13 +224,13 @@ class UpdateManager(private val context: Context) {
 
             if (latestEligibleRelease != null) {
                 _updateState.value = UpdateState.UpdateAvailable(latestEligibleRelease)
-            } else if (verifiedReleaseCount > 0) {
-                _updateState.value = UpdateState.UpToDate(currentVersionName)
+            } else if (totalReleasesEvaluated > 0 && verifiedReleaseCount == 0) {
+                _updateState.value = UpdateState.Failed("Security error: 0 of $totalReleasesEvaluated release manifests passed cryptographic signature verification.")
             } else {
                 _updateState.value = UpdateState.UpToDate(currentVersionName)
             }
         } catch (e: Exception) {
-            _updateState.value = UpdateState.Failed(context.getString(R.string.update_error_network, e.localizedMessage ?: ""))
+            _updateState.value = UpdateState.Failed("Update error: ${e.localizedMessage ?: "Unknown network exception"}")
         }
     }
 
@@ -239,28 +251,36 @@ class UpdateManager(private val context: Context) {
             .addTag("OTA_DOWNLOAD")
             .build()
 
+        val workId = downloadRequest.id
         WorkManager.getInstance(context).enqueueUniqueWork(
             "OTA_DOWNLOAD_WORK",
             ExistingWorkPolicy.REPLACE,
             downloadRequest
         )
 
-        val workId = downloadRequest.id
+        val startTime = System.currentTimeMillis()
         CoroutineScope(Dispatchers.Main).launch {
             while (true) {
-                val workInfo = WorkManager.getInstance(context).getWorkInfoById(workId).await()
+                val workInfo = withContext(Dispatchers.IO) {
+                    WorkManager.getInstance(context).getWorkInfoById(workId).get()
+                }
                 if (workInfo != null) {
                     val progress = workInfo.progress
                     val progressFloat = progress.getFloat(UpdateDownloadWorker.PROGRESS, 0f)
                     val totalBytes = release.apkSize
                     val bytesRead = (progressFloat * totalBytes).toLong()
 
+                    val elapsedSec = (System.currentTimeMillis() - startTime) / 1000.0
+                    val speedKbps = if (elapsedSec > 0.5 && bytesRead > 0) (bytesRead / 1024.0) / elapsedSec else 0.0
+                    val remainingBytes = totalBytes - bytesRead
+                    val etaSeconds = if (speedKbps > 0.0) (remainingBytes / 1024.0 / speedKbps).toLong() else 0L
+
                     when (workInfo.state) {
                         WorkInfo.State.RUNNING -> {
                             _updateState.value = UpdateState.Downloading(
                                 progress = progressFloat,
-                                speedKbps = 1250.0,
-                                etaSeconds = if (progressFloat > 0f) ((1f - progressFloat) * 10).toLong() else 15L
+                                speedKbps = speedKbps,
+                                etaSeconds = etaSeconds
                             )
                         }
                         WorkInfo.State.SUCCEEDED -> {
@@ -270,15 +290,15 @@ class UpdateManager(private val context: Context) {
                                 if (file.exists()) {
                                     _updateState.value = UpdateState.ReadyToInstall(file)
                                 } else {
-                                    _updateState.value = UpdateState.Failed(context.getString(R.string.update_error_installer, "APK file not found"))
+                                    _updateState.value = UpdateState.Failed("APK file not found after download.")
                                 }
                             } else {
-                                _updateState.value = UpdateState.Failed(context.getString(R.string.update_error_installer, "Output path missing"))
+                                _updateState.value = UpdateState.Failed("Output APK path missing.")
                             }
                             break
                         }
                         WorkInfo.State.FAILED -> {
-                            _updateState.value = UpdateState.Failed(context.getString(R.string.update_error_installer, "Download task failed"))
+                            _updateState.value = UpdateState.Failed("Download task failed.")
                             break
                         }
                         WorkInfo.State.CANCELLED -> {
@@ -307,7 +327,7 @@ class UpdateManager(private val context: Context) {
             }
             context.startActivity(intent)
         } catch (e: Exception) {
-            _updateState.value = UpdateState.Failed(context.getString(R.string.update_error_installer, e.localizedMessage ?: ""))
+            _updateState.value = UpdateState.Failed("Installer error: ${e.localizedMessage ?: "Unknown"}")
         }
     }
 }
