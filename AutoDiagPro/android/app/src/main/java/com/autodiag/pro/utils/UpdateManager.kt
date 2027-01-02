@@ -266,7 +266,7 @@ class UpdateManager(private val context: Context) {
         val workId = downloadRequest.id
         WorkManager.getInstance(context).enqueueUniqueWork(
             "OTA_DOWNLOAD_WORK",
-            ExistingWorkPolicy.REPLACE,
+            ExistingWorkPolicy.KEEP,
             downloadRequest
         )
 
@@ -281,12 +281,19 @@ class UpdateManager(private val context: Context) {
                     // Standardize progress as a fraction between 0 and 1
                     val progressFloat = progress.getFloat(UpdateDownloadWorker.KEY_PROGRESS, 0f).coerceIn(0f, 1f)
                     val totalBytes = release.apkSize
-                    val bytesRead = (progressFloat * totalBytes).toLong()
+                    val downloadedBytes = progress.getLong(UpdateDownloadWorker.KEY_DOWNLOADED_BYTES, -1L)
+                    val workerSpeed = progress.getDouble(UpdateDownloadWorker.KEY_SPEED_KBPS, -1.0)
+                    val workerEta = progress.getLong(UpdateDownloadWorker.KEY_ETA_SECONDS, -1L)
 
-                    val elapsedSec = (System.nanoTime() - startTimeNano) / 1_000_000_000.0
-                    val speedKbps = if (elapsedSec > 0.5 && bytesRead > 0) (bytesRead / 1024.0) / elapsedSec else 0.0
+                    val bytesRead = if (downloadedBytes >= 0) downloadedBytes else (progressFloat * totalBytes).toLong()
+                    val speedKbps = if (workerSpeed >= 0.0) workerSpeed else {
+                        val elapsedSec = (System.nanoTime() - startTimeNano) / 1_000_000_000.0
+                        if (elapsedSec > 0.5 && bytesRead > 0) (bytesRead / 1024.0) / elapsedSec else 0.0
+                    }
                     val remainingBytes = totalBytes - bytesRead
-                    val etaSeconds = if (speedKbps > 0.0) (remainingBytes / 1024.0 / speedKbps).toLong() else 0L
+                    val etaSeconds = if (workerEta >= 0L) workerEta else {
+                        if (speedKbps > 0.0) (remainingBytes / 1024.0 / speedKbps).toLong() else 0L
+                    }
 
                     when (workInfo.state) {
                         WorkInfo.State.RUNNING -> {
