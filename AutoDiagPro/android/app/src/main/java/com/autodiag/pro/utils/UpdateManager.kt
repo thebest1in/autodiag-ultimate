@@ -141,7 +141,7 @@ open class UpdateManager(private val context: Context) {
             val releasesArray = JSONArray(responseJson)
 
             if (releasesArray.length() == 0) {
-                _updateState.value = UpdateState.UpToDate(currentVersionName)
+                _updateState.value = UpdateState.Failed("No releases available")
                 return@withContext
             }
 

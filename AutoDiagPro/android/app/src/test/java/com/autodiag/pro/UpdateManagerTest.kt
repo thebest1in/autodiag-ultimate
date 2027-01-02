@@ -249,6 +249,22 @@ class UpdateManagerTest {
     }
 
     @Test
+    fun testEmptyReleaseListReturnsFailedNoEligibleRelease() {
+        testMockResponses = mapOf("https://api.github.com/repos/thebest1in/autodiag-ultimate/releases" to "[]")
+        testMockResponseCodes = mapOf("https://api.github.com/repos/thebest1in/autodiag-ultimate/releases" to 200)
+        testCurrentVersionCode = 100
+
+        val context = StubContext(RuntimeEnvironment.getApplication())
+        val manager = TestUpdateManager(context)
+        runBlocking {
+            manager.checkForUpdates()
+        }
+        val state = manager.updateState.value
+        assertTrue(state is UpdateState.Failed)
+        assertTrue((state as UpdateState.Failed).reason.contains("No releases available"))
+    }
+
+    @Test
     fun testStartDownloadAndCancellationTransition() {
         val app = RuntimeEnvironment.getApplication()
         try {
