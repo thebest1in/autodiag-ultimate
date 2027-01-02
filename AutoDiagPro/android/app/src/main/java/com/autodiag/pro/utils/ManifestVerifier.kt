@@ -52,16 +52,32 @@ object ManifestVerifier {
 
     fun isAuthorizedInitialReleaseUrl(urlStr: String): Boolean {
         return try {
+            val lower = urlStr.lowercase()
+            if (lower.contains("..") || lower.contains("%2e") || lower.contains("/./") || lower.contains("/../") || lower.contains("..\\")) {
+                return false
+            }
+
             val uri = java.net.URI(urlStr)
             if (uri.scheme?.lowercase() != "https") return false
-            if (uri.userInfo != null && uri.userInfo.isNotEmpty()) return false
+            if (!uri.rawUserInfo.isNullOrEmpty() || (uri.userInfo != null && uri.userInfo.isNotEmpty())) return false
+            val authority = uri.rawAuthority ?: uri.authority ?: return false
+            if (authority.contains("@")) return false
+
             val host = uri.host?.lowercase() ?: return false
             if (host != "github.com") return false
             if (uri.port != -1 && uri.port != 443) return false
-            val path = uri.path?.lowercase() ?: return false
+
+            val path = uri.path ?: return false
+            val lowerPath = path.lowercase()
             val expectedBasePath = "/thebest1in/autodiag-ultimate/releases/download/"
-            if (!path.startsWith(expectedBasePath)) return false
-            if (!path.endsWith(".apk")) return false
+            if (!lowerPath.startsWith(expectedBasePath)) return false
+            if (!lowerPath.endsWith(".apk")) return false
+
+            val segments = path.split("/")
+            if (segments.any { it == "." || it == ".." || it.contains("%2e") || it.contains("..") }) {
+                return false
+            }
+
             true
         } catch (_: Exception) {
             false
@@ -102,18 +118,14 @@ object ManifestVerifier {
                         sb.append(hex.toInt(16).toChar())
                         i += 6
                         continue
-                    } catch (_: Exception) {
-                        // fallback
-                    }
+                    } catch (_: Exception) {}
                 } else if (next == '\\' && i + 6 < s.length && s[i + 2] == 'u') {
                     try {
                         val hex = s.substring(i + 3, i + 7)
                         sb.append(hex.toInt(16).toChar())
                         i += 7
                         continue
-                    } catch (_: Exception) {
-                        // fallback
-                    }
+                    } catch (_: Exception) {}
                 }
                 sb.append(next)
                 i += 2
@@ -125,15 +137,91 @@ object ManifestVerifier {
         return sb.toString()
     }
 
-    private fun detectDuplicateKeys(payload: String): String? {
-        val keyRegex = Regex("\"((?:\\\\.|[^\"])*)\"\\s*:")
-        val seenKeys = mutableSetOf<String>()
-        for (match in keyRegex.findAll(payload)) {
-            val rawKey = match.groupValues[1]
-            val normalizedKey = unescapeJsonString(rawKey)
-            if (!seenKeys.add(normalizedKey)) {
-                return normalizedKey
+    private fun checkStructuralDuplicateKeys(payload: String): String? {
+        // Ensure JSON is well-formed using Kotlinx serialization proven parser capability
+        try {
+            Json.parseToJsonElement(payload)
+        } catch (e: Exception) {
+            throw IllegalArgumentException("Malformed JSON: ${e.localizedMessage}")
+        }
+
+        // Structural object scope scanner correctly distinguishing keys from values and handling nested scopes
+        val objectKeySets = mutableListOf<MutableSet<String>>()
+        objectKeySets.add(mutableSetOf())
+
+        var i = 0
+        val len = payload.length
+        var inString = false
+        var escaping = false
+        val sb = StringBuilder()
+
+        val isObjectScope = mutableListOf(false)
+        val expectingKey = mutableListOf(false)
+
+        while (i < len) {
+            val c = payload[i]
+            if (inString) {
+                if (escaping) {
+                    sb.append(c)
+                    escaping = false
+                } else if (c == '\\') {
+                    escaping = true
+                    sb.append(c)
+                } else if (c == '"') {
+                    inString = false
+                    val rawKey = sb.toString()
+                    val unescapedKey = unescapeJsonString(rawKey)
+                    if (isObjectScope.last() && expectingKey.last()) {
+                        val currentSet = objectKeySets.last()
+                        if (!currentSet.add(unescapedKey)) {
+                            return unescapedKey
+                        }
+                        expectingKey[expectingKey.size - 1] = false
+                    }
+                } else {
+                    sb.append(c)
+                }
+            } else {
+                when (c) {
+                    '"' -> {
+                        inString = true
+                        sb.setLength(0)
+                    }
+                    '{' -> {
+                        isObjectScope.add(true)
+                        expectingKey.add(true)
+                        objectKeySets.add(mutableSetOf())
+                    }
+                    '}' -> {
+                        if (isObjectScope.isNotEmpty()) {
+                            isObjectScope.removeAt(isObjectScope.size - 1)
+                            expectingKey.removeAt(expectingKey.size - 1)
+                            objectKeySets.removeAt(objectKeySets.size - 1)
+                        }
+                    }
+                    '[' -> {
+                        isObjectScope.add(false)
+                        expectingKey.add(false)
+                        objectKeySets.add(mutableSetOf())
+                    }
+                    ']' -> {
+                        if (isObjectScope.isNotEmpty()) {
+                            isObjectScope.removeAt(isObjectScope.size - 1)
+                            expectingKey.removeAt(expectingKey.size - 1)
+                            objectKeySets.removeAt(objectKeySets.size - 1)
+                        }
+                    }
+                    ':' -> {
+                        // After colon comes value
+                    }
+                    ',' -> {
+                        if (isObjectScope.isNotEmpty() && isObjectScope.last()) {
+                            expectingKey[expectingKey.size - 1] = true
+                        }
+                    }
+                }
             }
+            i++
         }
         return null
     }
@@ -151,8 +239,12 @@ object ManifestVerifier {
                 return ManifestValidationResult(false, "Invalid cryptographic signature")
             }
 
-            // 2. Structural duplicate-key detection (including escaped keys)
-            val duplicateKey = detectDuplicateKeys(payload)
+            // 2. Structural duplicate-key detection (proven parser + structural scope scanner)
+            val duplicateKey = try {
+                checkStructuralDuplicateKeys(payload)
+            } catch (e: Exception) {
+                return ManifestValidationResult(false, "Malformed JSON: ${e.localizedMessage}")
+            }
             if (duplicateKey != null) {
                 return ManifestValidationResult(false, "Duplicate field detected: $duplicateKey")
             }

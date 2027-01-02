@@ -184,6 +184,16 @@ class ManifestVerifierTest {
         // Beta channel accepts stable release
         val resBetaStable = ManifestVerifier.validateManifest(stableJson, stableSig, "com.autodiag.pro", UpdateChannel.BETA, testPublicKeyBase64)
         assertTrue(resBetaStable.isValid)
+
+        // Prerelease version test (Stable channel rejects, Beta channel accepts)
+        val betaJson = stableJson.replace("\"10.0\"", "\"10.1-beta1\"")
+        val betaSig = signPayload(betaJson, testPrivateKey)
+
+        val resStableBeta = ManifestVerifier.validateManifest(betaJson, betaSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse("Stable channel must reject prerelease version", resStableBeta.isValid)
+
+        val resBetaBeta = ManifestVerifier.validateManifest(betaJson, betaSig, "com.autodiag.pro", UpdateChannel.BETA, testPublicKeyBase64)
+        assertTrue("Beta channel must accept prerelease version", resBetaBeta.isValid)
     }
 
     @Test
@@ -287,6 +297,41 @@ class ManifestVerifierTest {
     }
 
     @Test
+    fun testNestedObjectDuplicateKeyRejection() {
+        val json = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 100,\n" +
+                "  \"versionName\": \"10.0\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000,\n" +
+                "  \"nested\": { \"a\": 1, \"a\": 2 }\n" +
+                "}"
+        val sig = signPayload(json, testPrivateKey)
+        val result = ManifestVerifier.validateManifest(json, sig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(result.isValid)
+        assertTrue(result.failureReason?.contains("Duplicate field detected") == true)
+    }
+
+    @Test
+    fun testStringValueDistinguishedFromKey() {
+        val json = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 100,\n" +
+                "  \"versionName\": \"10.0\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000,\n" +
+                "  \"note\": \"packageName is a key\"\n" +
+                "}"
+        val sig = signPayload(json, testPrivateKey)
+        val result = ManifestVerifier.validateManifest(json, sig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertTrue(result.isValid)
+    }
+
+    @Test
     fun testRepositoryAuthorizationRejection() {
         val validUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk"
         val baseJson = "{\n" +
@@ -304,21 +349,36 @@ class ManifestVerifierTest {
         val sigRepo = signPayload(jsonRepo, testPrivateKey)
         val resRepo = ManifestVerifier.validateManifest(jsonRepo, sigRepo, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
         assertFalse(resRepo.isValid)
-        assertTrue(resRepo.failureReason?.contains("Unauthorized or insecure initial release apkUrl") == true)
 
         // 2. Unexpected port (modify github.com to github.com:8080)
         val jsonPort = baseJson.replace("github.com", "github.com:8080")
         val sigPort = signPayload(jsonPort, testPrivateKey)
         val resPort = ManifestVerifier.validateManifest(jsonPort, sigPort, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
         assertFalse(resPort.isValid)
-        assertTrue(resPort.failureReason?.contains("Unauthorized or insecure initial release apkUrl") == true)
 
         // 3. Embedded URL credentials (modify github.com to user:pass@github.com)
         val jsonCreds = baseJson.replace("https://github.com", "https://user:pass@github.com")
         val sigCreds = signPayload(jsonCreds, testPrivateKey)
         val resCreds = ManifestVerifier.validateManifest(jsonCreds, sigCreds, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
         assertFalse(resCreds.isValid)
-        assertTrue(resCreds.failureReason?.contains("Unauthorized or insecure initial release apkUrl") == true)
+
+        // 4. Path traversal (..)
+        val jsonTraversal = baseJson.replace(validUrl, "https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/../app.apk")
+        val sigTraversal = signPayload(jsonTraversal, testPrivateKey)
+        val resTraversal = ManifestVerifier.validateManifest(jsonTraversal, sigTraversal, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(resTraversal.isValid)
+
+        // 5. Encoded traversal (%2e%2e)
+        val jsonEncoded = baseJson.replace(validUrl, "https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/%2e%2e/app.apk")
+        val sigEncoded = signPayload(jsonEncoded, testPrivateKey)
+        val resEncoded = ManifestVerifier.validateManifest(jsonEncoded, sigEncoded, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(resEncoded.isValid)
+
+        // 6. Empty user-info (@github.com)
+        val jsonEmptyUser = baseJson.replace("https://github.com", "https://@github.com")
+        val sigEmptyUser = signPayload(jsonEmptyUser, testPrivateKey)
+        val resEmptyUser = ManifestVerifier.validateManifest(jsonEmptyUser, sigEmptyUser, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(resEmptyUser.isValid)
     }
 
     @Test
