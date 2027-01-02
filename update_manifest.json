@@ -1,11 +1,11 @@
 {
-  "versionName": "9.1.1",
-  "versionCode": 101,
+  "versionName": "10.0.0-beta.7",
+  "versionCode": 108,
   "packageName": "com.autodiag.pro",
-  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v9.1.1/app-release.apk",
+  "apkUrl": "https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0.0-beta.7/app-release.apk",
   "apkSize": 11704639,
-  "sha256Checksum": "570cb3a68ca7c8f2c7f1bc355cb2b150cba39dcb2ea0a002509d1fdc9fa90855",
+  "sha256Checksum": "034a53526c3062068e8dc5b37bd28f2a189b4ceb416f866e1a441ad05155f39a",
   "certFingerprint": "A5:8E:B9:3E:E1:FC:9B:02:DF:7C:2C:20:D1:EC:55:61:F4:6A:4A:84:49:8C:97:41:A2:16:76:FC:48:A8:25:03",
-  "publishedAt": "2027-01-01T23:00:00Z",
-  "releaseNotes": "AutoDiag Pro Ultimate v9.1.1 (versionCode 101) \u2014 Critical Startup Hotfix & Premium Live Driving Dashboard: Fixed critical startup freeze on physical POCO X6 Pro by adding missing Room MIGRATION_5_6 path and ensuring fully asynchronous initialization. Built premium automotive digital instrument cluster with customizable Sport, Diagnostic, Eco, GPS, and Custom profiles, real-time gauges, dual GPS + OBD-II live trip monitoring, real-time scrolling charts, robust localization (English, French, Arabic RTL), and zero-trust signed OTA manifest."
+  "publishedAt": "2027-01-02T18:00:00Z",
+  "releaseNotes": "AutoDiag Pro Ultimate v10.0.0-beta.7 (versionCode 108) — Source Traceability & Complete Functional Release: Full Git commit traceability, free-form dashboard canvas with geometry unit tests (DashboardGeometryTest), battery protection adapter lifecycle management, vehicle inclination monitoring, advanced sensor smoothing, robust Citroën Berlingo 2017 1.6 HDi diagnostics, and signed OTA update channels."
 }
