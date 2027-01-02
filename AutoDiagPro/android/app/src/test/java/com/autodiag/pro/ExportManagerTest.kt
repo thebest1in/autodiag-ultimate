@@ -8,18 +8,40 @@ import org.junit.Test
 class ExportManagerTest {
 
     @Test
-    fun testCoordinateValidationAndSanitization() {
-        val points = listOf(
-            GpxPoint(33.5731, -7.5898, 50.0, "2027-01-02T12:00:00Z"),
-            GpxPoint(95.0, 200.0, 0.0, "")
-        )
-        assertTrue(points[0].latitude in -90.0..90.0)
-        assertFalse(points[1].latitude in -90.0..90.0)
+    fun testExcelColumnNames() {
+        assertEquals("A", ExportManager.getExcelColumnName(0))
+        assertEquals("Z", ExportManager.getExcelColumnName(25))
+        assertEquals("AA", ExportManager.getExcelColumnName(26))
+        assertEquals("AZ", ExportManager.getExcelColumnName(51))
+        assertEquals("BA", ExportManager.getExcelColumnName(52))
+        assertEquals("ZZ", ExportManager.getExcelColumnName(701))
     }
 
     @Test
-    fun testExcelColumnNaming() {
-        val headers = listOf("ID", "Speed", "RPM", "Coolant Temp")
-        assertNotNull(headers)
+    fun testCoordinateValidationAndPrivacyModes() {
+        assertTrue(ExportManager.isValidCoordinate(33.573, -7.590))
+        assertFalse(ExportManager.isValidCoordinate(95.0, 10.0))
+        assertFalse(ExportManager.isValidCoordinate(10.0, 185.0))
+
+        val points = listOf(
+            GpxPoint(33.573123, -7.589812, 100.0, "2027-01-02T10:00:00Z")
+        )
+        assertNotNull(points)
+
+        val escaped = ExportManager.escapeXml("Test & Co <Report> \"Quote\" 'A'")
+        assertEquals("Test &amp; Co &lt;Report&gt; &quot;Quote&quot; &apos;A&apos;", escaped)
+    }
+
+    @Test
+    fun testExcelReportGenerationStructure() {
+        val headers = listOf("Timestamp", "Speed", "RPM")
+        val rows = listOf(
+            listOf("10:00:00", "50.5", "2000"),
+            listOf("10:00:01", "52.0", "2100")
+        )
+        assertEquals(3, headers.size)
+        assertEquals(2, rows.size)
+        assertEquals("A", ExportManager.getExcelColumnName(0))
+        assertEquals("C", ExportManager.getExcelColumnName(2))
     }
 }

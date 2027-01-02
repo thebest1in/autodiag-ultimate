@@ -19,6 +19,12 @@ data class GpxPoint(
     val timestamp: String = ""
 )
 
+enum class LocationPrivacyMode {
+    EXACT,
+    APPROXIMATE, // Rounded to 3 decimal places (~100m precision)
+    REDACTED     // Masked / zeroed out
+}
+
 object ExportManager {
 
     private fun sanitizeCsvField(field: String): String {
@@ -29,7 +35,7 @@ object ExportManager {
         return "\"$sanitized\""
     }
 
-    private fun escapeXml(input: String): String {
+    fun escapeXml(input: String): String {
         return input.replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
@@ -37,11 +43,11 @@ object ExportManager {
             .replace("'", "&apos;")
     }
 
-    private fun isValidCoordinate(lat: Double, lon: Double): Boolean {
+    fun isValidCoordinate(lat: Double, lon: Double): Boolean {
         return lat in -90.0..90.0 && lon in -180.0..180.0
     }
 
-    private fun getExcelColumnName(colIndex: Int): String {
+    fun getExcelColumnName(colIndex: Int): String {
         var n = colIndex
         var sb = ""
         while (n >= 0) {
@@ -72,7 +78,12 @@ object ExportManager {
         return file
     }
 
-    fun generateGpxExport(context: Context, filename: String, points: List<GpxPoint>, anonymize: Boolean = false): File {
+    fun generateGpxExport(
+        context: Context,
+        filename: String,
+        points: List<GpxPoint>,
+        privacyMode: LocationPrivacyMode = LocationPrivacyMode.APPROXIMATE
+    ): File {
         val safeFilename = filename.replace("..", "").replace("/", "_")
         val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), safeFilename)
         
@@ -82,12 +93,18 @@ object ExportManager {
             writer.append("  <trk>\n    <name>${escapeXml(safeFilename)}</name>\n    <trkseg>\n")
             for (pt in points) {
                 if (!isValidCoordinate(pt.latitude, pt.longitude)) continue
-                // Apply location privacy offset if anonymized (e.g. truncate or shift start/end)
-                val lat = if (anonymize) String.format(java.util.Locale.US, "%.3f", pt.latitude) else pt.latitude.toString()
-                val lon = if (anonymize) String.format(java.util.Locale.US, "%.3f", pt.longitude) else pt.longitude.toString()
+                
+                val (lat, lon) = when (privacyMode) {
+                    LocationPrivacyMode.EXACT -> Pair(pt.latitude.toString(), pt.longitude.toString())
+                    LocationPrivacyMode.APPROXIMATE -> Pair(
+                        String.format(java.util.Locale.US, "%.3f", pt.latitude),
+                        String.format(java.util.Locale.US, "%.3f", pt.longitude)
+                    )
+                    LocationPrivacyMode.REDACTED -> Pair("0.000", "0.000")
+                }
                 
                 writer.append("      <trkpt lat=\"$lat\" lon=\"$lon\">\n")
-                if (pt.elevation != 0.0) {
+                if (privacyMode != LocationPrivacyMode.REDACTED && pt.elevation != 0.0) {
                     writer.append("        <ele>${pt.elevation}</ele>\n")
                 }
                 if (pt.timestamp.isNotEmpty()) {
@@ -100,7 +117,12 @@ object ExportManager {
         return file
     }
 
-    fun generateKmlExport(context: Context, filename: String, points: List<GpxPoint>, anonymize: Boolean = false): File {
+    fun generateKmlExport(
+        context: Context,
+        filename: String,
+        points: List<GpxPoint>,
+        privacyMode: LocationPrivacyMode = LocationPrivacyMode.APPROXIMATE
+    ): File {
         val safeFilename = filename.replace("..", "").replace("/", "_")
         val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), safeFilename)
 
@@ -111,9 +133,16 @@ object ExportManager {
             writer.append("      <LineString>\n        <coordinates>\n")
             for (pt in points) {
                 if (!isValidCoordinate(pt.latitude, pt.longitude)) continue
-                val lat = if (anonymize) String.format(java.util.Locale.US, "%.3f", pt.latitude) else pt.latitude.toString()
-                val lon = if (anonymize) String.format(java.util.Locale.US, "%.3f", pt.longitude) else pt.longitude.toString()
-                writer.append("          $lon,$lat,${pt.elevation}\n")
+                val (lat, lon) = when (privacyMode) {
+                    LocationPrivacyMode.EXACT -> Pair(pt.latitude.toString(), pt.longitude.toString())
+                    LocationPrivacyMode.APPROXIMATE -> Pair(
+                        String.format(java.util.Locale.US, "%.3f", pt.latitude),
+                        String.format(java.util.Locale.US, "%.3f", pt.longitude)
+                    )
+                    LocationPrivacyMode.REDACTED -> Pair("0.000", "0.000")
+                }
+                val ele = if (privacyMode == LocationPrivacyMode.REDACTED) 0.0 else pt.elevation
+                writer.append("          $lon,$lat,$ele\n")
             }
             writer.append("        </coordinates>\n      </LineString>\n    </Placemark>\n  </Document>\n</kml>\n")
         }
@@ -125,9 +154,12 @@ object ExportManager {
         val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), safeFilename)
 
         val pdfDocument = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create() // A4 size
-        val page = pdfDocument.startPage(pageInfo)
-        val canvas: Canvas = page.canvas
+        val pageWidth = 595
+        val pageHeight = 842 // A4 dimensions
+        val margin = 50f
+        val printableWidth = pageWidth - (2 * margin)
+        val printableHeight = pageHeight - (2 * margin)
+
         val paint = Paint().apply {
             textSize = 12f
             isAntiAlias = true
@@ -141,17 +173,51 @@ object ExportManager {
             color = android.graphics.Color.BLUE
         }
 
-        var yPos = 50f
-        canvas.drawText(title, 50f, yPos, titlePaint)
+        var pageNumber = 1
+        var pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+        var page = pdfDocument.startPage(pageInfo)
+        var canvas: Canvas = page.canvas
+
+        var yPos = margin + 20f
+        canvas.drawText(title, margin, yPos, titlePaint)
         yPos += 30f
 
         for (line in contentLines) {
-            if (yPos > 780f) {
-                // If page exceeds A4, we could add pages, but for report summaries single/multi page handling:
-                // For simplicity in this report generator, draw within bounds or wrap
+            // Check vertical bounds (pagination)
+            if (yPos > pageHeight - margin) {
+                pdfDocument.finishPage(page)
+                pageNumber++
+                pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+                page = pdfDocument.startPage(pageInfo)
+                canvas = page.canvas
+                yPos = margin + 20f
             }
-            canvas.drawText(line, 50f, yPos, paint)
-            yPos += 20f
+
+            // Word wrapping / line splitting to fit printable width
+            val words = line.split(" ")
+            var currentLine = ""
+            for (word in words) {
+                val testLine = if (currentLine.isEmpty()) word else "$currentLine $word"
+                if (paint.measureText(testLine) > printableWidth) {
+                    canvas.drawText(currentLine, margin, yPos, paint)
+                    yPos += 20f
+                    currentLine = word
+                    if (yPos > pageHeight - margin) {
+                        pdfDocument.finishPage(page)
+                        pageNumber++
+                        pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+                        page = pdfDocument.startPage(pageInfo)
+                        canvas = page.canvas
+                        yPos = margin + 20f
+                    }
+                } else {
+                    currentLine = testLine
+                }
+            }
+            if (currentLine.isNotEmpty()) {
+                canvas.drawText(currentLine, margin, yPos, paint)
+                yPos += 20f
+            }
         }
 
         pdfDocument.finishPage(page)

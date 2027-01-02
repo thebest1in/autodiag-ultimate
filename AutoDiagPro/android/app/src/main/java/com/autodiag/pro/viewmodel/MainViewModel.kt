@@ -283,10 +283,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         _sensors.value = currentMap
                     }
 
-                    // Evaluate adapter power state & battery protection
-                    val curRpm = _sensors.value["010C"]?.rawValue?.toFloatOrNull() ?: 0f
-                    val curVolt = _sensors.value["ATRV"]?.rawValue?.toFloatOrNull() ?: _sensors.value["0142"]?.rawValue?.toFloatOrNull() ?: 12.6f
-                    adapterPowerManager.evaluateTelemetry(curRpm, curVolt, _connectionState.value == ConnectionState.VEHICLE_CONNECTED)
+                    // Evaluate adapter power state & battery protection with nullable telemetry
+                    val curRpm = _sensors.value["010C"]?.rawValue?.toFloatOrNull()
+                    val curVolt = _sensors.value["ATRV"]?.rawValue?.toFloatOrNull() ?: _sensors.value["0142"]?.rawValue?.toFloatOrNull()
+                    val curSpeed = _sensors.value["010D"]?.rawValue?.toFloatOrNull()
+                    adapterPowerManager.evaluateTelemetry(curRpm, curVolt, curSpeed, _connectionState.value == ConnectionState.VEHICLE_CONNECTED, timestampMs = now)
+
+                    if (adapterPowerManager.shouldStopPolling(adapterPowerManager.powerState.value)) {
+                        _connectionLogs.value = _connectionLogs.value + "Polling suspended by AdapterPowerManager: ${adapterPowerManager.powerState.value}"
+                        break
+                    }
 
                 } catch (e: Exception) {
                     // Polling error handling

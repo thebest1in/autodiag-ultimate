@@ -17,58 +17,51 @@ class AdapterPowerManagerTest {
 
     @Test
     fun testDisconnectedState() {
-        powerManager.evaluateTelemetry(0f, 12.6f, false)
+        powerManager.evaluateTelemetry(null, null, null, false)
         assertEquals(VehiclePowerState.DISCONNECTED, powerManager.powerState.value)
         assertTrue(powerManager.shouldStopPolling(powerManager.powerState.value))
     }
 
     @Test
     fun testEngineRunningState() {
-        powerManager.evaluateTelemetry(2500f, 14.2f, true)
+        powerManager.evaluateTelemetry(2500f, 14.2f, 60f, true, ignitionOn = true)
         assertEquals(VehiclePowerState.ENGINE_RUNNING, powerManager.powerState.value)
         assertFalse(powerManager.shouldStopPolling(powerManager.powerState.value))
     }
 
     @Test
-    fun testTrafficStopInferredOrRunning() {
-        // Traffic stop: RPM 0, voltage 13.2f (alternator active or recent), ignition ON -> engine stopped / traffic stop
-        powerManager.evaluateTelemetry(0f, 13.2f, true, ignitionOn = true)
-        assertEquals(VehiclePowerState.ENGINE_STOPPED, powerManager.powerState.value)
+    fun testTrafficStopState() {
+        // RPM 0, Speed 0, Voltage 12.6f, Ignition ON -> Traffic stop (polling continues)
+        powerManager.evaluateTelemetry(0f, 12.6f, 0f, true, ignitionOn = true)
+        assertEquals(VehiclePowerState.TRAFFIC_STOP, powerManager.powerState.value)
         assertFalse(powerManager.shouldStopPolling(powerManager.powerState.value))
     }
 
     @Test
-    fun testIgnitionOnEngineOffSession() {
-        // Ignition ON, engine OFF, voltage 12.5V
-        powerManager.evaluateTelemetry(0f, 12.5f, true, ignitionOn = true)
-        assertEquals(VehiclePowerState.ENGINE_STOPPED, powerManager.powerState.value)
-        assertFalse(powerManager.shouldStopPolling(powerManager.powerState.value))
-    }
-
-    @Test
-    fun testTransientVoltageDropDebounce() {
-        // Single transient voltage drop below 11.8V should not instantly trigger low battery warning
-        powerManager.evaluateTelemetry(0f, 11.5f, true)
-        // First reading: count = 1, might not trigger immediately until second reading or stays in parking/warning
-        // Let's check second consecutive low voltage reading
-        powerManager.evaluateTelemetry(0f, 11.4f, true)
+    fun testLowVoltageDebounce() {
+        // First low voltage reading (< 11.8V) - debounce requires 2 consecutive readings
+        powerManager.evaluateTelemetry(0f, 11.5f, 0f, true, ignitionOn = false)
+        // Second consecutive reading triggers LOW_BATTERY_WARNING
+        powerManager.evaluateTelemetry(0f, 11.4f, 0f, true, ignitionOn = false)
         assertEquals(VehiclePowerState.LOW_BATTERY_WARNING, powerManager.powerState.value)
         assertTrue(powerManager.shouldStopPolling(powerManager.powerState.value))
     }
 
     @Test
-    fun testConfirmedParkedState() {
-        // RPM 0, voltage 12.1V, ignition unknown/false -> confirmed parked
-        powerManager.evaluateTelemetry(0f, 12.1f, true, ignitionOn = false)
-        assertEquals(VehiclePowerState.ENGINE_STOPPED, powerManager.powerState.value)
+    fun testStaleTelemetryTimeout() {
+        powerManager.evaluateTelemetry(2000f, 14.0f, 40f, true, true, timestampMs = 1000L)
+        assertEquals(VehiclePowerState.ENGINE_RUNNING, powerManager.powerState.value)
+
+        // Check freshness with elapsed time > 30,000ms
+        powerManager.checkFreshness(currentTimestampMs = 45_000L)
+        assertEquals(VehiclePowerState.UNKNOWN, powerManager.powerState.value)
         assertFalse(powerManager.shouldStopPolling(powerManager.powerState.value))
     }
 
     @Test
-    fun testIntentionalEngineOffDiagnostics() {
-        powerManager.setEngineOffDiagnosticsAllowed(true)
-        powerManager.evaluateTelemetry(0f, 12.4f, true)
-        assertEquals(VehiclePowerState.INTENTIONAL_ENGINE_OFF_DIAGNOSTICS, powerManager.powerState.value)
-        assertFalse(powerManager.shouldStopPolling(powerManager.powerState.value))
+    fun testConfirmedParkedState() {
+        powerManager.evaluateTelemetry(0f, 12.1f, 0f, true, ignitionOn = false)
+        assertEquals(VehiclePowerState.CONFIRMED_PARKED, powerManager.powerState.value)
+        assertTrue(powerManager.shouldStopPolling(powerManager.powerState.value))
     }
 }

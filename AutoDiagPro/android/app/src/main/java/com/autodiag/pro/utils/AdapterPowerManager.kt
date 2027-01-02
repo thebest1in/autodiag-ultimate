@@ -8,6 +8,7 @@ enum class VehiclePowerState {
     DISCONNECTED,
     UNKNOWN,
     ENGINE_RUNNING,
+    TRAFFIC_STOP,
     ENGINE_STOPPED,
     INFERRED_PARKED,
     CONFIRMED_PARKED,
@@ -20,17 +21,29 @@ class AdapterPowerManager(private val context: Context?) {
     val powerState: StateFlow<VehiclePowerState> = _powerState
 
     private var allowEngineOffDiagnostics: Boolean = false
-    private var lastTelemetryTimestamp: Long = 0L
-    private val inactivityTimeoutMs: Long = 30_000L // 30 seconds timeout
+    private var diagnosticsStartTimeMs: Long = 0L
+    private val maxDiagnosticsDurationMs: Long = 15 * 60 * 1000L // 15 minutes hard timeout
+
+    private var lastTelemetryTimestampMs: Long = 0L
+    private val inactivityTimeoutMs: Long = 30_000L // 30 seconds
     private var consecutiveLowVoltageCount: Int = 0
 
     fun setEngineOffDiagnosticsAllowed(allowed: Boolean) {
         allowEngineOffDiagnostics = allowed
+        if (allowed) {
+            diagnosticsStartTimeMs = System.currentTimeMillis()
+        }
     }
 
-    fun evaluateTelemetry(rpm: Float, voltage: Float, isConnected: Boolean, ignitionOn: Boolean? = null) {
-        val now = System.currentTimeMillis()
-        lastTelemetryTimestamp = now
+    fun evaluateTelemetry(
+        rpm: Float?,
+        voltage: Float?,
+        speed: Float?,
+        isConnected: Boolean,
+        ignitionOn: Boolean? = null,
+        timestampMs: Long = System.currentTimeMillis()
+    ) {
+        lastTelemetryTimestampMs = timestampMs
 
         if (!isConnected) {
             _powerState.value = VehiclePowerState.DISCONNECTED
@@ -38,54 +51,73 @@ class AdapterPowerManager(private val context: Context?) {
             return
         }
 
-        if (allowEngineOffDiagnostics) {
-            _powerState.value = VehiclePowerState.INTENTIONAL_ENGINE_OFF_DIAGNOSTICS
-            consecutiveLowVoltageCount = 0
+        if (timestampMs - lastTelemetryTimestampMs > inactivityTimeoutMs && lastTelemetryTimestampMs > 0L) {
+            _powerState.value = VehiclePowerState.UNKNOWN
             return
         }
 
-        // Multi-tier battery protection with debounce for transient voltage drops
-        if (voltage > 0f && voltage < 11.8f) {
+        if (voltage != null && voltage > 0f && voltage < 11.8f) {
             consecutiveLowVoltageCount++
             if (consecutiveLowVoltageCount >= 2) {
                 _powerState.value = VehiclePowerState.LOW_BATTERY_WARNING
+                allowEngineOffDiagnostics = false
                 return
             }
         } else {
             consecutiveLowVoltageCount = 0
         }
 
-        if (ignitionOn == false) {
-            _powerState.value = VehiclePowerState.ENGINE_STOPPED
+        if (allowEngineOffDiagnostics) {
+            val elapsedDiag = timestampMs - diagnosticsStartTimeMs
+            if (elapsedDiag < maxDiagnosticsDurationMs) {
+                _powerState.value = VehiclePowerState.INTENTIONAL_ENGINE_OFF_DIAGNOSTICS
+                return
+            } else {
+                allowEngineOffDiagnostics = false
+            }
+        }
+
+        if (rpm == null || voltage == null) {
+            _powerState.value = VehiclePowerState.UNKNOWN
             return
         }
 
         if (rpm > 300f) {
             _powerState.value = VehiclePowerState.ENGINE_RUNNING
         } else if (rpm == 0f) {
-            // RPM is 0: distinguish confirmed parked vs inferred stopped based on voltage and ignition context
-            if (voltage > 12.8f) {
+            if (speed != null && speed > 2.0f) {
                 _powerState.value = VehiclePowerState.ENGINE_STOPPED
-            } else if (voltage >= 12.4f) {
-                if (ignitionOn == true) {
+            } else if (ignitionOn == true) {
+                if (voltage > 12.8f) {
                     _powerState.value = VehiclePowerState.ENGINE_STOPPED
                 } else {
-                    _powerState.value = VehiclePowerState.INFERRED_PARKED
+                    _powerState.value = VehiclePowerState.TRAFFIC_STOP
                 }
-            } else if (voltage >= 12.0f) {
-                _powerState.value = VehiclePowerState.CONFIRMED_PARKED
+            } else if (ignitionOn == false) {
+                if (voltage >= 12.4f) {
+                    _powerState.value = VehiclePowerState.ENGINE_STOPPED
+                } else {
+                    _powerState.value = VehiclePowerState.CONFIRMED_PARKED
+                }
             } else {
-                _powerState.value = VehiclePowerState.LOW_BATTERY_WARNING
+                // Ignition unknown
+                if (voltage > 12.8f) {
+                    _powerState.value = VehiclePowerState.ENGINE_STOPPED
+                } else if (voltage >= 12.4f) {
+                    _powerState.value = VehiclePowerState.INFERRED_PARKED
+                } else {
+                    _powerState.value = VehiclePowerState.CONFIRMED_PARKED
+                }
             }
         } else {
             _powerState.value = VehiclePowerState.UNKNOWN
         }
     }
 
-    fun checkFreshness() {
+    fun checkFreshness(currentTimestampMs: Long = System.currentTimeMillis()) {
         if (_powerState.value != VehiclePowerState.DISCONNECTED) {
-            val elapsed = System.currentTimeMillis() - lastTelemetryTimestamp
-            if (elapsed > inactivityTimeoutMs && lastTelemetryTimestamp > 0L) {
+            val elapsed = currentTimestampMs - lastTelemetryTimestampMs
+            if (elapsed > inactivityTimeoutMs && lastTelemetryTimestampMs > 0L) {
                 _powerState.value = VehiclePowerState.UNKNOWN
             }
         }
@@ -96,10 +128,11 @@ class AdapterPowerManager(private val context: Context?) {
             VehiclePowerState.DISCONNECTED -> true
             VehiclePowerState.CONFIRMED_PARKED -> true
             VehiclePowerState.LOW_BATTERY_WARNING -> true
-            VehiclePowerState.INTENTIONAL_ENGINE_OFF_DIAGNOSTICS -> false
             VehiclePowerState.ENGINE_RUNNING -> false
+            VehiclePowerState.TRAFFIC_STOP -> false
             VehiclePowerState.ENGINE_STOPPED -> false
             VehiclePowerState.INFERRED_PARKED -> false
+            VehiclePowerState.INTENTIONAL_ENGINE_OFF_DIAGNOSTICS -> false
             VehiclePowerState.UNKNOWN -> false
         }
     }
