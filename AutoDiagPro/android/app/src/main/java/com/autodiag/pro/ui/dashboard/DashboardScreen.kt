@@ -35,6 +35,8 @@ fun DashboardScreen(vm: MainViewModel) {
 
     val isConnected = connState == ConnectionState.VEHICLE_CONNECTED
     val isConnecting = connState == ConnectionState.CONNECTING
+    val isPollingSuspended by vm.isPollingSuspended.collectAsState()
+    val powerState by vm.adapterPowerManager.powerState.collectAsState()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -93,6 +95,30 @@ fun DashboardScreen(vm: MainViewModel) {
                     fontWeight = FontWeight.Bold,
                     color = if (isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                 )
+            }
+        }
+
+        if (isPollingSuspended) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = SurfaceCard)
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(
+                        text = "Polling Suspended: $powerState - Battery Protection Active",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Button(
+                        onClick = { vm.resumePolling() },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Text("Resume Monitoring", fontSize = 11.sp)
+                    }
+                }
             }
         }
 

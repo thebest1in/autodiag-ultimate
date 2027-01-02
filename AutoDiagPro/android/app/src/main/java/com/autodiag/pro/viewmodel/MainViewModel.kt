@@ -130,9 +130,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     @SuppressLint("MissingPermission")
     fun connectToDevice(device: BluetoothDevice, protocolCode: String = "6") {
         viewModelScope.launch {
+            adapterPowerManager.reset()
             _connectionState.value = ConnectionState.CONNECTING
             _connectionLogs.value = listOf("Initiating connection to ${device.name} (${device.address})...")
-            
+
             val success = connectivity.connect(device, protocolCode)
             _connectionLogs.value = connectivity.diagnosticLogs.toList()
 
@@ -151,6 +152,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             pollingJob?.cancel()
             pollingJob = null
             _isPollingSuspended.value = false
+            adapterPowerManager.reset()
             connectivity.disconnect()
             _connectionState.value = ConnectionState.DISCONNECTED
             _sensors.value = emptyMap()
@@ -224,7 +226,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val speedVal = Elm327Parser.parseVehicleSpeed(speedResp)
                     if (speedVal != null) {
                         updateSensorReading("010D", "Vehicle Speed", String.format(Locale.US, "%.1f", speedVal), "km/h")
-                        adapterPowerManager.evaluateTelemetry(null, null, speedVal.toFloat(), true, measurementTimestampMs = speedAcqTime)
+                        adapterPowerManager.evaluateTelemetry(null, null, speedVal.toFloat(), true, null, speedAcqTime)
                     }
 
                     // Engine RPM (010C)
@@ -233,7 +235,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val rpmVal = Elm327Parser.parseRpm(rpmResp)
                     if (rpmVal != null) {
                         updateSensorReading("010C", "Engine RPM", String.format(Locale.US, "%.0f", rpmVal), "rpm")
-                        adapterPowerManager.evaluateTelemetry(rpmVal.toFloat(), null, null, true, measurementTimestampMs = rpmAcqTime)
+                        adapterPowerManager.evaluateTelemetry(rpmVal.toFloat(), null, null, true, null, rpmAcqTime)
                     }
 
                     // Fuel Rate (015E)
@@ -274,7 +276,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         val ecuVoltVal = Elm327Parser.parseControlModuleVoltage(ecuVoltResp)
                         if (ecuVoltVal != null) {
                             updateSensorReading("0142", "ECU Control Voltage", String.format(Locale.US, "%.2f", ecuVoltVal), "V")
-                            adapterPowerManager.evaluateTelemetry(null, ecuVoltVal.toFloat(), null, true, measurementTimestampMs = ecuVoltAcqTime)
+                            adapterPowerManager.evaluateEcuVoltage(ecuVoltVal.toFloat(), ecuVoltAcqTime)
+                            adapterPowerManager.evaluateTelemetry(null, ecuVoltVal.toFloat(), null, true, null, ecuVoltAcqTime)
                         }
 
                         // Adapter Supply Voltage (ATRV)
@@ -283,7 +286,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         val atrvVal = Elm327Parser.parseAdapterVoltage(atrvResp)
                         if (atrvVal != null) {
                             updateSensorReading("ATRV", "Adapter Supply Voltage", String.format(Locale.US, "%.2f", atrvVal), "V")
-                            adapterPowerManager.evaluateTelemetry(null, atrvVal.toFloat(), null, true, measurementTimestampMs = voltAcqTime)
+                            adapterPowerManager.evaluateAdapterVoltage(atrvVal.toFloat(), voltAcqTime)
                         }
                     }
 
@@ -379,6 +382,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             pollingJob?.cancel()
             pollingJob = null
             _isPollingSuspended.value = false
+            adapterPowerManager.reset()
             _sensors.value = emptyMap()
         }
     }
