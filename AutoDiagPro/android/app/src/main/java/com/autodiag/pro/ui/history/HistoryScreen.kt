@@ -318,7 +318,7 @@ fun TripList(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = "Trip #${trip.id} • ${dateFormat.format(Date(trip.startTime))}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Spacer(Modifier.height(4.dp))
-                        Text(text = "Distance: ${String.format(Locale.US, "%.1f", trip.distanceKm)} km • Fuel: ${String.format(Locale.US, "%.2f", trip.fuelConsumedLiters)} L (${trip.estimatedCostMad} MAD)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(text = "Distance: ${String.format(Locale.US, "%.2f", trip.distanceKm)} km • Fuel: ${String.format(Locale.US, "%.3f", trip.fuelConsumedLiters)} L (${String.format(Locale.US, "%.2f", trip.estimatedCostMad)} MAD)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (trip.notes.isNotBlank()) {
                             Text(text = "Notes: ${trip.notes}", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                         }
@@ -478,7 +478,7 @@ fun FuelList(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = "${fuel.liters} L • ${fuel.totalCostMad} MAD", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(text = "${String.format(Locale.US, "%.3f", fuel.liters)} L • ${String.format(Locale.US, "%.2f", fuel.totalCostMad)} MAD", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Spacer(Modifier.height(4.dp))
                         Text(text = "Odometer: ${fuel.odometerKm} km • ${dateFormat.format(Date(fuel.timestamp))}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (fuel.notes.isNotBlank()) {
