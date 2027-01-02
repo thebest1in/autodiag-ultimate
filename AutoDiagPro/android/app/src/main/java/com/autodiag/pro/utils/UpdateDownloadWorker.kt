@@ -82,12 +82,24 @@ open class UpdateDownloadWorker(
         }
     }
 
-    open fun getSignatureBytes(signature: android.content.pm.Signature): ByteArray {
-        return try {
+    open fun getSignatureBytes(
+        signature: android.content.pm.Signature
+    ): ByteArray {
+        val bytes = try {
             signature.toByteArray()
-        } catch (_: Throwable) {
-            "TEST_CERT_BYTES".toByteArray(Charsets.UTF_8)
+        } catch (e: Exception) {
+            throw DownloadException.SecurityViolation(
+                "Certificate extraction failed"
+            )
         }
+
+        if (bytes.isEmpty()) {
+            throw DownloadException.SecurityViolation(
+                "Empty certificate bytes"
+            )
+        }
+
+        return bytes
     }
 
     override suspend fun doWork(): Result {
@@ -299,7 +311,11 @@ open class UpdateDownloadWorker(
                                         KEY_ETA_SECONDS to etaSec
                                     )
                                 ).get()
-                            } catch (_: Throwable) {}
+                            } catch (e: Exception) {
+                                if (e is kotlinx.coroutines.CancellationException || e is java.util.concurrent.CancellationException) {
+                                    throw e
+                                }
+                            }
                         }
 
                         // Validate actual response body length matches expected chunk / size
@@ -367,19 +383,17 @@ open class UpdateDownloadWorker(
                 throw DownloadException.IntegrityMismatch("Certificate fingerprint mismatch with manifest: expected $expectedCertFingerprint, got $actualFingerprint")
             }
 
-            // 2. Verify against installed application's signing identity (Never skip: reject null or empty installed signatures if upgrade/installed)
+            // 2. Verify against installed application's signing identity (Require non-null, non-empty installed signatures unconditionally)
             val installedSignatures = getInstalledAppSignatures(expectedPackageName)
-            if (currentVersionCode > 0 || installedSignatures != null) {
-                if (installedSignatures == null || installedSignatures.isEmpty()) {
-                    throw DownloadException.SecurityViolation("Installed application has no signatures or is missing for verification")
-                }
-                val installedCertBytes = getSignatureBytes(installedSignatures[0])
-                val installedDigestBytes = MessageDigest.getInstance("SHA-256").digest(installedCertBytes)
-                val installedFingerprint = installedDigestBytes.joinToString(":") { "%02X".format(it) }
-                val cleanInstalled = installedFingerprint.replace(":", "").uppercase()
-                if (cleanActual != cleanInstalled) {
-                    throw DownloadException.SecurityViolation("APK signature does not match installed application signature! Installed: $installedFingerprint, APK: $actualFingerprint")
-                }
+            if (installedSignatures == null || installedSignatures.isEmpty()) {
+                throw DownloadException.SecurityViolation("Installed application has no signatures or is missing for verification")
+            }
+            val installedCertBytes = getSignatureBytes(installedSignatures[0])
+            val installedDigestBytes = MessageDigest.getInstance("SHA-256").digest(installedCertBytes)
+            val installedFingerprint = installedDigestBytes.joinToString(":") { "%02X".format(it) }
+            val cleanInstalled = installedFingerprint.replace(":", "").uppercase()
+            if (cleanActual != cleanInstalled) {
+                throw DownloadException.SecurityViolation("APK signature does not match installed application signature! Installed: $installedFingerprint, APK: $actualFingerprint")
             }
 
             Result.success(
