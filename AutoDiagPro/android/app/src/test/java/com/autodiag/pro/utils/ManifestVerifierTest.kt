@@ -189,6 +189,89 @@ class ManifestVerifierTest {
     }
 
     @Test
+    fun testJsonFieldTypeValidationRejection() {
+        val json = "{\n" +
+                "  \"packageName\": 12345,\n" +
+                "  \"versionCode\": 100,\n" +
+                "  \"versionName\": \"10.0\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val sig = signPayload(json, testPrivateKey)
+        val result = ManifestVerifier.validateManifest(json, sig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(result.isValid)
+        assertTrue(result.failureReason?.contains("packageName must be a string") == true)
+    }
+
+    @Test
+    fun testConflictingAliasesRejection() {
+        val json = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"package_name\": \"com.evil.app\",\n" +
+                "  \"versionCode\": 100,\n" +
+                "  \"versionName\": \"10.0\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val sig = signPayload(json, testPrivateKey)
+        val result = ManifestVerifier.validateManifest(json, sig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(result.isValid)
+        assertTrue(result.failureReason?.contains("Conflicting aliases detected") == true)
+    }
+
+    @Test
+    fun testInvalidCertFingerprintFormatRejection() {
+        val json = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 100,\n" +
+                "  \"versionName\": \"10.0\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"INVALID-FINGERPRINT-FORMAT\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val sig = signPayload(json, testPrivateKey)
+        val result = ManifestVerifier.validateManifest(json, sig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(result.isValid)
+        assertTrue(result.failureReason?.contains("Invalid SHA-256 certificate fingerprint format") == true)
+    }
+
+    @Test
+    fun testUnauthorizedHostOrInsecureUrlOrInvalidPath() {
+        val json1 = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 100,\n" +
+                "  \"versionName\": \"10.0\",\n" +
+                "  \"apkUrl\": \"https://evil.com/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val sig1 = signPayload(json1, testPrivateKey)
+        val res1 = ManifestVerifier.validateManifest(json1, sig1, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(res1.isValid)
+        assertTrue(res1.failureReason?.contains("Unauthorized or insecure apkUrl") == true)
+
+        val json2 = json1.replace("https://evil.com/app.apk", "https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.txt")
+        val sig2 = signPayload(json2, testPrivateKey)
+        val res2 = ManifestVerifier.validateManifest(json2, sig2, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(res2.isValid)
+        assertTrue(res2.failureReason?.contains("Invalid APK file path") == true)
+    }
+
+    @Test
+    fun testMalformedInputExceptionHandling() {
+        val malformedJson = "{ invalid json content }"
+        val sig = signPayload(malformedJson, testPrivateKey)
+        val result = ManifestVerifier.validateManifest(malformedJson, sig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyBase64)
+        assertFalse(result.isValid)
+    }
+
+    @Test
     fun testPrivateKeysIgnoredByGitignore() {
         val gitignoreFile = listOf(
             File("../.gitignore"),

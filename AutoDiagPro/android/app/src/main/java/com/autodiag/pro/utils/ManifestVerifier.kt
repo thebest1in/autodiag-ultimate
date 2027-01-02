@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.booleanOrNull
 import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
@@ -40,6 +41,7 @@ object ManifestVerifier {
     fun isAuthorizedHost(urlStr: String): Boolean {
         return try {
             val uri = java.net.URI(urlStr)
+            if (uri.scheme?.lowercase() != "https") return false
             val host = uri.host?.lowercase() ?: return false
             AUTHORIZED_HOSTS.any { host == it || host.endsWith(".$it") }
         } catch (_: Exception) {
@@ -75,106 +77,163 @@ object ManifestVerifier {
         channel: UpdateChannel = UpdateChannel.STABLE,
         publicKeyB64: String = PINNED_PUBLIC_KEY_BASE64
     ): ManifestValidationResult {
-        // 1. Signature verification
-        if (!verify(payload, signatureBase64, publicKeyB64)) {
-            return ManifestValidationResult(false, "Invalid cryptographic signature")
-        }
-
-        // 2. Strict JSON parsing and duplicate field check
-        val keysToCheck = listOf("packageName", "package_name", "versionCode", "version_code", "versionName", "version_name", "apkUrl", "apk_url", "checksum", "sha256Checksum", "apkChecksum", "certFingerprint", "signatureCertFingerprint", "cert_fingerprint", "apkSize", "size")
-        for (key in keysToCheck) {
-            val pattern = "\"$key\"\\s*:"
-            val count = Regex(pattern).findAll(payload).count()
-            if (count > 1) {
-                return ManifestValidationResult(false, "Duplicate field detected: $key")
+        return try {
+            // 1. Signature verification
+            if (!verify(payload, signatureBase64, publicKeyB64)) {
+                return ManifestValidationResult(false, "Invalid cryptographic signature")
             }
-        }
 
-        val jsonObj: JsonObject = try {
-            Json.parseToJsonElement(payload) as? JsonObject
-                ?: return ManifestValidationResult(false, "Malformed JSON: not an object")
+            // 2. Strict JSON parsing and duplicate field check
+            val keysToCheck = listOf("packageName", "package_name", "versionCode", "version_code", "versionName", "version_name", "apkUrl", "apk_url", "checksum", "sha256Checksum", "apkChecksum", "certFingerprint", "signatureCertFingerprint", "cert_fingerprint", "apkSize", "size")
+            for (key in keysToCheck) {
+                val pattern = "\"$key\"\\s*:"
+                val count = Regex(pattern).findAll(payload).count()
+                if (count > 1) {
+                    return ManifestValidationResult(false, "Duplicate field detected: $key")
+                }
+            }
+
+            val jsonObj: JsonObject = try {
+                Json.parseToJsonElement(payload) as? JsonObject
+                    ?: return ManifestValidationResult(false, "Malformed JSON: not an object")
+            } catch (e: Exception) {
+                return ManifestValidationResult(false, "Malformed JSON: ${e.localizedMessage}")
+            }
+
+            // 2b. Conflicting aliases check
+            val aliasPairs = listOf(
+                listOf("packageName", "package_name"),
+                listOf("versionCode", "version_code"),
+                listOf("versionName", "version_name"),
+                listOf("apkUrl", "apk_url"),
+                listOf("checksum", "sha256Checksum", "apkChecksum"),
+                listOf("certFingerprint", "signatureCertFingerprint", "cert_fingerprint"),
+                listOf("apkSize", "size")
+            )
+            for (pair in aliasPairs) {
+                val presentKeys = pair.filter { jsonObj.containsKey(it) }
+                if (presentKeys.size > 1) {
+                    val firstVal = jsonObj[presentKeys[0]]?.toString()
+                    val secondVal = jsonObj[presentKeys[1]]?.toString()
+                    if (firstVal != secondVal) {
+                        return ManifestValidationResult(false, "Conflicting aliases detected for ${pair[0]}: $firstVal vs $secondVal")
+                    }
+                }
+            }
+
+            // 3. Field validation and type checking
+            val pkgNameElement = jsonObj["packageName"] ?: jsonObj["package_name"]
+                ?: return ManifestValidationResult(false, "Missing or invalid packageName")
+            val pkgNamePrim = try { pkgNameElement.jsonPrimitive } catch (_: Exception) { return ManifestValidationResult(false, "Invalid packageName type") }
+            if (!pkgNamePrim.isString) {
+                return ManifestValidationResult(false, "packageName must be a string")
+            }
+            val pkgName = pkgNamePrim.content
+            if (pkgName != expectedPackageName) {
+                return ManifestValidationResult(false, "Package name mismatch: expected $expectedPackageName, got $pkgName")
+            }
+
+            val versionCodeElement = jsonObj["versionCode"] ?: jsonObj["version_code"]
+                ?: return ManifestValidationResult(false, "Missing or invalid versionCode")
+            val versionCodePrim = try { versionCodeElement.jsonPrimitive } catch (_: Exception) { return ManifestValidationResult(false, "Invalid versionCode type") }
+            if (versionCodePrim.isString || versionCodePrim.booleanOrNull != null) {
+                return ManifestValidationResult(false, "versionCode must be a number integer")
+            }
+            val versionCode = versionCodePrim.intOrNull ?: return ManifestValidationResult(false, "Missing or invalid versionCode")
+            if (versionCode <= 0) {
+                return ManifestValidationResult(false, "Invalid versionCode: must be positive")
+            }
+
+            val versionNameElement = jsonObj["versionName"] ?: jsonObj["version_name"]
+                ?: return ManifestValidationResult(false, "Missing or invalid versionName")
+            val versionNamePrim = try { versionNameElement.jsonPrimitive } catch (_: Exception) { return ManifestValidationResult(false, "Invalid versionName type") }
+            if (!versionNamePrim.isString) {
+                return ManifestValidationResult(false, "versionName must be a string")
+            }
+            val versionName = versionNamePrim.content
+            if (versionName.isBlank()) {
+                return ManifestValidationResult(false, "Empty versionName")
+            }
+
+            val isPrerelease = versionName.contains("beta", true) || versionName.contains("rc", true) || versionName.contains("alpha", true)
+            if (channel == UpdateChannel.STABLE && isPrerelease) {
+                return ManifestValidationResult(false, "Stable channel cannot accept prerelease version: $versionName")
+            }
+
+            val apkUrlElement = jsonObj["apkUrl"] ?: jsonObj["apk_url"]
+                ?: return ManifestValidationResult(false, "Missing or invalid apkUrl")
+            val apkUrlPrim = try { apkUrlElement.jsonPrimitive } catch (_: Exception) { return ManifestValidationResult(false, "Invalid apkUrl type") }
+            if (!apkUrlPrim.isString) {
+                return ManifestValidationResult(false, "apkUrl must be a string")
+            }
+            val apkUrl = apkUrlPrim.content
+            if (!apkUrl.lowercase().startsWith("https://") || !isAuthorizedHost(apkUrl)) {
+                return ManifestValidationResult(false, "Unauthorized or insecure apkUrl: $apkUrl")
+            }
+            val uriPath = try { java.net.URI(apkUrl).path?.lowercase() ?: "" } catch (_: Exception) { "" }
+            if (!uriPath.endsWith(".apk") && !uriPath.contains(".apk")) {
+                return ManifestValidationResult(false, "Invalid APK file path in apkUrl: $apkUrl")
+            }
+
+            val checksumElement = jsonObj["checksum"] ?: jsonObj["sha256Checksum"] ?: jsonObj["apkChecksum"]
+                ?: return ManifestValidationResult(false, "Missing or invalid checksum")
+            val checksumPrim = try { checksumElement.jsonPrimitive } catch (_: Exception) { return ManifestValidationResult(false, "Invalid checksum type") }
+            if (!checksumPrim.isString) {
+                return ManifestValidationResult(false, "checksum must be a string")
+            }
+            val checksum = checksumPrim.content
+            val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
+            if (!checksum.matches(checksumRegex)) {
+                return ManifestValidationResult(false, "Invalid SHA-256 checksum format: $checksum")
+            }
+
+            val certFingerprintElement = jsonObj["certFingerprint"] ?: jsonObj["signatureCertFingerprint"] ?: jsonObj["cert_fingerprint"]
+                ?: return ManifestValidationResult(false, "Missing or invalid certFingerprint")
+            val certFingerprintPrim = try { certFingerprintElement.jsonPrimitive } catch (_: Exception) { return ManifestValidationResult(false, "Invalid certFingerprint type") }
+            if (!certFingerprintPrim.isString) {
+                return ManifestValidationResult(false, "certFingerprint must be a string")
+            }
+            val certFingerprint = certFingerprintPrim.content
+            val fpRegexHex64 = Regex("^[a-fA-F0-9]{64}$")
+            val fpRegexColons = Regex("^([a-fA-F0-9]{2}:){31}[a-fA-F0-9]{2}$")
+            if (!certFingerprint.matches(fpRegexHex64) && !certFingerprint.matches(fpRegexColons)) {
+                return ManifestValidationResult(false, "Invalid SHA-256 certificate fingerprint format: $certFingerprint")
+            }
+
+            val apkSizeElement = jsonObj["apkSize"] ?: jsonObj["size"]
+                ?: return ManifestValidationResult(false, "Missing or invalid apkSize")
+            val apkSizePrim = try { apkSizeElement.jsonPrimitive } catch (_: Exception) { return ManifestValidationResult(false, "Invalid apkSize type") }
+            if (apkSizePrim.isString || apkSizePrim.booleanOrNull != null) {
+                return ManifestValidationResult(false, "apkSize must be a number integer/long")
+            }
+            val apkSize = apkSizePrim.longOrNull ?: return ManifestValidationResult(false, "Missing or invalid apkSize")
+            if (apkSize <= 0) {
+                return ManifestValidationResult(false, "Invalid apkSize: must be positive")
+            }
+
+            val releaseNotes = jsonObj["releaseNotes"]?.jsonPrimitive?.content
+                ?: jsonObj["release_notes"]?.jsonPrimitive?.content
+                ?: ""
+
+            val publishedAt = jsonObj["publishedAt"]?.jsonPrimitive?.content
+                ?: jsonObj["published_at"]?.jsonPrimitive?.content
+                ?: ""
+
+            val releaseInfo = ReleaseInfo(
+                versionName = versionName,
+                versionCode = versionCode,
+                releaseNotes = releaseNotes,
+                apkUrl = apkUrl,
+                apkSize = apkSize,
+                publishedAt = publishedAt,
+                sha256Checksum = checksum,
+                signatureCertFingerprint = certFingerprint,
+                manifestSignature = signatureBase64
+            )
+
+            ManifestValidationResult(true, null, releaseInfo)
         } catch (e: Exception) {
-            return ManifestValidationResult(false, "Malformed JSON: ${e.localizedMessage}")
+            ManifestValidationResult(false, "Manifest validation error: ${e.localizedMessage}")
         }
-
-        // 3. Field validation and type checking
-        val pkgName = jsonObj["packageName"]?.jsonPrimitive?.content
-            ?: jsonObj["package_name"]?.jsonPrimitive?.content
-            ?: return ManifestValidationResult(false, "Missing or invalid packageName")
-        if (pkgName != expectedPackageName) {
-            return ManifestValidationResult(false, "Package name mismatch: expected $expectedPackageName, got $pkgName")
-        }
-
-        val versionCode = jsonObj["versionCode"]?.jsonPrimitive?.intOrNull
-            ?: jsonObj["version_code"]?.jsonPrimitive?.intOrNull
-            ?: return ManifestValidationResult(false, "Missing or invalid versionCode")
-        if (versionCode <= 0) {
-            return ManifestValidationResult(false, "Invalid versionCode: must be positive")
-        }
-
-        val versionName = jsonObj["versionName"]?.jsonPrimitive?.content
-            ?: jsonObj["version_name"]?.jsonPrimitive?.content
-            ?: return ManifestValidationResult(false, "Missing or invalid versionName")
-        if (versionName.isBlank()) {
-            return ManifestValidationResult(false, "Empty versionName")
-        }
-
-        val isPrerelease = versionName.contains("beta", true) || versionName.contains("rc", true) || versionName.contains("alpha", true)
-        if (channel == UpdateChannel.STABLE && isPrerelease) {
-            return ManifestValidationResult(false, "Stable channel cannot accept prerelease version: $versionName")
-        }
-
-        val apkUrl = jsonObj["apkUrl"]?.jsonPrimitive?.content
-            ?: jsonObj["apk_url"]?.jsonPrimitive?.content
-            ?: return ManifestValidationResult(false, "Missing or invalid apkUrl")
-        if (!apkUrl.lowercase().startsWith("https://") || !isAuthorizedHost(apkUrl)) {
-            return ManifestValidationResult(false, "Unauthorized or insecure apkUrl: $apkUrl")
-        }
-
-        val checksum = jsonObj["checksum"]?.jsonPrimitive?.content
-            ?: jsonObj["sha256Checksum"]?.jsonPrimitive?.content
-            ?: jsonObj["apkChecksum"]?.jsonPrimitive?.content
-            ?: return ManifestValidationResult(false, "Missing or invalid checksum")
-        val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
-        if (!checksum.matches(checksumRegex)) {
-            return ManifestValidationResult(false, "Invalid SHA-256 checksum format: $checksum")
-        }
-
-        val certFingerprint = jsonObj["certFingerprint"]?.jsonPrimitive?.content
-            ?: jsonObj["signatureCertFingerprint"]?.jsonPrimitive?.content
-            ?: jsonObj["cert_fingerprint"]?.jsonPrimitive?.content
-            ?: return ManifestValidationResult(false, "Missing or invalid certFingerprint")
-        if (certFingerprint.isBlank()) {
-            return ManifestValidationResult(false, "Missing or invalid certFingerprint")
-        }
-
-        val apkSize = jsonObj["apkSize"]?.jsonPrimitive?.longOrNull
-            ?: jsonObj["size"]?.jsonPrimitive?.longOrNull
-            ?: return ManifestValidationResult(false, "Missing or invalid apkSize")
-        if (apkSize <= 0) {
-            return ManifestValidationResult(false, "Invalid apkSize: must be positive")
-        }
-
-        val releaseNotes = jsonObj["releaseNotes"]?.jsonPrimitive?.content
-            ?: jsonObj["release_notes"]?.jsonPrimitive?.content
-            ?: ""
-
-        val publishedAt = jsonObj["publishedAt"]?.jsonPrimitive?.content
-            ?: jsonObj["published_at"]?.jsonPrimitive?.content
-            ?: ""
-
-        val releaseInfo = ReleaseInfo(
-            versionName = versionName,
-            versionCode = versionCode,
-            releaseNotes = releaseNotes,
-            apkUrl = apkUrl,
-            apkSize = apkSize,
-            publishedAt = publishedAt,
-            sha256Checksum = checksum,
-            signatureCertFingerprint = certFingerprint,
-            manifestSignature = signatureBase64
-        )
-
-        return ManifestValidationResult(true, null, releaseInfo)
     }
 }
