@@ -11,7 +11,16 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-class UpdateDownloadWorker(
+sealed class DownloadException(message: String, val isRetryable: Boolean) : Exception(message) {
+    class SecurityViolation(msg: String) : DownloadException(msg, false)
+    class IntegrityMismatch(msg: String) : DownloadException(msg, false)
+    class ValidationError(msg: String) : DownloadException(msg, false)
+    class NetworkTransient(msg: String, cause: Throwable? = null) : DownloadException(msg, true) {
+        init { if (cause != null) initCause(cause) }
+    }
+}
+
+open class UpdateDownloadWorker(
     appContext: Context,
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
@@ -26,13 +35,49 @@ class UpdateDownloadWorker(
         const val KEY_CERT_FINGERPRINT = "cert_fingerprint"
         const val KEY_PACKAGE_NAME = "package_name"
         const val KEY_CURRENT_VERSION_CODE = "current_version_code"
-        const val KEY_PROGRESS = "progress" // fraction between 0 and 1
+        const val KEY_PROGRESS = "progress"
         const val KEY_DOWNLOADED_BYTES = "downloaded_bytes"
         const val KEY_SPEED_KBPS = "speed_kbps"
         const val KEY_ETA_SECONDS = "eta_seconds"
         const val KEY_APK_PATH = "apk_path"
         const val KEY_FILE_PATH = "file_path"
         const val KEY_APK_FILE_PATH = "APK_FILE_PATH"
+    }
+
+    open fun getCacheDirectory(): File = applicationContext.cacheDir
+
+    open fun openHttpConnection(urlStr: String): HttpURLConnection {
+        val url = URL(urlStr)
+        return (url.openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 15000
+            instanceFollowRedirects = false
+        }
+    }
+
+    open fun getPackageArchiveInfo(filePath: String, flags: Int): android.content.pm.PackageInfo? {
+        return applicationContext.packageManager.getPackageArchiveInfo(filePath, flags)
+    }
+
+    open fun getInstalledAppSignatures(packageName: String): Array<android.content.pm.Signature>? {
+        return try {
+            val pm = applicationContext.packageManager
+            val flags = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                @Suppress("DEPRECATION")
+                PackageManager.GET_SIGNATURES
+            }
+            val info = pm.getPackageInfo(packageName, flags)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                info.signingInfo?.apkContentsSigners ?: info.signatures
+            } else {
+                @Suppress("DEPRECATION")
+                info.signatures
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     override suspend fun doWork(): Result {
@@ -45,8 +90,13 @@ class UpdateDownloadWorker(
         val expectedPackageName = inputData.getString(KEY_PACKAGE_NAME) ?: "com.autodiag.pro"
         val currentVersionCode = inputData.getInt(KEY_CURRENT_VERSION_CODE, -1)
 
-        // Enforce strict required parameters
-        if (apkUrl.isBlank() || versionName.isBlank() || versionCode <= 0 || expectedChecksum.length != 64 || expectedSize <= 0 || expectedCertFingerprint.isBlank()) {
+        // Validate checksum format (64-character hex) before deriving filenames
+        val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
+        if (!expectedChecksum.matches(checksumRegex)) {
+            return Result.failure()
+        }
+
+        if (apkUrl.isBlank() || versionName.isBlank() || versionCode <= 0 || expectedSize <= 0 || expectedCertFingerprint.isBlank()) {
             return Result.failure()
         }
 
@@ -60,10 +110,10 @@ class UpdateDownloadWorker(
             return Result.failure()
         }
 
-        // Use safe temporary filenames independent of untrusted version names
-        val safeKey = if (expectedChecksum.length >= 16) expectedChecksum.take(16) else java.util.UUID.randomUUID().toString()
-        val apkFile = File(applicationContext.cacheDir, "update_$safeKey.apk")
-        val etagFile = File(applicationContext.cacheDir, "update_$safeKey.etag")
+        // Prevent concurrent downloads from writing to the same temporary file by including worker ID hash
+        val workerInstanceKey = id.toString().take(8)
+        val apkFile = File(getCacheDirectory(), "update_${expectedChecksum.take(16)}_$workerInstanceKey.apk")
+        val etagFile = File(getCacheDirectory(), "update_${expectedChecksum.take(16)}_$workerInstanceKey.etag")
 
         if (isStopped) {
             try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
@@ -71,6 +121,7 @@ class UpdateDownloadWorker(
         }
 
         val startTimeNano = System.nanoTime()
+        var connection: HttpURLConnection? = null
 
         return try {
             var downloadedBytes = if (apkFile.exists()) apkFile.length() else 0L
@@ -79,52 +130,46 @@ class UpdateDownloadWorker(
             var currentUrl = apkUrl
             var redirectCount = 0
             val maxRedirects = 5
-            var connection: HttpURLConnection? = null
 
             while (redirectCount <= maxRedirects) {
                 if (!currentUrl.lowercase().startsWith("https://") || !ManifestVerifier.isAuthorizedHost(currentUrl)) {
-                    throw SecurityException("Unauthorized or insecure redirect/download URL: $currentUrl")
+                    throw DownloadException.SecurityViolation("Unauthorized or insecure redirect/download URL: $currentUrl")
                 }
                 if (redirectCount == 0 && !ManifestVerifier.isAuthorizedInitialReleaseUrl(currentUrl)) {
-                    throw SecurityException("Unauthorized initial release URL: $currentUrl")
+                    throw DownloadException.SecurityViolation("Unauthorized initial release URL: $currentUrl")
                 }
                 if (redirectCount > 0 && !ManifestVerifier.isAuthorizedHost(currentUrl)) {
-                    throw SecurityException("Unauthorized redirect host: $currentUrl")
+                    throw DownloadException.SecurityViolation("Unauthorized redirect host: $currentUrl")
                 }
 
-                val url = URL(currentUrl)
-                connection = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 15000
-                    readTimeout = 15000
-                    instanceFollowRedirects = false
-                }
+                connection?.disconnect()
+                connection = openHttpConnection(currentUrl)
+                val conn = connection!!
 
                 if (downloadedBytes > 0 && downloadedBytes < expectedSize) {
-                    connection.setRequestProperty("Range", "bytes=$downloadedBytes-")
+                    conn.setRequestProperty("Range", "bytes=$downloadedBytes-")
                     if (existingEtag.isNotEmpty()) {
-                        connection.setRequestProperty("If-Range", existingEtag)
+                        conn.setRequestProperty("If-Range", existingEtag)
                     }
                 } else if (existingEtag.isNotEmpty()) {
-                    connection.setRequestProperty("If-None-Match", existingEtag)
+                    conn.setRequestProperty("If-None-Match", existingEtag)
                 }
 
-                connection.connect()
-                val responseCode = connection.responseCode
+                conn.connect()
+                val responseCode = conn.responseCode
 
                 if (responseCode == HttpURLConnection.HTTP_MOVED_PERM ||
                     responseCode == HttpURLConnection.HTTP_MOVED_TEMP ||
                     responseCode == HttpURLConnection.HTTP_SEE_OTHER ||
                     responseCode == 307 || responseCode == 308) {
-                    val location = connection.getHeaderField("Location") ?: throw java.io.IOException("Redirect missing Location header")
+                    val location = conn.getHeaderField("Location") ?: throw DownloadException.NetworkTransient("Redirect missing Location header")
                     currentUrl = if (location.startsWith("http://") || location.startsWith("https://")) {
                         location
                     } else {
                         URL(URL(currentUrl), location).toString()
                     }
                     redirectCount++
-                    connection.disconnect()
-                    downloadedBytes = 0L
+                    downloadedBytes = 0L // reset resume for redirect
                     try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
                     continue
                 }
@@ -132,21 +177,40 @@ class UpdateDownloadWorker(
             }
 
             if (redirectCount > maxRedirects) {
-                throw java.io.IOException("Too many redirects ($redirectCount)")
+                throw DownloadException.SecurityViolation("Too many redirects ($redirectCount)")
             }
 
-            val conn = connection ?: throw java.io.IOException("Failed to open HTTP connection")
+            val conn = connection ?: throw DownloadException.NetworkTransient("Failed to open HTTP connection")
             val responseCode = conn.responseCode
 
             if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED && apkFile.exists() && apkFile.length() == expectedSize) {
                 // Fully downloaded
             } else if (responseCode == HttpURLConnection.HTTP_PARTIAL || responseCode == HttpURLConnection.HTTP_OK) {
-                // Validate Content-Range for partial requests
+                // Validate complete Content-Range start, end and total values for partial requests
                 if (responseCode == HttpURLConnection.HTTP_PARTIAL && downloadedBytes > 0) {
                     val contentRange = conn.getHeaderField("Content-Range") ?: ""
-                    if (!contentRange.startsWith("bytes $downloadedBytes-")) {
-                        try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
-                        throw SecurityException("Invalid Content-Range response for resume request: $contentRange")
+                    if (!contentRange.lowercase().startsWith("bytes ")) {
+                        throw DownloadException.SecurityViolation("Invalid Content-Range header format: $contentRange")
+                    }
+                    val rangePart = contentRange.substring(6).trim()
+                    val parts = rangePart.split("/")
+                    if (parts.size != 2) {
+                        throw DownloadException.SecurityViolation("Invalid Content-Range syntax: $contentRange")
+                    }
+                    val byteRange = parts[0].trim().split("-")
+                    if (byteRange.size != 2) {
+                        throw DownloadException.SecurityViolation("Invalid Content-Range byte range: $contentRange")
+                    }
+                    val rangeStart = byteRange[0].toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range start")
+                    if (rangeStart != downloadedBytes) {
+                        throw DownloadException.SecurityViolation("Content-Range start mismatch: expected $downloadedBytes, got $rangeStart")
+                    }
+                    val totalStr = parts[1].trim()
+                    if (totalStr != "*") {
+                        val totalSize = totalStr.toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range total")
+                        if (totalSize != expectedSize) {
+                            throw DownloadException.SecurityViolation("Content-Range total size mismatch: expected $expectedSize, got $totalSize")
+                        }
                     }
                 } else if (responseCode == HttpURLConnection.HTTP_OK) {
                     downloadedBytes = 0L
@@ -158,78 +222,67 @@ class UpdateDownloadWorker(
                     etagFile.writeText(newEtag)
                 }
 
-                val inputStream = conn.inputStream
-                val randomAccessFile = RandomAccessFile(apkFile, "rw")
-                randomAccessFile.seek(downloadedBytes)
+                conn.inputStream.use { inputStream ->
+                    RandomAccessFile(apkFile, "rw").use { randomAccessFile ->
+                        randomAccessFile.seek(downloadedBytes)
 
-                val buffer = ByteArray(8192)
-                var bytesRead: Int
-                var totalBytesRead = downloadedBytes
+                        val buffer = ByteArray(8192)
+                        var bytesRead: Int
+                        var totalBytesRead = downloadedBytes
 
-                while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-                    if (isStopped) {
-                        inputStream.close()
-                        randomAccessFile.close()
-                        try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
-                        return Result.failure()
+                        while (inputStream.read(buffer).also { bytesRead = it } != -1) {
+                            if (isStopped) {
+                                throw DownloadException.ValidationError("Worker cancelled")
+                            }
+
+                            totalBytesRead += bytesRead
+                            if (totalBytesRead > expectedSize) {
+                                throw DownloadException.SecurityViolation("Downloaded size exceeded expected size ($totalBytesRead > $expectedSize)")
+                            }
+
+                            randomAccessFile.write(buffer, 0, bytesRead)
+
+                            val progressFraction = (totalBytesRead.toFloat() / expectedSize.toFloat()).coerceIn(0f, 1f)
+                            val elapsedSec = (System.nanoTime() - startTimeNano) / 1_000_000_000.0
+                            val speedKbps = if (elapsedSec > 0.1 && totalBytesRead > 0) (totalBytesRead / 1024.0) / elapsedSec else 0.0
+                            val remainingBytes = expectedSize - totalBytesRead
+                            val etaSec = if (speedKbps > 0.0) (remainingBytes / 1024.0 / speedKbps).toLong() else 0L
+
+                            setProgressAsync(
+                                workDataOf(
+                                    KEY_PROGRESS to progressFraction,
+                                    KEY_DOWNLOADED_BYTES to totalBytesRead,
+                                    KEY_EXPECTED_SIZE to expectedSize,
+                                    KEY_SPEED_KBPS to speedKbps,
+                                    KEY_ETA_SECONDS to etaSec
+                                )
+                            ).get()
+                        }
                     }
-
-                    totalBytesRead += bytesRead
-                    if (totalBytesRead > expectedSize) {
-                        inputStream.close()
-                        randomAccessFile.close()
-                        try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
-                        throw SecurityException("Downloaded size exceeded expected size ($totalBytesRead > $expectedSize)")
-                    }
-
-                    randomAccessFile.write(buffer, 0, bytesRead)
-
-                    val progressFraction = (totalBytesRead.toFloat() / expectedSize.toFloat()).coerceIn(0f, 1f)
-                    val elapsedSec = (System.nanoTime() - startTimeNano) / 1_000_000_000.0
-                    val speedKbps = if (elapsedSec > 0.1 && totalBytesRead > 0) (totalBytesRead / 1024.0) / elapsedSec else 0.0
-                    val remainingBytes = expectedSize - totalBytesRead
-                    val etaSec = if (speedKbps > 0.0) (remainingBytes / 1024.0 / speedKbps).toLong() else 0L
-
-                    setProgressAsync(
-                        workDataOf(
-                            KEY_PROGRESS to progressFraction,
-                            KEY_DOWNLOADED_BYTES to totalBytesRead,
-                            KEY_EXPECTED_SIZE to expectedSize,
-                            KEY_SPEED_KBPS to speedKbps,
-                            KEY_ETA_SECONDS to etaSec
-                        )
-                    ).get()
                 }
-
-                inputStream.close()
-                randomAccessFile.close()
             } else {
-                try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
-                return Result.failure()
+                throw DownloadException.NetworkTransient("Unexpected HTTP response code: $responseCode")
             }
 
             // Verify size
             if (!apkFile.exists() || apkFile.length() != expectedSize) {
-                try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
-                throw SecurityException("File size mismatch after download: expected $expectedSize, got ${if (apkFile.exists()) apkFile.length() else 0}")
+                throw DownloadException.IntegrityMismatch("File size mismatch after download: expected $expectedSize, got ${if (apkFile.exists()) apkFile.length() else 0}")
             }
 
             // Verify checksum
             val actualChecksum = computeSha256(apkFile)
             if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) {
-                try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
-                throw SecurityException("Checksum mismatch: expected $expectedChecksum, got $actualChecksum")
+                throw DownloadException.IntegrityMismatch("Checksum mismatch: expected $expectedChecksum, got $actualChecksum")
             }
 
             // APK identity and signing verification
-            val pm = applicationContext.packageManager
-            val packageInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
-                ?: throw SecurityException("Package archive inspection returned null PackageInfo")
+            val packageInfo = getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
+                ?: throw DownloadException.IntegrityMismatch("Package archive inspection returned null PackageInfo")
 
             val pkgName = packageInfo.packageName
-                ?: throw SecurityException("Package archive missing package name")
+                ?: throw DownloadException.IntegrityMismatch("Package archive missing package name")
             if (pkgName != expectedPackageName) {
-                throw SecurityException("Package name mismatch: expected $expectedPackageName, got $pkgName")
+                throw DownloadException.SecurityViolation("Package name mismatch: expected $expectedPackageName, got $pkgName")
             }
 
             val pkgVersionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
@@ -239,7 +292,7 @@ class UpdateDownloadWorker(
                 packageInfo.versionCode
             }
             if (pkgVersionCode != versionCode) {
-                throw SecurityException("Package version code mismatch: expected $versionCode, got $pkgVersionCode")
+                throw DownloadException.SecurityViolation("Package version code mismatch: expected $versionCode, got $pkgVersionCode")
             }
 
             @Suppress("DEPRECATION")
@@ -249,7 +302,7 @@ class UpdateDownloadWorker(
                 packageInfo.signatures
             }
             if (signatures == null || signatures.isEmpty()) {
-                throw SecurityException("Package has no signing certificates/signatures")
+                throw DownloadException.SecurityViolation("Package has no signing certificates/signatures")
             }
 
             val certBytes = signatures[0].toByteArray()
@@ -257,10 +310,23 @@ class UpdateDownloadWorker(
             val digestBytes = md.digest(certBytes)
             val actualFingerprint = digestBytes.joinToString(":") { "%02X".format(it) }
 
+            // 1. Verify against signed manifest expectedCertFingerprint
             val cleanExpected = expectedCertFingerprint.replace(":", "").uppercase()
             val cleanActual = actualFingerprint.replace(":", "").uppercase()
             if (cleanExpected != cleanActual) {
-                throw SecurityException("Certificate fingerprint mismatch: expected $expectedCertFingerprint, got $actualFingerprint")
+                throw DownloadException.IntegrityMismatch("Certificate fingerprint mismatch with manifest: expected $expectedCertFingerprint, got $actualFingerprint")
+            }
+
+            // 2. Verify against installed application's signing identity
+            val installedSignatures = getInstalledAppSignatures(expectedPackageName)
+            if (installedSignatures != null && installedSignatures.isNotEmpty()) {
+                val installedCertBytes = installedSignatures[0].toByteArray()
+                val installedDigestBytes = MessageDigest.getInstance("SHA-256").digest(installedCertBytes)
+                val installedFingerprint = installedDigestBytes.joinToString(":") { "%02X".format(it) }
+                val cleanInstalled = installedFingerprint.replace(":", "").uppercase()
+                if (cleanActual != cleanInstalled) {
+                    throw DownloadException.SecurityViolation("APK signature does not match installed application signature! Installed: $installedFingerprint, APK: $actualFingerprint")
+                }
             }
 
             Result.success(
@@ -276,23 +342,18 @@ class UpdateDownloadWorker(
                 etagFile.delete()
             } catch (_: Exception) {}
 
-            // Distinguish retryable network errors from permanent integrity / security failures
-            val isPermanentFailure = e is SecurityException ||
-                    e is IllegalArgumentException ||
-                    e is IllegalStateException ||
-                    e.message?.contains("mismatch") == true ||
-                    e.message?.contains("unauthorized") == true ||
-                    e.message?.contains("size") == true ||
-                    e.message?.contains("checksum") == true ||
-                    e.message?.contains("signature") == true ||
-                    e.message?.contains("Content-Range") == true ||
-                    e.message?.contains("redirect") == true
+            val isRetryable = (e as? DownloadException)?.isRetryable == true ||
+                    ((e is java.io.IOException || e is java.net.SocketTimeoutException) && runAttemptCount < 3)
 
-            if (!isPermanentFailure && runAttemptCount < 3 && (e is java.io.IOException || e is java.net.SocketTimeoutException)) {
+            if (isRetryable && runAttemptCount < 3) {
                 Result.retry()
             } else {
                 Result.failure()
             }
+        } finally {
+            try {
+                connection?.disconnect()
+            } catch (_: Exception) {}
         }
     }
 

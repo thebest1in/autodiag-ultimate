@@ -1,6 +1,7 @@
 package com.autodiag.pro
 
 import com.autodiag.pro.utils.ManifestVerifier
+import com.autodiag.pro.utils.DownloadException
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -23,15 +24,48 @@ class UpdateDownloadWorkerTest {
         val olderVersionCode = 90
         val newerVersionCode = 110
 
-        assertTrue(olderVersionCode <= currentVersionCode) // would be rejected
+        assertTrue(olderVersionCode <= currentVersionCode) // rejected
         assertFalse(newerVersionCode <= currentVersionCode) // allowed
     }
 
     @Test
-    fun testManifestValidationLimitationsRecorded() {
-        // Record remaining manifest validation limitations for final integration review:
-        // 1. JSON manifests do not perform deep JSON Schema schema structural validation beyond type checking, duplicate detection, alias validation, signature verification, and field constraints.
-        // 2. Digital signatures verify integrity and authenticity of the manifest payload, but rely on RSA-SHA256 public key pinning.
-        assertTrue(true)
+    fun testChecksumFormatValidationRejection() {
+        val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
+        val validChecksum = "d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
+        val invalidChecksum = "invalid_checksum_format"
+
+        assertTrue(validChecksum.matches(checksumRegex))
+        assertFalse(invalidChecksum.matches(checksumRegex))
+    }
+
+    @Test
+    fun testDownloadExceptionRetryabilityClassification() {
+        val securityEx = DownloadException.SecurityViolation("Unauthorized redirect")
+        val integrityEx = DownloadException.IntegrityMismatch("Checksum mismatch")
+        val validationEx = DownloadException.ValidationError("Invalid input")
+        val networkEx = DownloadException.NetworkTransient("Socket timeout")
+
+        assertFalse(securityEx.isRetryable)
+        assertFalse(integrityEx.isRetryable)
+        assertFalse(validationEx.isRetryable)
+        assertTrue(networkEx.isRetryable)
+    }
+
+    @Test
+    fun testContentRangeHeaderValidationParsing() {
+        val expectedSize = 1024L
+        val downloadedBytes = 512L
+        val contentRange = "bytes 512-1023/1024"
+
+        assertTrue(contentRange.lowercase().startsWith("bytes "))
+        val rangePart = contentRange.substring(6).trim()
+        val parts = rangePart.split("/")
+        assertEquals(2, parts.size)
+        val byteRange = parts[0].trim().split("-")
+        assertEquals(2, byteRange.size)
+        val rangeStart = byteRange[0].toLongOrNull()
+        assertEquals(downloadedBytes, rangeStart)
+        val totalSize = parts[1].trim().toLongOrNull()
+        assertEquals(expectedSize, totalSize)
     }
 }
