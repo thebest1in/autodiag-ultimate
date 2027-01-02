@@ -1,6 +1,8 @@
 package com.autodiag.pro.viewmodel
 
 import android.annotation.SuppressLint
+import android.os.SystemClock
+import com.autodiag.pro.utils.VehiclePowerState
 import android.app.Application
 import android.bluetooth.BluetoothDevice
 import androidx.lifecycle.AndroidViewModel
@@ -90,6 +92,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _recordedSampleCount = MutableStateFlow(0)
     val recordedSampleCount: StateFlow<Int> = _recordedSampleCount.asStateFlow()
 
+    private val _isPollingSuspended = MutableStateFlow(false)
+    val isPollingSuspended: StateFlow<Boolean> = _isPollingSuspended.asStateFlow()
+
+    private var pollingJob: Job? = null
     private var recordingJob: Job? = null
     private var recordingStartTime = 0L
     private val recordedSamples = mutableListOf<TripSample>()
@@ -142,10 +148,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun disconnect() {
         viewModelScope.launch {
             stopRecording()
+            pollingJob?.cancel()
+            pollingJob = null
+            _isPollingSuspended.value = false
             connectivity.disconnect()
             _connectionState.value = ConnectionState.DISCONNECTED
             _sensors.value = emptyMap()
             _connectionLogs.value = connectivity.diagnosticLogs.toList()
+        }
+    }
+
+    fun resumePolling() {
+        if (_connectionState.value == ConnectionState.VEHICLE_CONNECTED && _isPollingSuspended.value) {
+            _isPollingSuspended.value = false
+            adapterPowerManager.setEngineOffDiagnosticsAllowed(true)
+            startLivePolling()
         }
     }
 
@@ -191,9 +208,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun startLivePolling() {
-        viewModelScope.launch(Dispatchers.IO) {
+        pollingJob?.cancel()
+        _isPollingSuspended.value = false
+        pollingJob = viewModelScope.launch(Dispatchers.IO) {
             var cycleCount = 0
-            while (_connectionState.value == ConnectionState.VEHICLE_CONNECTED) {
+            while (_connectionState.value == ConnectionState.VEHICLE_CONNECTED && !_isPollingSuspended.value) {
                 try {
                     val now = System.currentTimeMillis()
                     cycleCount++
@@ -201,16 +220,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     // 1. Critical High-Frequency Driving PIDs (Polled every cycle)
                     // Vehicle Speed (010D)
                     val speedResp = connectivity.sendCommand("010D")
+                    val speedAcqTime = SystemClock.elapsedRealtime()
                     val speedVal = Elm327Parser.parseVehicleSpeed(speedResp)
                     if (speedVal != null) {
                         updateSensorReading("010D", "Vehicle Speed", String.format(Locale.US, "%.1f", speedVal), "km/h")
+                        adapterPowerManager.evaluateTelemetry(null, null, speedVal.toFloat(), true, measurementTimestampMs = speedAcqTime)
                     }
 
                     // Engine RPM (010C)
                     val rpmResp = connectivity.sendCommand("010C")
+                    val rpmAcqTime = SystemClock.elapsedRealtime()
                     val rpmVal = Elm327Parser.parseRpm(rpmResp)
                     if (rpmVal != null) {
                         updateSensorReading("010C", "Engine RPM", String.format(Locale.US, "%.0f", rpmVal), "rpm")
+                        adapterPowerManager.evaluateTelemetry(rpmVal.toFloat(), null, null, true, measurementTimestampMs = rpmAcqTime)
                     }
 
                     // Fuel Rate (015E)
@@ -247,16 +270,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
                         // ECU Control Module Voltage (0142)
                         val ecuVoltResp = connectivity.sendCommand("0142")
+                        val ecuVoltAcqTime = SystemClock.elapsedRealtime()
                         val ecuVoltVal = Elm327Parser.parseControlModuleVoltage(ecuVoltResp)
                         if (ecuVoltVal != null) {
                             updateSensorReading("0142", "ECU Control Voltage", String.format(Locale.US, "%.2f", ecuVoltVal), "V")
+                            adapterPowerManager.evaluateTelemetry(null, ecuVoltVal.toFloat(), null, true, measurementTimestampMs = ecuVoltAcqTime)
                         }
 
                         // Adapter Supply Voltage (ATRV)
                         val atrvResp = connectivity.sendCommand("ATRV")
+                        val voltAcqTime = SystemClock.elapsedRealtime()
                         val atrvVal = Elm327Parser.parseAdapterVoltage(atrvResp)
                         if (atrvVal != null) {
                             updateSensorReading("ATRV", "Adapter Supply Voltage", String.format(Locale.US, "%.2f", atrvVal), "V")
+                            adapterPowerManager.evaluateTelemetry(null, atrvVal.toFloat(), null, true, measurementTimestampMs = voltAcqTime)
                         }
                     }
 
@@ -283,15 +310,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         _sensors.value = currentMap
                     }
 
-                    // Evaluate adapter power state & battery protection with nullable telemetry
-                    val curRpm = _sensors.value["010C"]?.rawValue?.toFloatOrNull()
-                    val curVolt = _sensors.value["ATRV"]?.rawValue?.toFloatOrNull() ?: _sensors.value["0142"]?.rawValue?.toFloatOrNull()
-                    val curSpeed = _sensors.value["010D"]?.rawValue?.toFloatOrNull()
-                    adapterPowerManager.evaluateTelemetry(curRpm, curVolt, curSpeed, _connectionState.value == ConnectionState.VEHICLE_CONNECTED, measurementTimestampMs = now)
+                    // Evaluate power state and battery protection
+                    val currentState = adapterPowerManager.powerState.value
+                    if (adapterPowerManager.shouldStopPolling(currentState)) {
+                        val curRpm = _sensors.value["010C"]?.rawValue?.toFloatOrNull() ?: 0f
+                        val curSpeed = _sensors.value["010D"]?.rawValue?.toFloatOrNull() ?: 0f
+                        val isEngineActive = curRpm > 300f || curSpeed > 2.0f
 
-                    if (adapterPowerManager.shouldStopPolling(adapterPowerManager.powerState.value)) {
-                        _connectionLogs.value = _connectionLogs.value + "Polling suspended by AdapterPowerManager: ${adapterPowerManager.powerState.value}"
-                        break
+                        if (currentState == VehiclePowerState.LOW_BATTERY_WARNING && isEngineActive) {
+                            _connectionLogs.value = _connectionLogs.value + "Low battery warning while driving: active driving telemetry preserved."
+                        } else {
+                            _isPollingSuspended.value = true
+                            _connectionLogs.value = _connectionLogs.value + "Polling suspended by AdapterPowerManager: $currentState"
+                            break
+                        }
                     }
 
                 } catch (e: Exception) {
@@ -344,6 +376,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateConnectionState(state: ConnectionState) {
         _connectionState.value = state
         if (state != ConnectionState.VEHICLE_CONNECTED) {
+            pollingJob?.cancel()
+            pollingJob = null
+            _isPollingSuspended.value = false
             _sensors.value = emptyMap()
         }
     }
