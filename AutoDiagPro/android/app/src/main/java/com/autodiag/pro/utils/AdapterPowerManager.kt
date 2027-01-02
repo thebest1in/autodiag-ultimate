@@ -16,7 +16,10 @@ enum class VehiclePowerState {
     LOW_BATTERY_WARNING
 }
 
-class AdapterPowerManager(private val context: Context?) {
+class AdapterPowerManager(
+    private val context: Context?,
+    private val clock: () -> Long = { System.currentTimeMillis() }
+) {
     private val _powerState = MutableStateFlow<VehiclePowerState>(VehiclePowerState.DISCONNECTED)
     val powerState: StateFlow<VehiclePowerState> = _powerState
 
@@ -24,14 +27,18 @@ class AdapterPowerManager(private val context: Context?) {
     private var diagnosticsStartTimeMs: Long = 0L
     private val maxDiagnosticsDurationMs: Long = 15 * 60 * 1000L // 15 minutes hard timeout
 
-    private var lastTelemetryTimestampMs: Long = 0L
+    private var lastRpmTimestampMs: Long = 0L
+    private var lastVoltageTimestampMs: Long = 0L
+    private var lastSpeedTimestampMs: Long = 0L
     private val inactivityTimeoutMs: Long = 30_000L // 30 seconds
+
     private var consecutiveLowVoltageCount: Int = 0
+    private var lastDebouncedVoltage: Float = -1f
 
     fun setEngineOffDiagnosticsAllowed(allowed: Boolean) {
         allowEngineOffDiagnostics = allowed
         if (allowed) {
-            diagnosticsStartTimeMs = System.currentTimeMillis()
+            diagnosticsStartTimeMs = clock()
         }
     }
 
@@ -41,23 +48,33 @@ class AdapterPowerManager(private val context: Context?) {
         speed: Float?,
         isConnected: Boolean,
         ignitionOn: Boolean? = null,
-        timestampMs: Long = System.currentTimeMillis()
+        measurementTimestampMs: Long = clock()
     ) {
-        lastTelemetryTimestampMs = timestampMs
-
         if (!isConnected) {
             _powerState.value = VehiclePowerState.DISCONNECTED
             consecutiveLowVoltageCount = 0
+            lastDebouncedVoltage = -1f
             return
         }
 
-        if (timestampMs - lastTelemetryTimestampMs > inactivityTimeoutMs && lastTelemetryTimestampMs > 0L) {
+        // Check freshness of telemetry using measurement timestamps
+        val now = clock()
+        if (rpm != null) lastRpmTimestampMs = measurementTimestampMs
+        if (voltage != null) lastVoltageTimestampMs = measurementTimestampMs
+        if (speed != null) lastSpeedTimestampMs = measurementTimestampMs
+
+        val maxAge = now - maxOf(lastRpmTimestampMs, lastVoltageTimestampMs, lastSpeedTimestampMs)
+        if (maxAge > inactivityTimeoutMs && lastRpmTimestampMs > 0L) {
             _powerState.value = VehiclePowerState.UNKNOWN
             return
         }
 
+        // Critical battery protection (< 11.8V) with genuine distinct fresh voltage measurement debounce
         if (voltage != null && voltage > 0f && voltage < 11.8f) {
-            consecutiveLowVoltageCount++
+            if (voltage != lastDebouncedVoltage) {
+                consecutiveLowVoltageCount++
+                lastDebouncedVoltage = voltage
+            }
             if (consecutiveLowVoltageCount >= 2) {
                 _powerState.value = VehiclePowerState.LOW_BATTERY_WARNING
                 allowEngineOffDiagnostics = false
@@ -65,10 +82,12 @@ class AdapterPowerManager(private val context: Context?) {
             }
         } else {
             consecutiveLowVoltageCount = 0
+            if (voltage != null) lastDebouncedVoltage = voltage
         }
 
+        // Intentional engine-off diagnostics with timeout
         if (allowEngineOffDiagnostics) {
-            val elapsedDiag = timestampMs - diagnosticsStartTimeMs
+            val elapsedDiag = now - diagnosticsStartTimeMs
             if (elapsedDiag < maxDiagnosticsDurationMs) {
                 _powerState.value = VehiclePowerState.INTENTIONAL_ENGINE_OFF_DIAGNOSTICS
                 return
@@ -77,7 +96,8 @@ class AdapterPowerManager(private val context: Context?) {
             }
         }
 
-        if (rpm == null || voltage == null) {
+        // Reject stale or missing RPM / voltage
+        if (rpm == null || voltage == null || (now - lastRpmTimestampMs > inactivityTimeoutMs) || (now - lastVoltageTimestampMs > inactivityTimeoutMs)) {
             _powerState.value = VehiclePowerState.UNKNOWN
             return
         }
@@ -85,7 +105,7 @@ class AdapterPowerManager(private val context: Context?) {
         if (rpm > 300f) {
             _powerState.value = VehiclePowerState.ENGINE_RUNNING
         } else if (rpm == 0f) {
-            if (speed != null && speed > 2.0f) {
+            if (speed != null && speed > 2.0f && (now - lastSpeedTimestampMs <= inactivityTimeoutMs)) {
                 _powerState.value = VehiclePowerState.ENGINE_STOPPED
             } else if (ignitionOn == true) {
                 if (voltage > 12.8f) {
@@ -100,13 +120,11 @@ class AdapterPowerManager(private val context: Context?) {
                     _powerState.value = VehiclePowerState.CONFIRMED_PARKED
                 }
             } else {
-                // Ignition unknown
+                // Ignition status is unknown — never classify parking as confirmed!
                 if (voltage > 12.8f) {
                     _powerState.value = VehiclePowerState.ENGINE_STOPPED
-                } else if (voltage >= 12.4f) {
-                    _powerState.value = VehiclePowerState.INFERRED_PARKED
                 } else {
-                    _powerState.value = VehiclePowerState.CONFIRMED_PARKED
+                    _powerState.value = VehiclePowerState.UNKNOWN
                 }
             }
         } else {
@@ -114,10 +132,11 @@ class AdapterPowerManager(private val context: Context?) {
         }
     }
 
-    fun checkFreshness(currentTimestampMs: Long = System.currentTimeMillis()) {
+    fun checkFreshness() {
         if (_powerState.value != VehiclePowerState.DISCONNECTED) {
-            val elapsed = currentTimestampMs - lastTelemetryTimestampMs
-            if (elapsed > inactivityTimeoutMs && lastTelemetryTimestampMs > 0L) {
+            val now = clock()
+            val maxAge = now - maxOf(lastRpmTimestampMs, lastVoltageTimestampMs)
+            if (maxAge > inactivityTimeoutMs && lastRpmTimestampMs > 0L) {
                 _powerState.value = VehiclePowerState.UNKNOWN
             }
         }

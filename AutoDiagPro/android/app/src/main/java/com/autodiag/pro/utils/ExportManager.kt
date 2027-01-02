@@ -20,9 +20,9 @@ data class GpxPoint(
 )
 
 enum class LocationPrivacyMode {
-    EXACT,
-    APPROXIMATE, // Rounded to 3 decimal places (~100m precision)
-    REDACTED     // Masked / zeroed out
+    EXACT,       // Full precision (requires explicit selection)
+    APPROXIMATE, // Rounded to 3 decimal places (~100m precision with disclosure)
+    REDACTED     // Fully omitted geographic points
 }
 
 object ExportManager {
@@ -82,7 +82,7 @@ object ExportManager {
         context: Context,
         filename: String,
         points: List<GpxPoint>,
-        privacyMode: LocationPrivacyMode = LocationPrivacyMode.APPROXIMATE
+        privacyMode: LocationPrivacyMode = LocationPrivacyMode.REDACTED // Default to fully redacted
     ): File {
         val safeFilename = filename.replace("..", "").replace("/", "_")
         val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), safeFilename)
@@ -90,27 +90,33 @@ object ExportManager {
         OutputStreamWriter(FileOutputStream(file), StandardCharsets.UTF_8).use { writer ->
             writer.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
             writer.append("<gpx version=\"1.1\" creator=\"AutoDiag Pro Ultimate\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n")
+            if (privacyMode == LocationPrivacyMode.APPROXIMATE) {
+                writer.append("  <!-- Notice: Approximate location sharing mode active (~100m precision). -->\n")
+            }
             writer.append("  <trk>\n    <name>${escapeXml(safeFilename)}</name>\n    <trkseg>\n")
-            for (pt in points) {
-                if (!isValidCoordinate(pt.latitude, pt.longitude)) continue
-                
-                val (lat, lon) = when (privacyMode) {
-                    LocationPrivacyMode.EXACT -> Pair(pt.latitude.toString(), pt.longitude.toString())
-                    LocationPrivacyMode.APPROXIMATE -> Pair(
-                        String.format(java.util.Locale.US, "%.3f", pt.latitude),
-                        String.format(java.util.Locale.US, "%.3f", pt.longitude)
-                    )
-                    LocationPrivacyMode.REDACTED -> Pair("0.000", "0.000")
+            
+            if (privacyMode != LocationPrivacyMode.REDACTED) {
+                for (pt in points) {
+                    if (!isValidCoordinate(pt.latitude, pt.longitude)) continue
+                    
+                    val (lat, lon) = when (privacyMode) {
+                        LocationPrivacyMode.EXACT -> Pair(pt.latitude.toString(), pt.longitude.toString())
+                        LocationPrivacyMode.APPROXIMATE -> Pair(
+                            String.format(java.util.Locale.US, "%.3f", pt.latitude),
+                            String.format(java.util.Locale.US, "%.3f", pt.longitude)
+                        )
+                        LocationPrivacyMode.REDACTED -> continue
+                    }
+                    
+                    writer.append("      <trkpt lat=\"$lat\" lon=\"$lon\">\n")
+                    if (pt.elevation != 0.0) {
+                        writer.append("        <ele>${pt.elevation}</ele>\n")
+                    }
+                    if (pt.timestamp.isNotEmpty()) {
+                        writer.append("        <time>${escapeXml(pt.timestamp)}</time>\n")
+                    }
+                    writer.append("      </trkpt>\n")
                 }
-                
-                writer.append("      <trkpt lat=\"$lat\" lon=\"$lon\">\n")
-                if (privacyMode != LocationPrivacyMode.REDACTED && pt.elevation != 0.0) {
-                    writer.append("        <ele>${pt.elevation}</ele>\n")
-                }
-                if (pt.timestamp.isNotEmpty()) {
-                    writer.append("        <time>${escapeXml(pt.timestamp)}</time>\n")
-                }
-                writer.append("      </trkpt>\n")
             }
             writer.append("    </trkseg>\n  </trk>\n</gpx>\n")
         }
@@ -121,7 +127,7 @@ object ExportManager {
         context: Context,
         filename: String,
         points: List<GpxPoint>,
-        privacyMode: LocationPrivacyMode = LocationPrivacyMode.APPROXIMATE
+        privacyMode: LocationPrivacyMode = LocationPrivacyMode.REDACTED // Default to fully redacted
     ): File {
         val safeFilename = filename.replace("..", "").replace("/", "_")
         val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), safeFilename)
@@ -129,20 +135,25 @@ object ExportManager {
         OutputStreamWriter(FileOutputStream(file), StandardCharsets.UTF_8).use { writer ->
             writer.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
             writer.append("<kml xmlns=\"http://www.opengis.net/kml/2.2\">\n")
+            if (privacyMode == LocationPrivacyMode.APPROXIMATE) {
+                writer.append("  <!-- Notice: Approximate location sharing mode active (~100m precision). -->\n")
+            }
             writer.append("  <Document>\n    <name>${escapeXml(safeFilename)}</name>\n    <Placemark>\n")
             writer.append("      <LineString>\n        <coordinates>\n")
-            for (pt in points) {
-                if (!isValidCoordinate(pt.latitude, pt.longitude)) continue
-                val (lat, lon) = when (privacyMode) {
-                    LocationPrivacyMode.EXACT -> Pair(pt.latitude.toString(), pt.longitude.toString())
-                    LocationPrivacyMode.APPROXIMATE -> Pair(
-                        String.format(java.util.Locale.US, "%.3f", pt.latitude),
-                        String.format(java.util.Locale.US, "%.3f", pt.longitude)
-                    )
-                    LocationPrivacyMode.REDACTED -> Pair("0.000", "0.000")
+            
+            if (privacyMode != LocationPrivacyMode.REDACTED) {
+                for (pt in points) {
+                    if (!isValidCoordinate(pt.latitude, pt.longitude)) continue
+                    val (lat, lon) = when (privacyMode) {
+                        LocationPrivacyMode.EXACT -> Pair(pt.latitude.toString(), pt.longitude.toString())
+                        LocationPrivacyMode.APPROXIMATE -> Pair(
+                            String.format(java.util.Locale.US, "%.3f", pt.latitude),
+                            String.format(java.util.Locale.US, "%.3f", pt.longitude)
+                        )
+                        LocationPrivacyMode.REDACTED -> continue
+                    }
+                    writer.append("          $lon,$lat,${pt.elevation}\n")
                 }
-                val ele = if (privacyMode == LocationPrivacyMode.REDACTED) 0.0 else pt.elevation
-                writer.append("          $lon,$lat,$ele\n")
             }
             writer.append("        </coordinates>\n      </LineString>\n    </Placemark>\n  </Document>\n</kml>\n")
         }
@@ -158,7 +169,6 @@ object ExportManager {
         val pageHeight = 842 // A4 dimensions
         val margin = 50f
         val printableWidth = pageWidth - (2 * margin)
-        val printableHeight = pageHeight - (2 * margin)
 
         val paint = Paint().apply {
             textSize = 12f
@@ -179,11 +189,34 @@ object ExportManager {
         var canvas: Canvas = page.canvas
 
         var yPos = margin + 20f
-        canvas.drawText(title, margin, yPos, titlePaint)
-        yPos += 30f
+
+        // Wrap title if needed
+        val titleWords = title.split(" ")
+        var currentTitleLine = ""
+        for (word in titleWords) {
+            val testLine = if (currentTitleLine.isEmpty()) word else "$currentTitleLine $word"
+            if (titlePaint.measureText(testLine) > printableWidth) {
+                if (yPos > pageHeight - margin) {
+                    pdfDocument.finishPage(page)
+                    pageNumber++
+                    pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+                    page = pdfDocument.startPage(pageInfo)
+                    canvas = page.canvas
+                    yPos = margin + 20f
+                }
+                canvas.drawText(currentTitleLine, margin, yPos, titlePaint)
+                yPos += 25f
+                currentTitleLine = word
+            } else {
+                currentTitleLine = testLine
+            }
+        }
+        if (currentTitleLine.isNotEmpty()) {
+            canvas.drawText(currentTitleLine, margin, yPos, titlePaint)
+            yPos += 35f
+        }
 
         for (line in contentLines) {
-            // Check vertical bounds (pagination)
             if (yPos > pageHeight - margin) {
                 pdfDocument.finishPage(page)
                 pageNumber++
@@ -193,15 +226,43 @@ object ExportManager {
                 yPos = margin + 20f
             }
 
-            // Word wrapping / line splitting to fit printable width
+            // Word wrapping for long lines and unbroken strings
             val words = line.split(" ")
             var currentLine = ""
             for (word in words) {
-                val testLine = if (currentLine.isEmpty()) word else "$currentLine $word"
+                // Handle ultra long unbroken strings by chopping if necessary
+                var subWord = word
+                while (paint.measureText(subWord) > printableWidth) {
+                    var splitIdx = subWord.length / 2
+                    while (splitIdx > 0 && paint.measureText(subWord.substring(0, splitIdx)) > printableWidth) {
+                        splitIdx--
+                    }
+                    if (splitIdx == 0) splitIdx = 1
+                    val part1 = subWord.substring(0, splitIdx)
+                    subWord = subWord.substring(splitIdx)
+
+                    if (currentLine.isNotEmpty()) {
+                        canvas.drawText(currentLine, margin, yPos, paint)
+                        yPos += 20f
+                        currentLine = ""
+                        if (yPos > pageHeight - margin) {
+                            pdfDocument.finishPage(page)
+                            pageNumber++
+                            pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+                            page = pdfDocument.startPage(pageInfo)
+                            canvas = page.canvas
+                            yPos = margin + 20f
+                        }
+                    }
+                    canvas.drawText(part1, margin, yPos, paint)
+                    yPos += 20f
+                }
+
+                val testLine = if (currentLine.isEmpty()) subWord else "$currentLine $subWord"
                 if (paint.measureText(testLine) > printableWidth) {
                     canvas.drawText(currentLine, margin, yPos, paint)
                     yPos += 20f
-                    currentLine = word
+                    currentLine = subWord
                     if (yPos > pageHeight - margin) {
                         pdfDocument.finishPage(page)
                         pageNumber++

@@ -287,7 +287,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val curRpm = _sensors.value["010C"]?.rawValue?.toFloatOrNull()
                     val curVolt = _sensors.value["ATRV"]?.rawValue?.toFloatOrNull() ?: _sensors.value["0142"]?.rawValue?.toFloatOrNull()
                     val curSpeed = _sensors.value["010D"]?.rawValue?.toFloatOrNull()
-                    adapterPowerManager.evaluateTelemetry(curRpm, curVolt, curSpeed, _connectionState.value == ConnectionState.VEHICLE_CONNECTED, timestampMs = now)
+                    adapterPowerManager.evaluateTelemetry(curRpm, curVolt, curSpeed, _connectionState.value == ConnectionState.VEHICLE_CONNECTED, measurementTimestampMs = now)
 
                     if (adapterPowerManager.shouldStopPolling(adapterPowerManager.powerState.value)) {
                         _connectionLogs.value = _connectionLogs.value + "Polling suspended by AdapterPowerManager: ${adapterPowerManager.powerState.value}"
