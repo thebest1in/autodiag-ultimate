@@ -1,36 +1,174 @@
 package com.autodiag.pro
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
 import androidx.work.Data
+import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import androidx.work.testing.TestListenableWorkerBuilder
 import com.autodiag.pro.utils.UpdateDownloadWorker
 import com.autodiag.pro.utils.ManifestVerifier
 import com.autodiag.pro.utils.DownloadException
 import org.junit.Assert.*
 import org.junit.Test
-import java.util.UUID
-import java.util.concurrent.Executors
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
 
 class UpdateDownloadWorkerTest {
 
-    private fun createWorkerParameters(inputData: Data): WorkerParameters {
-        val constructors = WorkerParameters::class.java.declaredConstructors
-        val constructor = constructors.first { it.parameterCount >= 9 }
-        constructor.isAccessible = true
-        val executor = Executors.newSingleThreadExecutor()
-        // Parameters: UUID, Data, Collection<String>, RuntimeExtras, int, Executor, TaskExecutor, ForegroundInfoUpdater, ProgressUpdater
-        return constructor.newInstance(
-            UUID.randomUUID(),
-            inputData,
-            emptyList<String>(),
-            WorkerParameters.RuntimeExtras(),
-            0,
-            executor,
-            null,
-            null,
-            null,
-            null
-        ) as WorkerParameters
+    companion object {
+        var testMockConnection: HttpURLConnection? = null
+        var testMockPackageInfo: PackageInfo? = null
+        var testMockInstalledSignatures: Array<Signature>? = null
+        var testCustomCacheDir: File? = null
+    }
+
+    class TestUpdateDownloadWorker(
+        appContext: Context,
+        params: WorkerParameters
+    ) : UpdateDownloadWorker(appContext, params) {
+
+        override fun getCacheDirectory(): File = testCustomCacheDir ?: super.getCacheDirectory()
+
+        override fun openHttpConnection(urlStr: String): HttpURLConnection {
+            return testMockConnection ?: throw java.io.IOException("No mock connection provided")
+        }
+
+        override fun getPackageArchiveInfo(filePath: String, flags: Int): PackageInfo? {
+            return testMockPackageInfo
+        }
+
+        override fun getInstalledAppSignatures(packageName: String): Array<Signature>? {
+            return testMockInstalledSignatures
+        }
+    }
+
+    private class StubHttpURLConnection(
+        private val code: Int,
+        private val stream: InputStream,
+        private val etagVal: String? = null
+    ) : HttpURLConnection(URL("https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk")) {
+        override fun connect() {}
+        override fun disconnect() {}
+        override fun usingProxy() = false
+        override fun getResponseCode() = code
+        override fun getInputStream() = stream
+        override fun getHeaderField(name: String?): String? {
+            if (name.equals("ETag", ignoreCase = true)) return etagVal
+            return super.getHeaderField(name)
+        }
+    }
+
+    private class StubContext(private val cacheDirVal: File) : ContextWrapper(null) {
+        override fun getApplicationContext(): Context = this
+        override fun getCacheDir(): File = cacheDirVal
+        override fun getPackageName(): String = "com.autodiag.pro"
+    }
+
+    private fun computeSha256Bytes(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update(bytes)
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    @Test
+    fun testSuccessfulVerifiedDownload() {
+        val tempDir = createTempDir("otatest")
+        val contentBytes = "AUTODIAG_TEST_APK_CONTENT".toByteArray(Charsets.UTF_8)
+        val checksum = computeSha256Bytes(contentBytes)
+        val certBytes = "TEST_CERT_BYTES".toByteArray(Charsets.UTF_8)
+        val certDigest = MessageDigest.getInstance("SHA-256").digest(certBytes)
+        val certFingerprint = certDigest.joinToString(":") { "%02X".format(it) }
+
+        testMockConnection = StubHttpURLConnection(HttpURLConnection.HTTP_OK, ByteArrayInputStream(contentBytes), "etag123")
+        testMockPackageInfo = PackageInfo().apply {
+            packageName = "com.autodiag.pro"
+            versionCode = 100
+            signatures = arrayOf(Signature(certBytes))
+        }
+        testMockInstalledSignatures = arrayOf(Signature(certBytes))
+        testCustomCacheDir = tempDir
+
+        val context = StubContext(tempDir)
+
+        val inputData = Data.Builder()
+            .putString(UpdateDownloadWorker.KEY_APK_URL, "https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk")
+            .putString(UpdateDownloadWorker.KEY_VERSION_NAME, "10.0")
+            .putInt(UpdateDownloadWorker.KEY_VERSION_CODE, 100)
+            .putString(UpdateDownloadWorker.KEY_CHECKSUM, checksum)
+            .putLong(UpdateDownloadWorker.KEY_EXPECTED_SIZE, contentBytes.size.toLong())
+            .putString(UpdateDownloadWorker.KEY_CERT_FINGERPRINT, certFingerprint)
+            .putString(UpdateDownloadWorker.KEY_PACKAGE_NAME, "com.autodiag.pro")
+            .putInt(UpdateDownloadWorker.KEY_CURRENT_VERSION_CODE, 90)
+            .build()
+
+        val worker = TestListenableWorkerBuilder.from(
+            context,
+            TestUpdateDownloadWorker::class.java
+        ).setInputData(inputData).build()
+
+        val result = kotlinx.coroutines.runBlocking { worker.doWork() }
+        println("RESULT: $result")
+        assertTrue(result is ListenableWorker.Result.Success)
+
+        val successData = (result as ListenableWorker.Result.Success).outputData
+        val filePath = successData.getString(UpdateDownloadWorker.KEY_APK_FILE_PATH)
+        assertNotNull(filePath)
+        val downloadedFile = File(filePath!!)
+        assertTrue(downloadedFile.exists())
+        assertEquals(contentBytes.size.toLong(), downloadedFile.length())
+        assertArrayEquals(contentBytes, downloadedFile.readBytes())
+
+        tempDir.deleteRecursively()
+    }
+
+    @Test
+    fun testChecksumMismatchFailsVerification() {
+        val tempDir = createTempDir("otatest_fail")
+        val contentBytes = "AUTODIAG_TEST_APK_CONTENT".toByteArray(Charsets.UTF_8)
+        val wrongChecksum = "d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
+        val certBytes = "TEST_CERT_BYTES".toByteArray(Charsets.UTF_8)
+        val certDigest = MessageDigest.getInstance("SHA-256").digest(certBytes)
+        val certFingerprint = certDigest.joinToString(":") { "%02X".format(it) }
+
+        testMockConnection = StubHttpURLConnection(HttpURLConnection.HTTP_OK, ByteArrayInputStream(contentBytes), "etag123")
+        testMockPackageInfo = PackageInfo().apply {
+            packageName = "com.autodiag.pro"
+            versionCode = 100
+            signatures = arrayOf(Signature(certBytes))
+        }
+        testMockInstalledSignatures = arrayOf(Signature(certBytes))
+        testCustomCacheDir = tempDir
+
+        val context = StubContext(tempDir)
+
+        val inputData = Data.Builder()
+            .putString(UpdateDownloadWorker.KEY_APK_URL, "https://github.com/thebest1in/autodiag-ultimate/releases/download/v10.0/app.apk")
+            .putString(UpdateDownloadWorker.KEY_VERSION_NAME, "10.0")
+            .putInt(UpdateDownloadWorker.KEY_VERSION_CODE, 100)
+            .putString(UpdateDownloadWorker.KEY_CHECKSUM, wrongChecksum)
+            .putLong(UpdateDownloadWorker.KEY_EXPECTED_SIZE, contentBytes.size.toLong())
+            .putString(UpdateDownloadWorker.KEY_CERT_FINGERPRINT, certFingerprint)
+            .putString(UpdateDownloadWorker.KEY_PACKAGE_NAME, "com.autodiag.pro")
+            .putInt(UpdateDownloadWorker.KEY_CURRENT_VERSION_CODE, 90)
+            .build()
+
+        val worker = TestListenableWorkerBuilder.from(
+            context,
+            TestUpdateDownloadWorker::class.java
+        ).setInputData(inputData).build()
+
+        val result = kotlinx.coroutines.runBlocking { worker.doWork() }
+        assertEquals(ListenableWorker.Result.failure(), result)
+
+        tempDir.deleteRecursively()
     }
 
     @Test
