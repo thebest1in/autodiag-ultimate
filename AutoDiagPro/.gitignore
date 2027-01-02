@@ -13,6 +13,11 @@
 /android/app/keystore/release.jks
 *.jks
 *.keystore
+*.pem
+*.key
+*.p12
+*.pfx
+*.env
 local.properties
 
 # Local databases & logs
