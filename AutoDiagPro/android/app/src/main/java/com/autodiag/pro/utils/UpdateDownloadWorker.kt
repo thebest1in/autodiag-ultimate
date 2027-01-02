@@ -5,11 +5,13 @@ import android.content.pm.PackageManager
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import kotlin.coroutines.coroutineContext
 
 sealed class DownloadException(message: String, val isRetryable: Boolean) : Exception(message) {
     class SecurityViolation(msg: String) : DownloadException(msg, false)
@@ -121,6 +123,8 @@ open class UpdateDownloadWorker(
         }
 
         val startTimeNano = System.nanoTime()
+        var lastProgressTimeNano = startTimeNano
+        var lastProgressBytes = 0L
         var connection: HttpURLConnection? = null
 
         return try {
@@ -132,6 +136,9 @@ open class UpdateDownloadWorker(
             val maxRedirects = 5
 
             while (redirectCount <= maxRedirects) {
+                coroutineContext.ensureActive()
+                if (isStopped) throw DownloadException.ValidationError("Worker cancelled")
+
                 if (!currentUrl.lowercase().startsWith("https://") || !ManifestVerifier.isAuthorizedHost(currentUrl)) {
                     throw DownloadException.SecurityViolation("Unauthorized or insecure redirect/download URL: $currentUrl")
                 }
@@ -169,8 +176,14 @@ open class UpdateDownloadWorker(
                         URL(URL(currentUrl), location).toString()
                     }
                     redirectCount++
-                    downloadedBytes = 0L // reset resume for redirect
-                    try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
+                    // Preserve partial download across authorized redirects if ETag/server supports range, otherwise reset
+                    val newEtag = conn.getHeaderField("ETag") ?: ""
+                    if (newEtag.isNotEmpty() && newEtag == existingEtag) {
+                        // Keep downloadedBytes and apkFile
+                    } else {
+                        downloadedBytes = 0L
+                        try { apkFile.delete(); etagFile.delete() } catch (_: Exception) {}
+                    }
                     continue
                 }
                 break
@@ -186,8 +199,8 @@ open class UpdateDownloadWorker(
             if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED && apkFile.exists() && apkFile.length() == expectedSize) {
                 // Fully downloaded
             } else if (responseCode == HttpURLConnection.HTTP_PARTIAL || responseCode == HttpURLConnection.HTTP_OK) {
-                // Validate complete Content-Range start, end and total values for partial requests
-                if (responseCode == HttpURLConnection.HTTP_PARTIAL && downloadedBytes > 0) {
+                // Validate complete Content-Range start, end, total size, and reject unknown/wildcard totals or unexpected partial responses
+                if (responseCode == HttpURLConnection.HTTP_PARTIAL) {
                     val contentRange = conn.getHeaderField("Content-Range") ?: ""
                     if (!contentRange.lowercase().startsWith("bytes ")) {
                         throw DownloadException.SecurityViolation("Invalid Content-Range header format: $contentRange")
@@ -202,15 +215,20 @@ open class UpdateDownloadWorker(
                         throw DownloadException.SecurityViolation("Invalid Content-Range byte range: $contentRange")
                     }
                     val rangeStart = byteRange[0].toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range start")
+                    val rangeEnd = byteRange[1].toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range end")
                     if (rangeStart != downloadedBytes) {
                         throw DownloadException.SecurityViolation("Content-Range start mismatch: expected $downloadedBytes, got $rangeStart")
                     }
                     val totalStr = parts[1].trim()
-                    if (totalStr != "*") {
-                        val totalSize = totalStr.toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range total")
-                        if (totalSize != expectedSize) {
-                            throw DownloadException.SecurityViolation("Content-Range total size mismatch: expected $expectedSize, got $totalSize")
-                        }
+                    if (totalStr == "*") {
+                        throw DownloadException.SecurityViolation("Rejecting partial download with unknown total size (*)")
+                    }
+                    val totalSize = totalStr.toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range total")
+                    if (totalSize != expectedSize) {
+                        throw DownloadException.SecurityViolation("Content-Range total size mismatch: expected $expectedSize, got $totalSize")
+                    }
+                    if (rangeEnd >= expectedSize) {
+                        throw DownloadException.SecurityViolation("Content-Range end out of bounds: $rangeEnd >= $expectedSize")
                     }
                 } else if (responseCode == HttpURLConnection.HTTP_OK) {
                     downloadedBytes = 0L
@@ -231,6 +249,7 @@ open class UpdateDownloadWorker(
                         var totalBytesRead = downloadedBytes
 
                         while (inputStream.read(buffer).also { bytesRead = it } != -1) {
+                            coroutineContext.ensureActive()
                             if (isStopped) {
                                 throw DownloadException.ValidationError("Worker cancelled")
                             }
@@ -243,8 +262,22 @@ open class UpdateDownloadWorker(
                             randomAccessFile.write(buffer, 0, bytesRead)
 
                             val progressFraction = (totalBytesRead.toFloat() / expectedSize.toFloat()).coerceIn(0f, 1f)
-                            val elapsedSec = (System.nanoTime() - startTimeNano) / 1_000_000_000.0
-                            val speedKbps = if (elapsedSec > 0.1 && totalBytesRead > 0) (totalBytesRead / 1024.0) / elapsedSec else 0.0
+                            
+                            // Calculate download speed using newly transferred bytes (delta bytes), excluding previously downloaded bytes
+                            val nowNano = System.nanoTime()
+                            val intervalSec = (nowNano - lastProgressTimeNano) / 1_000_000_000.0
+                            val bytesDelta = totalBytesRead - lastProgressBytes
+                            val speedKbps = if (intervalSec > 0.05 && bytesDelta >= 0) {
+                                (bytesDelta / 1024.0) / intervalSec
+                            } else {
+                                val elapsedTotalSec = (nowNano - startTimeNano) / 1_000_000_000.0
+                                if (elapsedTotalSec > 0.1) (totalBytesRead / 1024.0) / elapsedTotalSec else 0.0
+                            }
+                            if (intervalSec > 0.5) {
+                                lastProgressTimeNano = nowNano
+                                lastProgressBytes = totalBytesRead
+                            }
+
                             val remainingBytes = expectedSize - totalBytesRead
                             val etaSec = if (speedKbps > 0.0) (remainingBytes / 1024.0 / speedKbps).toLong() else 0L
 
@@ -257,6 +290,13 @@ open class UpdateDownloadWorker(
                                     KEY_ETA_SECONDS to etaSec
                                 )
                             ).get()
+                        }
+
+                        // Validate actual response body length matches expected chunk / size
+                        val expectedBodyLength = expectedSize - downloadedBytes
+                        val actualBodyLength = totalBytesRead - downloadedBytes
+                        if (actualBodyLength != expectedBodyLength) {
+                            throw DownloadException.IntegrityMismatch("Body length mismatch: expected $expectedBodyLength bytes, got $actualBodyLength bytes")
                         }
                     }
                 }
@@ -317,9 +357,12 @@ open class UpdateDownloadWorker(
                 throw DownloadException.IntegrityMismatch("Certificate fingerprint mismatch with manifest: expected $expectedCertFingerprint, got $actualFingerprint")
             }
 
-            // 2. Verify against installed application's signing identity
+            // 2. Verify against installed application's signing identity (Never skip: reject null or empty installed signatures if upgrade/installed)
             val installedSignatures = getInstalledAppSignatures(expectedPackageName)
-            if (installedSignatures != null && installedSignatures.isNotEmpty()) {
+            if (currentVersionCode > 0 || installedSignatures != null) {
+                if (installedSignatures == null || installedSignatures.isEmpty()) {
+                    throw DownloadException.SecurityViolation("Installed application has no signatures or is missing for verification")
+                }
                 val installedCertBytes = installedSignatures[0].toByteArray()
                 val installedDigestBytes = MessageDigest.getInstance("SHA-256").digest(installedCertBytes)
                 val installedFingerprint = installedDigestBytes.joinToString(":") { "%02X".format(it) }

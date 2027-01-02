@@ -1,11 +1,37 @@
 package com.autodiag.pro
 
+import android.content.Context
+import androidx.work.Data
+import androidx.work.WorkerParameters
+import com.autodiag.pro.utils.UpdateDownloadWorker
 import com.autodiag.pro.utils.ManifestVerifier
 import com.autodiag.pro.utils.DownloadException
 import org.junit.Assert.*
 import org.junit.Test
+import java.util.UUID
+import java.util.concurrent.Executors
 
 class UpdateDownloadWorkerTest {
+
+    private fun createWorkerParameters(inputData: Data): WorkerParameters {
+        val constructors = WorkerParameters::class.java.declaredConstructors
+        val constructor = constructors.first { it.parameterCount >= 9 }
+        constructor.isAccessible = true
+        val executor = Executors.newSingleThreadExecutor()
+        // Parameters: UUID, Data, Collection<String>, RuntimeExtras, int, Executor, TaskExecutor, ForegroundInfoUpdater, ProgressUpdater
+        return constructor.newInstance(
+            UUID.randomUUID(),
+            inputData,
+            emptyList<String>(),
+            WorkerParameters.RuntimeExtras(),
+            0,
+            executor,
+            null,
+            null,
+            null,
+            null
+        ) as WorkerParameters
+    }
 
     @Test
     fun testInitialReleaseUrlAuthorizationValidation() {
