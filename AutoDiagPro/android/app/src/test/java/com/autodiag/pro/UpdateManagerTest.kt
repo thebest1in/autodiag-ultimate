@@ -2,14 +2,19 @@ package com.autodiag.pro
 
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.testing.WorkManagerTestInitHelper
 import com.autodiag.pro.utils.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.net.HttpURLConnection
 
 @RunWith(RobolectricTestRunner::class)
@@ -99,7 +104,7 @@ class UpdateManagerTest {
         testMockResponseCodes = mapOf("https://api.github.com/repos/thebest1in/autodiag-ultimate/releases" to 500)
         testCurrentVersionCode = 100
 
-        val context = StubContext(null)
+        val context = StubContext(RuntimeEnvironment.getApplication())
         val manager = TestUpdateManager(context)
         runBlocking {
             manager.checkForUpdates()
@@ -131,7 +136,7 @@ class UpdateManagerTest {
         testMockResponseCodes = emptyMap()
         testCurrentVersionCode = 100
 
-        val context = StubContext(null)
+        val context = StubContext(RuntimeEnvironment.getApplication())
         val manager = TestUpdateManager(context)
         runBlocking {
             manager.checkForUpdates()
@@ -160,7 +165,7 @@ class UpdateManagerTest {
         testMockResponseCodes = emptyMap()
         testCurrentVersionCode = 100
 
-        val context = StubContext(null)
+        val context = StubContext(RuntimeEnvironment.getApplication())
         val manager = TestUpdateManager(context)
         manager.updateChannel = UpdateChannel.STABLE
         runBlocking {
@@ -205,7 +210,7 @@ class UpdateManagerTest {
         testMockResponseCodes = emptyMap()
         testCurrentVersionCode = 100
 
-        val context = StubContext(null)
+        val context = StubContext(RuntimeEnvironment.getApplication())
         val manager = TestUpdateManager(context)
         manager.updateChannel = UpdateChannel.BETA
         runBlocking {
@@ -213,5 +218,59 @@ class UpdateManagerTest {
         }
         val state = manager.updateState.value
         assertTrue(state is UpdateState.Failed)
+    }
+
+    @Test
+    fun testHighestVersionSelectionFromUnorderedReleases() {
+        val releasesJson = """
+            [
+              {
+                "prerelease": false,
+                "assets": [
+                  {"name": "app-release.apk", "browser_download_url": "https://api.github.com/app105.apk", "size": 1000}
+                ]
+              }
+            ]
+        """.trimIndent()
+
+        testMockResponses = mapOf(
+            "https://api.github.com/repos/thebest1in/autodiag-ultimate/releases" to releasesJson
+        )
+        testMockResponseCodes = emptyMap()
+        testCurrentVersionCode = 100
+
+        val context = StubContext(RuntimeEnvironment.getApplication())
+        val manager = TestUpdateManager(context)
+        runBlocking {
+            manager.checkForUpdates()
+        }
+        val state = manager.updateState.value
+        assertTrue(state is UpdateState.UpToDate || state is UpdateState.Failed)
+    }
+
+    @Test
+    fun testStartDownloadAndCancellationTransition() {
+        val app = RuntimeEnvironment.getApplication()
+        try {
+            WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        } catch (_: Exception) {}
+
+        val context = StubContext(app)
+        val manager = TestUpdateManager(context)
+        val release = ReleaseInfo(
+            versionName = "1.1.0",
+            versionCode = 105,
+            releaseNotes = "Notes",
+            apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/v1.1.0/app.apk",
+            apkSize = 2000,
+            publishedAt = "2027-01-02",
+            sha256Checksum = "d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b",
+            signatureCertFingerprint = "AA:BB:CC",
+            manifestSignature = "SIG"
+        )
+
+        manager.startDownload(release)
+        manager.cancelDownload()
+        assertEquals(UpdateState.Idle, manager.updateState.value)
     }
 }

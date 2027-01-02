@@ -146,7 +146,7 @@ open class UpdateManager(private val context: Context) {
             }
 
             val channel = updateChannel
-            var latestEligibleRelease: ReleaseInfo? = null
+            val candidateReleases = mutableListOf<ReleaseInfo>()
             var verifiedReleaseCount = 0
             var totalReleasesEvaluated = 0
 
@@ -219,14 +219,14 @@ open class UpdateManager(private val context: Context) {
                             releaseNotes = releaseInfo.releaseNotes.ifEmpty { releaseObj.optString("body", "") },
                             publishedAt = releaseObj.optString("published_at", "")
                         )
-                        if (latestEligibleRelease == null || candidate.versionCode > latestEligibleRelease.versionCode) {
-                            latestEligibleRelease = candidate
-                        }
+                        candidateReleases.add(candidate)
                     }
                 } catch (_: Exception) {
                     continue
                 }
             }
+
+            val latestEligibleRelease = candidateReleases.maxByOrNull { it.versionCode }
 
             if (latestEligibleRelease != null) {
                 _updateState.value = UpdateState.UpdateAvailable(latestEligibleRelease)
@@ -239,6 +239,8 @@ open class UpdateManager(private val context: Context) {
             _updateState.value = UpdateState.Failed("Update error: ${e.localizedMessage ?: "Unknown network exception"}")
         }
     }
+
+    private var downloadJob: Job? = null
 
     fun startDownload(release: ReleaseInfo) {
         val constraints = Constraints.Builder()
@@ -275,20 +277,22 @@ open class UpdateManager(private val context: Context) {
         } catch (_: Exception) { emptyList<WorkInfo>() }
 
         val activeWorkInfo = workInfos.firstOrNull {
-            it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.SUCCEEDED
-        } ?: workInfos.lastOrNull()
+            it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING
+        }
 
         val workId = activeWorkInfo?.id ?: downloadRequest.id
 
+        downloadJob?.cancel()
         val startTimeNano = System.nanoTime()
-        CoroutineScope(Dispatchers.Main).launch {
-            while (true) {
+        downloadJob = CoroutineScope(Dispatchers.Main).launch {
+            while (isActive) {
                 val workInfo = withContext(Dispatchers.IO) {
-                    WorkManager.getInstance(context).getWorkInfoById(workId).get()
+                    try {
+                        workManager.getWorkInfoById(workId).get()
+                    } catch (_: Exception) { null }
                 }
                 if (workInfo != null) {
                     val progress = workInfo.progress
-                    // Standardize progress as a fraction between 0 and 1
                     val progressFloat = progress.getFloat(UpdateDownloadWorker.KEY_PROGRESS, 0f).coerceIn(0f, 1f)
                     val totalBytes = release.apkSize
                     val downloadedBytes = progress.getLong(UpdateDownloadWorker.KEY_DOWNLOADED_BYTES, -1L)
@@ -306,7 +310,7 @@ open class UpdateManager(private val context: Context) {
                     }
 
                     when (workInfo.state) {
-                        WorkInfo.State.RUNNING -> {
+                        WorkInfo.State.RUNNING, WorkInfo.State.ENQUEUED -> {
                             _updateState.value = UpdateState.Downloading(
                                 progress = progressFloat,
                                 speedKbps = speedKbps,
@@ -346,6 +350,7 @@ open class UpdateManager(private val context: Context) {
     }
 
     fun cancelDownload() {
+        downloadJob?.cancel()
         WorkManager.getInstance(context).cancelUniqueWork("OTA_DOWNLOAD_WORK")
         _updateState.value = UpdateState.Idle
     }
