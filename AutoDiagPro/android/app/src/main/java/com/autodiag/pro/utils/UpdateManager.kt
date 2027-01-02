@@ -42,7 +42,7 @@ sealed class UpdateState {
     data class Failed(val reason: String) : UpdateState()
 }
 
-class UpdateManager(private val context: Context) {
+open class UpdateManager(private val context: Context) {
     private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val updateState: StateFlow<UpdateState> = _updateState
 
@@ -64,13 +64,13 @@ class UpdateManager(private val context: Context) {
             prefs.edit().putString("update_channel", value.name).apply()
         }
 
-    val currentVersionName: String
+    open val currentVersionName: String
         get() {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
             return pInfo.versionName ?: throw IllegalStateException("Package version name is null")
         }
 
-    val currentVersionCode: Int
+    open val currentVersionCode: Int
         get() {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -81,7 +81,7 @@ class UpdateManager(private val context: Context) {
             }
         }
 
-    private fun openSecureHttpsConnection(urlStr: String): HttpURLConnection {
+    open fun openSecureHttpsConnection(urlStr: String): HttpURLConnection {
         var currentUrl = urlStr
         var redirects = 0
         while (true) {
@@ -263,12 +263,22 @@ class UpdateManager(private val context: Context) {
             .addTag("OTA_DOWNLOAD")
             .build()
 
-        val workId = downloadRequest.id
-        WorkManager.getInstance(context).enqueueUniqueWork(
+        val workManager = WorkManager.getInstance(context)
+        workManager.enqueueUniqueWork(
             "OTA_DOWNLOAD_WORK",
             ExistingWorkPolicy.KEEP,
             downloadRequest
         )
+
+        val workInfos = try {
+            workManager.getWorkInfosForUniqueWork("OTA_DOWNLOAD_WORK").get()
+        } catch (_: Exception) { emptyList<WorkInfo>() }
+
+        val activeWorkInfo = workInfos.firstOrNull {
+            it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.SUCCEEDED
+        } ?: workInfos.lastOrNull()
+
+        val workId = activeWorkInfo?.id ?: downloadRequest.id
 
         val startTimeNano = System.nanoTime()
         CoroutineScope(Dispatchers.Main).launch {
@@ -333,6 +343,11 @@ class UpdateManager(private val context: Context) {
                 delay(500)
             }
         }
+    }
+
+    fun cancelDownload() {
+        WorkManager.getInstance(context).cancelUniqueWork("OTA_DOWNLOAD_WORK")
+        _updateState.value = UpdateState.Idle
     }
 
     fun installApk(context: Context, apkFile: File) {
