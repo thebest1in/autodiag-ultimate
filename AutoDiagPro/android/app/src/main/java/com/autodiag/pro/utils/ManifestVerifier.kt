@@ -1,5 +1,10 @@
 package com.autodiag.pro.utils
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
 import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
@@ -24,69 +29,43 @@ object ManifestVerifier {
     // Pinned Production Public Key (DER encoded RSA public key in Base64)
     val PINNED_PUBLIC_KEY_BASE64: String = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlhE7TzjPOkXpbRz9QAwpxaZjXtOEEN0q7C1o1J/CXP9kkrhgQwsz3dHJhzczmS2HUu7uJHp4qzIcIdXF8vgybj2n29OgZI6ciCkVxFMWmvsqsXMTpc/q2Fb8bw0jW77zraQAQM/Dqx3sEgufGBBZwhkAuSkEXN4yLI2xK35Rj0jMk92GLm9IfqDRcCT1YXca+o/WhYoQmBdk5C7fJZuud5fBlBjxusB2hVd3o6UQrhdxoEh2A5bfjYhy/kQpzFpIQn27LE4La/iLfxhhdDMFpsoppym9L2Avstx5kdAt1o5+5zn7HwgR77C8A+eXySW9+X2uNpJBg6Lom3gQuWt43wIDAQAB"
 
-    fun verify(payload: String, signatureBase64: String): Boolean {
-        return verifyWithKey(payload, signatureBase64, PINNED_PUBLIC_KEY_BASE64)
+    private val AUTHORIZED_HOSTS = listOf(
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "github-releases.githubusercontent.com",
+        "raw.githubusercontent.com"
+    )
+
+    fun isAuthorizedHost(urlStr: String): Boolean {
+        return try {
+            val uri = java.net.URI(urlStr)
+            val host = uri.host?.lowercase() ?: return false
+            AUTHORIZED_HOSTS.any { host == it || host.endsWith(".$it") }
+        } catch (_: Exception) {
+            false
+        }
     }
 
-    fun verifyWithKey(payload: String, signatureBase64: String, publicKeyB64: String): Boolean {
+    fun verify(payload: String, signatureBase64: String, publicKeyB64: String = PINNED_PUBLIC_KEY_BASE64): Boolean {
         return try {
             val keyBytes = Base64.getDecoder().decode(publicKeyB64)
             val keySpec = X509EncodedKeySpec(keyBytes)
             val keyFactory = KeyFactory.getInstance("RSA")
             val publicKey = keyFactory.generatePublic(keySpec)
 
-            val sigBytes = Base64.getDecoder().decode(signatureBase64)
-            val verifier = Signature.getInstance("SHA256withRSA")
-            verifier.initVerify(publicKey)
-            verifier.update(payload.toByteArray(Charsets.UTF_8))
-            verifier.verify(sigBytes)
-        } catch (e: Exception) {
+            val sig = Signature.getInstance("SHA256withRSA")
+            sig.initVerify(publicKey)
+            sig.update(payload.toByteArray(Charsets.UTF_8))
+            val sigBytes = Base64.getDecoder().decode(signatureBase64.trim())
+            sig.verify(sigBytes)
+        } catch (_: Exception) {
             false
         }
     }
 
-    private fun extractJsonString(json: String, vararg keys: String): String {
-        for (key in keys) {
-            val pattern = Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"")
-            val match = pattern.find(json)
-            if (match != null) {
-                return match.groupValues[1]
-            }
-        }
-        return ""
-    }
-
-    private fun extractJsonInt(json: String, vararg keys: String): Int {
-        for (key in keys) {
-            val pattern = Regex("\"$key\"\\s*:\\s*([0-9]+)")
-            val match = pattern.find(json)
-            if (match != null) {
-                return match.groupValues[1].toIntOrNull() ?: -1
-            }
-        }
-        return -1
-    }
-
-    private fun extractJsonLong(json: String, vararg keys: String): Long {
-        for (key in keys) {
-            val pattern = Regex("\"$key\"\\s*:\\s*([0-9]+)")
-            val match = pattern.find(json)
-            if (match != null) {
-                return match.groupValues[1].toLongOrNull() ?: -1L
-            }
-        }
-        return -1L
-    }
-
-    private fun extractJsonBoolean(json: String, vararg keys: String): Boolean {
-        for (key in keys) {
-            val pattern = Regex("\"$key\"\\s*:\\s*(true|false)")
-            val match = pattern.find(json)
-            if (match != null) {
-                return match.groupValues[1].toBoolean()
-            }
-        }
-        return false
+    fun verifyWithKey(payload: String, signatureBase64: String, publicKeyB64: String = PINNED_PUBLIC_KEY_BASE64): Boolean {
+        return verify(payload, signatureBase64, publicKeyB64)
     }
 
     fun validateManifest(
@@ -96,68 +75,102 @@ object ManifestVerifier {
         channel: UpdateChannel = UpdateChannel.STABLE,
         publicKeyB64: String = PINNED_PUBLIC_KEY_BASE64
     ): ManifestValidationResult {
-        if (signatureBase64.isBlank()) {
-            return ManifestValidationResult(false, "Invalid signature")
+        // 1. Signature verification
+        if (!verify(payload, signatureBase64, publicKeyB64)) {
+            return ManifestValidationResult(false, "Invalid cryptographic signature")
         }
 
-        if (!verifyWithKey(payload, signatureBase64, publicKeyB64)) {
-            return ManifestValidationResult(false, "Invalid signature")
+        // 2. Strict JSON parsing and duplicate field check
+        val keysToCheck = listOf("packageName", "package_name", "versionCode", "version_code", "versionName", "version_name", "apkUrl", "apk_url", "checksum", "sha256Checksum", "apkChecksum", "certFingerprint", "signatureCertFingerprint", "cert_fingerprint", "apkSize", "size")
+        for (key in keysToCheck) {
+            val pattern = "\"$key\"\\s*:"
+            val count = Regex(pattern).findAll(payload).count()
+            if (count > 1) {
+                return ManifestValidationResult(false, "Duplicate field detected: $key")
+            }
         }
 
-        // Basic payload structure check
-        if (!payload.contains("{") || !payload.contains("}")) {
-            return ManifestValidationResult(false, "Invalid metadata")
+        val jsonObj: JsonObject = try {
+            Json.parseToJsonElement(payload) as? JsonObject
+                ?: return ManifestValidationResult(false, "Malformed JSON: not an object")
+        } catch (e: Exception) {
+            return ManifestValidationResult(false, "Malformed JSON: ${e.localizedMessage}")
         }
 
-        val packageName = extractJsonString(payload, "packageName", "package_name")
-        if (packageName != expectedPackageName) {
-            return ManifestValidationResult(false, "Invalid metadata: wrong package identity")
+        // 3. Field validation and type checking
+        val pkgName = jsonObj["packageName"]?.jsonPrimitive?.content
+            ?: jsonObj["package_name"]?.jsonPrimitive?.content
+            ?: return ManifestValidationResult(false, "Missing or invalid packageName")
+        if (pkgName != expectedPackageName) {
+            return ManifestValidationResult(false, "Package name mismatch: expected $expectedPackageName, got $pkgName")
         }
 
-        val versionCode = extractJsonInt(payload, "versionCode", "version_code")
+        val versionCode = jsonObj["versionCode"]?.jsonPrimitive?.intOrNull
+            ?: jsonObj["version_code"]?.jsonPrimitive?.intOrNull
+            ?: return ManifestValidationResult(false, "Missing or invalid versionCode")
         if (versionCode <= 0) {
-            return ManifestValidationResult(false, "Invalid metadata: invalid version code")
+            return ManifestValidationResult(false, "Invalid versionCode: must be positive")
         }
 
-        val versionName = extractJsonString(payload, "versionName", "version_name")
+        val versionName = jsonObj["versionName"]?.jsonPrimitive?.content
+            ?: jsonObj["version_name"]?.jsonPrimitive?.content
+            ?: return ManifestValidationResult(false, "Missing or invalid versionName")
         if (versionName.isBlank()) {
-            return ManifestValidationResult(false, "Invalid metadata: empty version name")
+            return ManifestValidationResult(false, "Empty versionName")
         }
 
-        val apkChecksum = extractJsonString(payload, "checksum", "sha256Checksum", "apkChecksum")
-        val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
-        if (!checksumRegex.matches(apkChecksum)) {
-            return ManifestValidationResult(false, "Invalid metadata: invalid checksum")
-        }
-
-        val certFingerprint = extractJsonString(payload, "certFingerprint", "signatureCertFingerprint", "cert_fingerprint")
-        if (certFingerprint.isBlank()) {
-            return ManifestValidationResult(false, "Invalid metadata: missing certificate fingerprint")
-        }
-
-        val apkSize = extractJsonLong(payload, "apkSize", "size")
-        if (apkSize <= 0) {
-            return ManifestValidationResult(false, "Invalid metadata: invalid APK size")
-        }
-
-        val apkUrl = extractJsonString(payload, "apkUrl", "apk_url")
-        if (!apkUrl.lowercase().startsWith("https://")) {
-            return ManifestValidationResult(false, "Invalid metadata: untrusted download destination")
-        }
-
-        val isPrerelease = extractJsonBoolean(payload, "prerelease") || versionName.contains("beta", true) || versionName.contains("rc", true) || versionName.contains("alpha", true)
+        val isPrerelease = versionName.contains("beta", true) || versionName.contains("rc", true) || versionName.contains("alpha", true)
         if (channel == UpdateChannel.STABLE && isPrerelease) {
-            return ManifestValidationResult(false, "Invalid release selection: stable channel cannot accept prereleases")
+            return ManifestValidationResult(false, "Stable channel cannot accept prerelease version: $versionName")
         }
+
+        val apkUrl = jsonObj["apkUrl"]?.jsonPrimitive?.content
+            ?: jsonObj["apk_url"]?.jsonPrimitive?.content
+            ?: return ManifestValidationResult(false, "Missing or invalid apkUrl")
+        if (!apkUrl.lowercase().startsWith("https://") || !isAuthorizedHost(apkUrl)) {
+            return ManifestValidationResult(false, "Unauthorized or insecure apkUrl: $apkUrl")
+        }
+
+        val checksum = jsonObj["checksum"]?.jsonPrimitive?.content
+            ?: jsonObj["sha256Checksum"]?.jsonPrimitive?.content
+            ?: jsonObj["apkChecksum"]?.jsonPrimitive?.content
+            ?: return ManifestValidationResult(false, "Missing or invalid checksum")
+        val checksumRegex = Regex("^[a-fA-F0-9]{64}$")
+        if (!checksum.matches(checksumRegex)) {
+            return ManifestValidationResult(false, "Invalid SHA-256 checksum format: $checksum")
+        }
+
+        val certFingerprint = jsonObj["certFingerprint"]?.jsonPrimitive?.content
+            ?: jsonObj["signatureCertFingerprint"]?.jsonPrimitive?.content
+            ?: jsonObj["cert_fingerprint"]?.jsonPrimitive?.content
+            ?: return ManifestValidationResult(false, "Missing or invalid certFingerprint")
+        if (certFingerprint.isBlank()) {
+            return ManifestValidationResult(false, "Missing or invalid certFingerprint")
+        }
+
+        val apkSize = jsonObj["apkSize"]?.jsonPrimitive?.longOrNull
+            ?: jsonObj["size"]?.jsonPrimitive?.longOrNull
+            ?: return ManifestValidationResult(false, "Missing or invalid apkSize")
+        if (apkSize <= 0) {
+            return ManifestValidationResult(false, "Invalid apkSize: must be positive")
+        }
+
+        val releaseNotes = jsonObj["releaseNotes"]?.jsonPrimitive?.content
+            ?: jsonObj["release_notes"]?.jsonPrimitive?.content
+            ?: ""
+
+        val publishedAt = jsonObj["publishedAt"]?.jsonPrimitive?.content
+            ?: jsonObj["published_at"]?.jsonPrimitive?.content
+            ?: ""
 
         val releaseInfo = ReleaseInfo(
             versionName = versionName,
             versionCode = versionCode,
-            releaseNotes = extractJsonString(payload, "releaseNotes", "release_notes"),
+            releaseNotes = releaseNotes,
             apkUrl = apkUrl,
             apkSize = apkSize,
-            publishedAt = extractJsonString(payload, "publishedAt", "published_at"),
-            sha256Checksum = apkChecksum,
+            publishedAt = publishedAt,
+            sha256Checksum = checksum,
             signatureCertFingerprint = certFingerprint,
             manifestSignature = signatureBase64
         )

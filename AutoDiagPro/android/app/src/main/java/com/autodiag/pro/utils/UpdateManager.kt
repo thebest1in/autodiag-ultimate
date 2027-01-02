@@ -10,11 +10,9 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import com.autodiag.pro.BuildConfig
 
 enum class UpdateChannel {
     STABLE,
@@ -67,32 +65,28 @@ class UpdateManager(private val context: Context) {
         }
 
     val currentVersionName: String
-        get() = try {
+        get() {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            pInfo.versionName ?: "8.5"
-        } catch (_: Exception) {
-            "8.5"
+            return pInfo.versionName ?: throw IllegalStateException("Package version name is null")
         }
 
     val currentVersionCode: Int
-        get() = try {
+        get() {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 pInfo.longVersionCode.toInt()
             } else {
                 @Suppress("DEPRECATION")
                 pInfo.versionCode
             }
-        } catch (_: Exception) {
-            85
         }
 
     private fun openSecureHttpsConnection(urlStr: String): HttpURLConnection {
         var currentUrl = urlStr
         var redirects = 0
         while (true) {
-            if (!currentUrl.lowercase().startsWith("https://")) {
-                throw SecurityException("Insecure URL destination: $currentUrl")
+            if (!currentUrl.lowercase().startsWith("https://") || !ManifestVerifier.isAuthorizedHost(currentUrl)) {
+                throw SecurityException("Insecure or unauthorized URL destination: $currentUrl")
             }
             val url = URL(currentUrl)
             val conn = url.openConnection() as HttpURLConnection
@@ -105,6 +99,9 @@ class UpdateManager(private val context: Context) {
                 if (redirectUrl != null) {
                     redirects++
                     if (redirects > 5) throw SecurityException("Too many redirects")
+                    if (!redirectUrl.lowercase().startsWith("https://") || !ManifestVerifier.isAuthorizedHost(redirectUrl)) {
+                        throw SecurityException("Insecure or unauthorized redirect destination: $redirectUrl")
+                    }
                     currentUrl = redirectUrl
                     conn.disconnect()
                     continue
@@ -119,8 +116,13 @@ class UpdateManager(private val context: Context) {
             return@withContext
         }
 
-        if (currentVersionCode <= 0) {
-            _updateState.value = UpdateState.Failed("Metadata error: Unable to determine current package version code.")
+        val curCode = try { currentVersionCode } catch (e: Exception) {
+            _updateState.value = UpdateState.Failed("Metadata error: ${e.localizedMessage}")
+            return@withContext
+        }
+
+        if (curCode <= 0) {
+            _updateState.value = UpdateState.Failed("Metadata error: Invalid current package version code.")
             return@withContext
         }
 
@@ -193,7 +195,6 @@ class UpdateManager(private val context: Context) {
 
                     if (manifestSignature.isEmpty()) continue
 
-                    // Connect ManifestVerifier.validateManifest directly
                     val validation = ManifestVerifier.validateManifest(
                         payload = manifestPayload,
                         signatureBase64 = manifestSignature,
@@ -211,7 +212,7 @@ class UpdateManager(private val context: Context) {
                     val resolvedApkUrl = if (releaseInfo.apkUrl.isNotEmpty()) releaseInfo.apkUrl else fallbackApkUrl
                     val resolvedApkSize = if (releaseInfo.apkSize > 0) releaseInfo.apkSize else fallbackApkSize
 
-                    if (releaseInfo.versionCode > currentVersionCode) {
+                    if (releaseInfo.versionCode > curCode) {
                         val candidate = releaseInfo.copy(
                             apkUrl = resolvedApkUrl,
                             apkSize = resolvedApkSize,
@@ -244,7 +245,6 @@ class UpdateManager(private val context: Context) {
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
-        // Use exact shared constants for the worker contract
         val data = Data.Builder()
             .putString(UpdateDownloadWorker.KEY_APK_URL, release.apkUrl)
             .putString(UpdateDownloadWorker.KEY_VERSION_NAME, release.versionName)
@@ -278,7 +278,8 @@ class UpdateManager(private val context: Context) {
                 }
                 if (workInfo != null) {
                     val progress = workInfo.progress
-                    val progressFloat = progress.getFloat(UpdateDownloadWorker.KEY_PROGRESS, 0f)
+                    // Standardize progress as a fraction between 0 and 1
+                    val progressFloat = progress.getFloat(UpdateDownloadWorker.KEY_PROGRESS, 0f).coerceIn(0f, 1f)
                     val totalBytes = release.apkSize
                     val bytesRead = (progressFloat * totalBytes).toLong()
 
