@@ -136,4 +136,52 @@ class ManifestVerifierTest {
         val result = ManifestVerifier.verify(payload, otherSignature)
         assertFalse("Manifest signed with unauthorized key must be rejected against pinned public key", result)
     }
+
+    @Test
+    fun testComprehensiveManifestValidationRules() {
+        val validJson = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 90,\n" +
+                "  \"versionName\": \"9.0\",\n" +
+                "  \"apkUrl\": \"https://example.com/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val validSig = signPayload(validJson, testPrivateKey)
+
+        // 1. Valid manifest passes validation
+        val resValid = ManifestVerifier.validateManifest(validJson, validSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertTrue(resValid.isValid)
+        assertNotNull(resValid.releaseInfo)
+
+        // 2. Wrong package identity fails
+        val wrongPkgJson = validJson.replace("com.autodiag.pro", "com.malicious.app")
+        val wrongPkgSig = signPayload(wrongPkgJson, testPrivateKey)
+        val resWrongPkg = ManifestVerifier.validateManifest(wrongPkgJson, wrongPkgSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse(resWrongPkg.isValid)
+        assertEquals("Invalid metadata: wrong package identity", resWrongPkg.failureReason)
+
+        // 3. Invalid version code (0 or negative) fails
+        val invalidVcJson = validJson.replace("\"versionCode\": 90", "\"versionCode\": 0")
+        val invalidVcSig = signPayload(invalidVcJson, testPrivateKey)
+        val resInvalidVc = ManifestVerifier.validateManifest(invalidVcJson, invalidVcSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse(resInvalidVc.isValid)
+
+        // 4. Non-HTTPS URL fails
+        val httpUrlJson = validJson.replace("https://example.com/app.apk", "http://example.com/app.apk")
+        val httpUrlSig = signPayload(httpUrlJson, testPrivateKey)
+        val resHttpUrl = ManifestVerifier.validateManifest(httpUrlJson, httpUrlSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse(resHttpUrl.isValid)
+
+        // 5. Stable channel rejecting prerelease
+        val prereleaseJson = validJson.replace("\"versionName\": \"9.0\"", "\"versionName\": \"9.0-beta1\"")
+        val prereleaseSig = signPayload(prereleaseJson, testPrivateKey)
+        val resStableBeta = ManifestVerifier.validateManifest(prereleaseJson, prereleaseSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse(resStableBeta.isValid)
+
+        // 6. Beta channel accepting prerelease
+        val resBetaBeta = ManifestVerifier.validateManifest(prereleaseJson, prereleaseSig, "com.autodiag.pro", UpdateChannel.BETA, testPublicKeyB64)
+        assertTrue(resBetaBeta.isValid)
+    }
 }
