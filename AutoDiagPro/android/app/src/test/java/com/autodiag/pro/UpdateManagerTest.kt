@@ -265,6 +265,39 @@ class UpdateManagerTest {
     }
 
     @Test
+    fun testStartDownloadTwiceRetainsExistingWorkerAndOneUnfinishedDownload() {
+        val app = RuntimeEnvironment.getApplication()
+        try {
+            WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        } catch (_: Exception) {}
+
+        val context = StubContext(app)
+        val manager = TestUpdateManager(context)
+        val release = ReleaseInfo(
+            versionName = "1.1.0",
+            versionCode = 105,
+            releaseNotes = "Notes",
+            apkUrl = "https://github.com/thebest1in/autodiag-ultimate/releases/download/v1.1.0/app.apk",
+            apkSize = 2000,
+            publishedAt = "2027-01-02",
+            sha256Checksum = "d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b",
+            signatureCertFingerprint = "AA:BB:CC",
+            manifestSignature = "SIG"
+        )
+
+        manager.startDownload(release)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        manager.startDownload(release)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        val workInfos = WorkManager.getInstance(app).getWorkInfosForUniqueWork("OTA_DOWNLOAD_WORK").get()
+        val unfinished = workInfos.filter { !it.state.isFinished }
+        assertEquals(1, unfinished.size)
+
+        manager.cancelDownload()
+    }
+
+    @Test
     fun testStartDownloadAndCancellationTransition() {
         val app = RuntimeEnvironment.getApplication()
         try {

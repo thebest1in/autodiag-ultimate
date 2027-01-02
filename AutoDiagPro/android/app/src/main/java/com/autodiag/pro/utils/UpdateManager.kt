@@ -243,48 +243,51 @@ open class UpdateManager(private val context: Context) {
     private var downloadJob: Job? = null
 
     fun startDownload(release: ReleaseInfo) {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-
-        val data = Data.Builder()
-            .putString(UpdateDownloadWorker.KEY_APK_URL, release.apkUrl)
-            .putString(UpdateDownloadWorker.KEY_VERSION_NAME, release.versionName)
-            .putInt(UpdateDownloadWorker.KEY_VERSION_CODE, release.versionCode)
-            .putString(UpdateDownloadWorker.KEY_CHECKSUM, release.sha256Checksum)
-            .putString(UpdateDownloadWorker.KEY_SIGNATURE, release.manifestSignature)
-            .putLong(UpdateDownloadWorker.KEY_EXPECTED_SIZE, release.apkSize)
-            .putString(UpdateDownloadWorker.KEY_CERT_FINGERPRINT, release.signatureCertFingerprint)
-            .putString(UpdateDownloadWorker.KEY_PACKAGE_NAME, "com.autodiag.pro")
-            .putInt(UpdateDownloadWorker.KEY_CURRENT_VERSION_CODE, currentVersionCode)
-            .build()
-
-        val downloadRequest = OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
-            .setConstraints(constraints)
-            .setInputData(data)
-            .addTag("OTA_DOWNLOAD")
-            .build()
-
-        val workManager = WorkManager.getInstance(context)
-        workManager.enqueueUniqueWork(
-            "OTA_DOWNLOAD_WORK",
-            ExistingWorkPolicy.KEEP,
-            downloadRequest
-        )
-
-        val workInfos = try {
-            workManager.getWorkInfosForUniqueWork("OTA_DOWNLOAD_WORK").get()
-        } catch (_: Exception) { emptyList<WorkInfo>() }
-
-        val activeWorkInfo = workInfos.firstOrNull {
-            it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING
-        }
-
-        val workId = activeWorkInfo?.id ?: downloadRequest.id
-
         downloadJob?.cancel()
         val startTimeNano = System.nanoTime()
         downloadJob = CoroutineScope(Dispatchers.Main).launch {
+            val workManager = WorkManager.getInstance(context)
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+
+            val data = Data.Builder()
+                .putString(UpdateDownloadWorker.KEY_APK_URL, release.apkUrl)
+                .putString(UpdateDownloadWorker.KEY_VERSION_NAME, release.versionName)
+                .putInt(UpdateDownloadWorker.KEY_VERSION_CODE, release.versionCode)
+                .putString(UpdateDownloadWorker.KEY_CHECKSUM, release.sha256Checksum)
+                .putString(UpdateDownloadWorker.KEY_SIGNATURE, release.manifestSignature)
+                .putLong(UpdateDownloadWorker.KEY_EXPECTED_SIZE, release.apkSize)
+                .putString(UpdateDownloadWorker.KEY_CERT_FINGERPRINT, release.signatureCertFingerprint)
+                .putString(UpdateDownloadWorker.KEY_PACKAGE_NAME, "com.autodiag.pro")
+                .putInt(UpdateDownloadWorker.KEY_CURRENT_VERSION_CODE, currentVersionCode)
+                .build()
+
+            val downloadRequest = OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+                .setConstraints(constraints)
+                .setInputData(data)
+                .addTag("OTA_DOWNLOAD")
+                .build()
+
+            val workId = withContext(Dispatchers.IO) {
+                try {
+                    val operation = workManager.enqueueUniqueWork(
+                        "OTA_DOWNLOAD_WORK",
+                        ExistingWorkPolicy.KEEP,
+                        downloadRequest
+                    )
+                    operation.result.get()
+
+                    val workInfos = workManager.getWorkInfosForUniqueWork("OTA_DOWNLOAD_WORK").get()
+                    val activeWorkInfo = workInfos.firstOrNull {
+                        it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.BLOCKED
+                    }
+                    activeWorkInfo?.id ?: downloadRequest.id
+                } catch (_: Exception) {
+                    downloadRequest.id
+                }
+            }
+
             while (isActive) {
                 val workInfo = withContext(Dispatchers.IO) {
                     try {
