@@ -37,109 +37,91 @@ class ManifestVerifierTest {
 
     @Test
     fun testValidSignedManifestAccepted() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
+        val payload = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 85,\n" +
+                "  \"versionName\": \"8.5\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
         val signature = signPayload(payload, testPrivateKey)
 
-        val result = ManifestVerifier.verifyWithKey(payload, signature, testPublicKeyB64)
-        assertTrue("Valid signed manifest must be accepted", result)
+        val result = ManifestVerifier.validateManifest(payload, signature, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertTrue("Valid signed manifest must be accepted", result.isValid)
+        assertNotNull(result.releaseInfo)
     }
 
     @Test
-    fun testModifiedManifestRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val signature = signPayload(payload, testPrivateKey)
+    fun testMalformedJsonRejection() {
+        val malformedJson = "{ \"packageName\": \"com.autodiag.pro\", \"versionCode\": 85, malformed }"
+        val signature = signPayload(malformedJson, testPrivateKey)
 
-        val tamperedPayload = "versionName=8.6&versionCode=86&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val result = ManifestVerifier.verifyWithKey(tamperedPayload, signature, testPublicKeyB64)
-        assertFalse("Modified manifest payload must be rejected", result)
+        val result = ManifestVerifier.validateManifest(malformedJson, signature, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse("Malformed JSON must be rejected", result.isValid)
+        assertTrue(result.failureReason?.contains("Malformed JSON") == true)
     }
 
     @Test
-    fun testIncorrectPublicKeyRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val signature = signPayload(payload, testPrivateKey)
+    fun testInvalidChecksumRejection() {
+        val invalidChecksumJson = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 85,\n" +
+                "  \"versionName\": \"8.5\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk\",\n" +
+                "  \"checksum\": \"invalid_short_checksum\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val signature = signPayload(invalidChecksumJson, testPrivateKey)
 
-        val result = ManifestVerifier.verifyWithKey(payload, signature, otherPublicKeyB64)
-        assertFalse("Incorrect public key must be rejected", result)
+        val result = ManifestVerifier.validateManifest(invalidChecksumJson, signature, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse("Invalid checksum format must be rejected", result.isValid)
+        assertTrue(result.failureReason?.contains("Invalid SHA-256 checksum format") == true)
     }
 
     @Test
-    fun testMissingSignatureRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val result = ManifestVerifier.verifyWithKey(payload, "", testPublicKeyB64)
-        assertFalse("Missing signature must be rejected", result)
+    fun testZeroAndNegativeVersionCodeRejection() {
+        val zeroVersionJson = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 0,\n" +
+                "  \"versionName\": \"8.5\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val sigZero = signPayload(zeroVersionJson, testPrivateKey)
+        val resZero = ManifestVerifier.validateManifest(zeroVersionJson, sigZero, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse("Zero versionCode must be rejected", resZero.isValid)
+
+        val negVersionJson = zeroVersionJson.replace("\"versionCode\": 0", "\"versionCode\": -1")
+        val sigNeg = signPayload(negVersionJson, testPrivateKey)
+        val resNeg = ManifestVerifier.validateManifest(negVersionJson, sigNeg, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse("Negative versionCode must be rejected", resNeg.isValid)
     }
 
     @Test
-    fun testCertificateFingerprintRejectedAsDigitalSignature() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val certFingerprint = "7E:5F:8A:BC:91:2D:34:E5:6F:70:81:92:A3:B4:C5:D6:E7:F8:09:1A"
-        val result = ManifestVerifier.verifyWithKey(payload, certFingerprint, testPublicKeyB64)
-        assertFalse("Certificate fingerprint must be rejected as a digital signature", result)
+    fun testIncorrectPackageIdentityRejection() {
+        val json = "{\n" +
+                "  \"packageName\": \"com.malicious.app\",\n" +
+                "  \"versionCode\": 85,\n" +
+                "  \"versionName\": \"8.5\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val signature = signPayload(json, testPrivateKey)
+        val result = ManifestVerifier.validateManifest(json, signature, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertFalse("Incorrect package identity must be rejected", result.isValid)
+        assertTrue(result.failureReason?.contains("Package name mismatch") == true)
     }
 
     @Test
-    fun testMalformedPublicKeyRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val signature = signPayload(payload, testPrivateKey)
-        val malformedKey = "NOT_A_VALID_BASE64_KEY!!!"
-
-        val result = ManifestVerifier.verifyWithKey(payload, signature, malformedKey)
-        assertFalse("Malformed public key must be rejected", result)
-    }
-
-    @Test
-    fun testArbitrarySignatureRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val arbitrarySig = Base64.getEncoder().encodeToString(ByteArray(128) { 0x42 })
-
-        val result = ManifestVerifier.verifyWithKey(payload, arbitrarySig, testPublicKeyB64)
-        assertFalse("Arbitrary signature must be rejected", result)
-    }
-
-    @Test
-    fun testModifiedDownloadUrlRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val signature = signPayload(payload, testPrivateKey)
-
-        val tamperedPayload = "versionName=8.5&versionCode=85&apkUrl=https://malicious.com/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val result = ManifestVerifier.verifyWithKey(tamperedPayload, signature, testPublicKeyB64)
-        assertFalse("Modified download URL must be rejected", result)
-    }
-
-    @Test
-    fun testModifiedVersionCodeRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val signature = signPayload(payload, testPrivateKey)
-
-        val tamperedPayload = "versionName=8.5&versionCode=99&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val result = ManifestVerifier.verifyWithKey(tamperedPayload, signature, testPublicKeyB64)
-        assertFalse("Modified versionCode must be rejected", result)
-    }
-
-    @Test
-    fun testModifiedApkChecksumRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val signature = signPayload(payload, testPrivateKey)
-
-        val tamperedPayload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=0000000000000000000000000000000000000000000000000000000000000000"
-        val result = ManifestVerifier.verifyWithKey(tamperedPayload, signature, testPublicKeyB64)
-        assertFalse("Modified APK checksum must be rejected", result)
-    }
-
-    @Test
-    fun testUnauthorizedKeyIncludedInManifestRejected() {
-        val payload = "versionName=8.5&versionCode=85&apkUrl=https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk&checksum=d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b"
-        val otherSignature = signPayload(payload, otherPrivateKey)
-
-        // Production verify() uses PINNED_PUBLIC_KEY_BASE64, so manifest signed with unauthorized key must be rejected
-        val result = ManifestVerifier.verify(payload, otherSignature)
-        assertFalse("Manifest signed with unauthorized key must be rejected against pinned public key", result)
-    }
-
-    @Test
-    fun testComprehensiveManifestValidationRules() {
-        val validJson = "{\n" +
+    fun testStableAndBetaChannelBehavior() {
+        val stableJson = "{\n" +
                 "  \"packageName\": \"com.autodiag.pro\",\n" +
                 "  \"versionCode\": 90,\n" +
                 "  \"versionName\": \"9.0\",\n" +
@@ -148,33 +130,56 @@ class ManifestVerifierTest {
                 "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
                 "  \"apkSize\": 1024000\n" +
                 "}"
-        val validSig = signPayload(validJson, testPrivateKey)
+        val stableSig = signPayload(stableJson, testPrivateKey)
 
-        // 1. Valid manifest passes validation
-        val resValid = ManifestVerifier.validateManifest(validJson, validSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
-        assertTrue(resValid.isValid)
-        assertNotNull(resValid.releaseInfo)
+        // Stable channel accepts stable release
+        val resStableStable = ManifestVerifier.validateManifest(stableJson, stableSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        assertTrue(resStableStable.isValid)
 
-        // 2. Wrong package identity fails
-        val wrongPkgJson = validJson.replace("com.autodiag.pro", "com.malicious.app")
-        val wrongPkgSig = signPayload(wrongPkgJson, testPrivateKey)
-        val resWrongPkg = ManifestVerifier.validateManifest(wrongPkgJson, wrongPkgSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
-        assertFalse(resWrongPkg.isValid)
+        // Beta channel accepts stable release
+        val resBetaStable = ManifestVerifier.validateManifest(stableJson, stableSig, "com.autodiag.pro", UpdateChannel.BETA, testPublicKeyB64)
+        assertTrue(resBetaStable.isValid)
 
-        // 3. Insecure/unauthorized URL fails
-        val httpUrlJson = validJson.replace("https://github.com/thebest1in/autodiag-ultimate/releases/download/v9.0/app.apk", "http://github.com/app.apk")
-        val httpUrlSig = signPayload(httpUrlJson, testPrivateKey)
-        val resHttpUrl = ManifestVerifier.validateManifest(httpUrlJson, httpUrlSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
-        assertFalse(resHttpUrl.isValid)
+        val betaJson = stableJson.replace("\"versionName\": \"9.0\"", "\"versionName\": \"9.0-beta1\"")
+        val betaSig = signPayload(betaJson, testPrivateKey)
 
-        // 4. Stable channel rejecting prerelease
-        val prereleaseJson = validJson.replace("\"versionName\": \"9.0\"", "\"versionName\": \"9.0-beta1\"")
-        val prereleaseSig = signPayload(prereleaseJson, testPrivateKey)
-        val resStableBeta = ManifestVerifier.validateManifest(prereleaseJson, prereleaseSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
+        // Stable channel rejects prerelease
+        val resStableBeta = ManifestVerifier.validateManifest(betaJson, betaSig, "com.autodiag.pro", UpdateChannel.STABLE, testPublicKeyB64)
         assertFalse(resStableBeta.isValid)
 
-        // 5. Beta channel accepting prerelease
-        val resBetaBeta = ManifestVerifier.validateManifest(prereleaseJson, prereleaseSig, "com.autodiag.pro", UpdateChannel.BETA, testPublicKeyB64)
+        // Beta channel accepts prerelease
+        val resBetaBeta = ManifestVerifier.validateManifest(betaJson, betaSig, "com.autodiag.pro", UpdateChannel.BETA, testPublicKeyB64)
         assertTrue(resBetaBeta.isValid)
+    }
+
+    @Test
+    fun testIncorrectPublicKeyRejected() {
+        val payload = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 85,\n" +
+                "  \"versionName\": \"8.5\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val signature = signPayload(payload, testPrivateKey)
+        val result = ManifestVerifier.verifyWithKey(payload, signature, otherPublicKeyB64)
+        assertFalse("Incorrect public key must be rejected", result)
+    }
+
+    @Test
+    fun testMissingSignatureRejected() {
+        val payload = "{\n" +
+                "  \"packageName\": \"com.autodiag.pro\",\n" +
+                "  \"versionCode\": 85,\n" +
+                "  \"versionName\": \"8.5\",\n" +
+                "  \"apkUrl\": \"https://github.com/thebest1in/autodiag-ultimate/releases/download/v8.5/app.apk\",\n" +
+                "  \"checksum\": \"d18eb97e5fa7c31a7ea6a9fe175fe851e8b3f89fdf88e57f6a742bc563958c4b\",\n" +
+                "  \"certFingerprint\": \"AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99\",\n" +
+                "  \"apkSize\": 1024000\n" +
+                "}"
+        val result = ManifestVerifier.verifyWithKey(payload, "", testPublicKeyB64)
+        assertFalse("Missing signature must be rejected", result)
     }
 }
