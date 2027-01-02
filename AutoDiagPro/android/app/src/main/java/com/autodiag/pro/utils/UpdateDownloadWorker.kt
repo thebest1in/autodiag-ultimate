@@ -216,6 +216,11 @@ open class UpdateDownloadWorker(
             val conn = connection ?: throw DownloadException.NetworkTransient("Failed to open HTTP connection")
             val responseCode = conn.responseCode
 
+            if (responseCode == HttpURLConnection.HTTP_OK && downloadedBytes > 0L) {
+                downloadedBytes = 0L
+                try { apkFile.delete() } catch (_: Exception) {}
+            }
+
             if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED && apkFile.exists() && apkFile.length() == expectedSize) {
                 // Fully downloaded
             } else if (responseCode == HttpURLConnection.HTTP_PARTIAL || responseCode == HttpURLConnection.HTTP_OK) {
@@ -236,6 +241,9 @@ open class UpdateDownloadWorker(
                     }
                     val rangeStart = byteRange[0].toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range start")
                     val rangeEnd = byteRange[1].toLongOrNull() ?: throw DownloadException.SecurityViolation("Invalid Content-Range end")
+                    if (rangeStart > rangeEnd) {
+                        throw DownloadException.SecurityViolation("Content-Range reversed boundaries: $rangeStart > $rangeEnd")
+                    }
                     if (rangeStart != downloadedBytes) {
                         throw DownloadException.SecurityViolation("Content-Range start mismatch: expected $downloadedBytes, got $rangeStart")
                     }
@@ -249,6 +257,11 @@ open class UpdateDownloadWorker(
                     }
                     if (rangeEnd >= expectedSize) {
                         throw DownloadException.SecurityViolation("Content-Range end out of bounds: $rangeEnd >= $expectedSize")
+                    }
+                    val declaredRangeLength = rangeEnd - rangeStart + 1L
+                    val expectedBodyLength = expectedSize - downloadedBytes
+                    if (declaredRangeLength != expectedBodyLength) {
+                        throw DownloadException.SecurityViolation("Content-Range declared length mismatch: expected $expectedBodyLength, got $declaredRangeLength")
                     }
                 } else if (responseCode == HttpURLConnection.HTTP_OK) {
                     downloadedBytes = 0L
